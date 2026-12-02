@@ -1,0 +1,21 @@
+# Competition rulebook (local reference only)
+Aethermind 2026 Official Rulebook.pdf
+
+# Dependencies & frontend build artifacts
+node_modules/
+dist/
+out/
+.next/
+build/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
