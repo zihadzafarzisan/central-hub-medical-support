@@ -1,0 +1,147 @@
+# ShasthoSetu — Healthcare Within Everyone's Reach (Round 1)
+
+> **Aethermind 2026 National Innovation Challenge — Round 1 Preliminary Submission**  
+> **Category:** 2.2 Medical and Healthcare  
+> **Primary UN SDG:** SDG 3.8 — Universal Health Coverage (Targets 3.8.1 & 3.8.2)  
+> **Secondary UN SDG:** SDG 3.d — Early Warning & Health Risk Management  
+> **Tagline:** *Bridging People, Technology and Healthcare — No smartphone required. No community left behind.*
+
+---
+
+> **Round 1 Rulebook Compliance Notice (Section 3.2 & Section 5.3)**  
+> Per the Aethermind 2026 Official Rulebook, **prior to December 11, 2026 at 12:00 PM**, this repository contains **strictly documentation and a static, frontend-only UI prototype** powered by clearly labeled simulated data. **No backend logic, database schemas, external API integrations, or AI/ML implementations** are included in Round 1. Full system engineering begins strictly during the Round 3 10-day build window (December 11–20, 2026).
+
+---
+
+## 1. Round 1 Submission Links
+
+All four required public links for the **December 5, 2026** Round 1 submission:
+
+| # | Deliverable | Requirement | Public Link |
+| :- | :--- | :--- | :--- |
+| 1 | **Lean Canvas / Pitch Deck** | Google Drive PDF (max 7 slides, *Anyone with the link can view*) | `[TBD — Add Google Drive PDF Link]` |
+| 2 | **3-Minute Video Pitch** | Public or Unlisted YouTube video (max 3:00, Section 3.3 timing) | `[TBD — Add YouTube Video Link]` |
+| 3 | **Code Repository** | Public GitHub repo (created >= Nov 25, 2026; static mockup + docs only) | `https://github.com/zihadzafarzisan/central-hub-medical-support` |
+| 4 | **Static Frontend Prototype** | Public deployed link (Vercel / Netlify / GitHub Pages) | `[TBD — Add Live Prototype URL]` |
+
+---
+
+## 2. The Problem We Are Solving in Bangladesh
+
+Access to essential healthcare in Bangladesh suffers from a compound breakdown of **fragmentation, cost opacity, and digital exclusion**:
+
+- **Digital & Geographic Exclusion:** Most specialist doctors are concentrated in Dhaka, while millions in rural and low-income communities lack smartphones, reliable internet, or the digital literacy required to use existing telehealth apps.
+- **Fragmented Emergency & Resource Discovery:** During emergencies, families lose critical hours manually calling hospitals to find vacant ICU/CCU/NICU or oxygen beds, hunting for oxygen/ICU-equipped ambulances, and visiting multiple pharmacies for essential medicines.
+- **High Out-of-Pocket Burden & Cost Opacity:** Patients cannot easily compare doctor fees, diagnostic test prices, or medicine prices—nor discover free/subsidized government, NGO, or hospital welfare programs they qualify for.
+- **Disconnected Records & Blind Spots:** Fragmented paper prescriptions cause duplicate diagnostic tests, while the absence of community-level symptom aggregation delays public health responses to localized outbreaks (e.g., dengue surges).
+
+---
+
+## 3. Our Solution: ShasthoSetu
+
+**ShasthoSetu** is an **agent-based, centralized intelligent healthcare ecosystem** that unites patients, community healthcare agents, doctors, hospitals, pharmacies, diagnostic centers, ambulances, NGOs, and public health authorities into one coordinated platform.
+
+### Core Pillars
+
+1. **bKash-Inspired Community Healthcare Agent Network**  
+   Trained, verified local agents act as physical healthcare access points so citizens without smartphones or digital literacy can register, find affordable care, book appointments, locate medicines, trigger emergency coordination, and receive printed/SMS confirmations. *Agents act strictly as facilitators—never diagnosing or prescribing.*
+
+2. **Intelligent Healthcare Coordination Engine (Primary Technical Innovation)**  
+   Instead of isolated directories, ShasthoSetu uses constraint-based filtering and multi-objective optimization (keeping clinical suitability and urgency as hard constraints, while optimizing cost, distance, and wait time among medically appropriate options):
+   - **Emergency Coordination Mode:** Simultaneously connects emergency medical guidance, locates suitable ambulances (Basic, Oxygen, ALS, ICU + prominent `999` access), surfaces hospital bed/ICU availability (distinguishing vacant vs. free/subsidized beds), and coordinates receiving-hospital notification.
+   - **Affordable Care Pathway Mode:** Matches a patient's budget and prescription across doctors, diagnostic centers (price & report-time comparison), nearby pharmacies (live stock, prices, pharmacist/doctor-approved generic options), and free/subsidized NGO or government welfare programs.
+
+3. **Digital Health Passport (Optional Printed QR Card)**  
+   Every registered patient gets a unique ID and an optional physical QR card for consent-based access to medical history, allergies, prescriptions, and referrals—without exposing sensitive medical data inside the QR code itself.
+
+4. **Community Disease Surveillance (SDG 3.d)**  
+   Anonymized, aggregated encounter reports detect abnormal regional symptom clusters (e.g., dengue spikes) and alert authorized public health teams early.
+
+---
+
+## 4. What Is Demonstrated in the Round 1 Static Frontend
+
+The Round 1 deployed frontend is a **static, interactive UI prototype** using clearly labeled simulated Bangladesh healthcare data to demonstrate all core user flows:
+
+- **Role & Language Switcher:** Toggle between **English / Bangla** and explore views for **Community Healthcare Agent**, **Self-Service Patient**, **Emergency Mode**, **Healthcare Providers**, and **Public Health Admin**.
+- **Community Agent Flow:** Assisted registration for non-smartphone patients, Digital Health Passport QR card preview, affordable care pathway planner, and printed/SMS referral confirmation mockup.
+- **Emergency ICU & Ambulance Coordination Hub:** Prominent `999` quick-access, hospital bed/ICU/CCU/NICU/ventilator tracker (vacant vs. free/subsidized), categorized ambulance finder with estimated ETA/fare, and emergency doctor consult interface.
+- **Medicine & Diagnostic Network:** Nearby pharmacy medicine search (availability, price, freshness timestamp, reservation preview, prescription OCR upload UI) and diagnostic test price comparison.
+- **Provider Update & Disease Surveillance Previews:** Interactive local-state provider panel (simulating live bed/stock updates) and an anonymized regional disease heatmap dashboard.
+
+> **Simulation Notice:** All hospital bed counts, medicine inventories, ambulance statuses, doctor slots, and surveillance alerts in Round 1 are **static mock data** created solely for UI/UX demonstration.
+
+---
+
+## 5. Planned Architecture & 10-Day Build Stack (Round 3: Dec 11–20)
+
+Designed to be realistically built and verified within the 10-day Round 3 sprint, going far beyond a basic AI prompt wrapper:
+
+| Layer | Planned Technology (Built Dec 11–20 Only) | Role in ShasthoSetu |
+| :--- | :--- | :--- |
+| **Frontend** | Next.js, React, Tailwind CSS, Leaflet + OpenStreetMap, Recharts | Multilingual (Bangla/English) accessible web app, maps, and surveillance visualizations |
+| **Backend & Realtime** | Python FastAPI + WebSockets / Supabase Realtime | Role-based APIs, live bed/pharmacy/ambulance status propagation, audit logs |
+| **Database & Auth** | PostgreSQL (Supabase) with Row-Level Security (RBAC) | Consent-scoped health records, provider inventories, verified role access |
+| **Coordination & AI Engine** | Google OR-Tools, NetworkX, Python ML (anomaly detection), PaddleOCR / Tesseract | Multi-objective care pathway optimization, graph routing, outbreak cluster detection, prescription OCR |
+| **Communications** | SMS gateway & WebRTC/video integration (or sandboxed demo hooks) | SMS appointment confirmations for non-smartphone patients & emergency tele-consults |
+
+---
+
+## 6. UN SDG Alignment & Measurable Impact Indicators
+
+- **Primary — SDG 3.8 (Universal Health Coverage):**
+  - **Target 3.8.1 (Coverage of Essential Health Services):** Measured by number of non-smartphone/rural patients registered via community agents, completed doctor referrals, medicine search fulfillment rate, and emergency ambulance/ICU coordination time reduced.
+  - **Target 3.8.2 (Financial Risk Protection):** Measured by average out-of-pocket savings per care pathway (via diagnostic/medicine price comparison), number of patients matched to free/subsidized/NGO care, and reduction in repeat travel or duplicate tests.
+- **Secondary — SDG 3.d (Early Warning & Health Risk Management):**
+  - Measured by lead time from localized symptom-cluster anomaly detection to public health alert generation.
+
+---
+
+## 7. Sustainable Business Model (Social Enterprise)
+
+ShasthoSetu balances social impact with financial sustainability while keeping **emergency access and basic healthcare discovery free or subsidized**:
+
+- **Assisted Micro-Service Fees:** Low, transparent booking/telemedicine facilitation fees shared sustainably with local community agents.
+- **Institutional SaaS Subscriptions:** Affordable inventory, scheduling, bed-management, and dispatch dashboards for clinics, pharmacies, diagnostic centers, and ambulance operators.
+- **Public Health, NGO & CSR Partnerships:** Grants and institutional contracts for rural agent onboarding, subsidized care directories, and anonymized disease surveillance analytics.
+- **Strict Ethical Policy:** Zero referral commissions or kickbacks that could incentivize unnecessary or overpriced medical procedures.
+
+---
+
+## 8. Privacy, Security & Medical Ethics
+
+- **Non-Diagnostic Guardrail:** Neither healthcare agents nor AI components diagnose diseases or prescribe medicines; clinical decisions remain strictly with verified medical professionals.
+- **Consent & Access Control:** Informed patient consent, role-based access control (RBAC), encrypted data handling, audit logs, and privacy-preserving QR cards.
+- **Anonymized Surveillance:** Public health dashboards operate solely on aggregated, de-identified encounter statistics.
+
+---
+
+## 9. AI, External API & Open-Source Tool Disclosures (Rule 7.2)
+
+Per Section 7.2 of the Aethermind 2026 Official Rulebook, all AI tools, open-source libraries, and external resources used in Round 1 are disclosed below (keep updated as assets are added):
+
+| Category | Tool / Resource | Usage in Round 1 |
+| :--- | :--- | :--- |
+| **AI Coding & Documentation Assistant** | Antigravity (Google DeepMind) | Documentation structuring, Round 1 build planning, and static frontend UI scaffolding assistance |
+| **Frontend Libraries** | `[TBD — e.g., Next.js, React, Tailwind CSS, Lucide Icons, Recharts / Leaflet]` | Static Round 1 UI prototype |
+| **Presentation & Video Tools** | `[TBD — e.g., PowerPoint / Canva / Figma / OBS Studio]` | 7-slide pitch deck and 3-minute pitch video |
+| **AI-Generated Visuals / Audio** | `[None — or list and explicitly watermark/label per Rule 7.2]` | Any fully AI-generated image/video asset carries a clear visible label/watermark |
+
+---
+
+## 10. Team & License
+
+- **Team Name:** `[TBD]`
+- **Members (2–4 Undergraduates, >= 1 STEM):**
+  1. `[Name]` — `[University]` — `[Department]` *(Team Leader)*
+  2. `[Name]` — `[University]` — `[Department]`
+  3. `[Name]` — `[University]` — `[Department]` *(optional)*
+  4. `[Name]` — `[University]` — `[Department]` *(optional)*
+- **License:** Open-source (`MIT` License — add `LICENSE` file at repository root before December 5 submission, per Section 7.1). All IP remains 100% owned by the team.
+
+---
+
+## References
+
+- Core Concept & Vision: [research/shasthosetu-concept.md](../research/shasthosetu-concept.md)
+- Round 1 Execution Plan: [round-1/buildplan.md](./buildplan.md)
