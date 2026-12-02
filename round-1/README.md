@@ -137,7 +137,7 @@ Per Section 7.2 of the Aethermind 2026 Official Rulebook, all AI tools, open-sou
   2. `[Name]` — `[University]` — `[Department]`
   3. `[Name]` — `[University]` — `[Department]` *(optional)*
   4. `[Name]` — `[University]` — `[Department]` *(optional)*
-- **License:** Open-source (`MIT` License — add `LICENSE` file at repository root before December 5 submission, per Section 7.1). All IP remains 100% owned by the team.
+- **License:** Open-source under the [MIT License](../LICENSE) (per Section 7.1). All IP remains 100% owned by the team.
 
 ---
 
