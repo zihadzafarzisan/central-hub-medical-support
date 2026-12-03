@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   Building2,
   Compass,
+  Fingerprint,
   HeartPulse,
   Home,
   Languages,
@@ -46,6 +47,14 @@ const NAV_ITEMS: NavItem[] = [
     compactEn: 'Agent',
     compactBn: 'এজেন্ট',
     icon: UserCheck,
+  },
+  {
+    id: 'patient-db',
+    labelEn: 'Shastho ID Registry',
+    labelBn: 'স্বাস্থ্য আইডি ডাটাবেজ',
+    compactEn: 'Shastho ID',
+    compactBn: 'স্বাস্থ্য আইডি',
+    icon: Fingerprint,
   },
   {
     id: 'triage',
@@ -187,7 +196,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               </div>
             </button>
 
-            {/* Desktop Nav (10 items — compact spacing for zero overflow at 1280px & 1440px EN/BN) */}
+            {/* Desktop Nav (11 items — compact spacing for zero overflow at 1280px & 1440px EN/BN) */}
             <nav
               aria-label="Primary Navigation"
               className="hidden xl:flex items-center gap-0.5 bg-slate-100/80 p-1 rounded-xl border border-slate-200/70 min-w-0"
@@ -203,7 +212,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                     type="button"
                     onClick={() => handleNav(item.id)}
                     title={t(item.labelEn, item.labelBn)}
-                    className={`inline-flex items-center gap-1 px-1.5 2xl:px-2.5 py-1.5 rounded-lg text-[11px] 2xl:text-xs font-semibold transition-all whitespace-nowrap ${
+                    className={`inline-flex items-center gap-1 px-1.5 2xl:px-2 py-1.5 rounded-lg text-[11px] 2xl:text-xs font-semibold transition-all whitespace-nowrap ${
                       isActive
                         ? isEmergencyItem
                           ? 'bg-red-600 text-white shadow-sm'

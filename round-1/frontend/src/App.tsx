@@ -3,6 +3,7 @@ import { AppProvider, useApp } from './context/AppContext';
 import { Layout } from './components/Layout';
 import LandingPage from './pages/LandingPage';
 import AgentPortalPage from './pages/AgentPortalPage';
+import PatientDatabasePage from './pages/PatientDatabasePage';
 import TriagePage from './pages/TriagePage';
 import VoiceAgentPage from './pages/VoiceAgentPage';
 import GuidancePage from './pages/GuidancePage';
@@ -20,6 +21,8 @@ const ActiveView: React.FC = () => {
       return <LandingPage />;
     case 'agent':
       return <AgentPortalPage />;
+    case 'patient-db':
+      return <PatientDatabasePage />;
     case 'triage':
       return <TriagePage />;
     case 'voice':

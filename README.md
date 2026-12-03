@@ -37,7 +37,7 @@ In Bangladesh, timely healthcare is blocked by fragmented providers, opaque trea
 - **Intelligent Healthcare Coordination Engine:** Unifies doctors, hospitals/ICUs, pharmacies, diagnostics, ambulances, and subsidized aid via constraint-based filtering and multi-objective optimization (clinical suitability & urgency as hard constraints; cost, distance, and wait time optimized across medically appropriate options):
   - **Emergency Mode:** Simultaneous emergency medical connectivity, categorized ambulance discovery (Basic / Oxygen / ALS / ICU + prominent `999` access), and real-time hospital bed/ICU/CCU/NICU/ventilator status (distinguishing vacant vs. free/subsidized beds).
   - **Affordable Care Pathway Mode:** Budget-aware coordination matching doctors, diagnostic test price comparisons, nearby pharmacy medicine stock, and eligible free/subsidized government or NGO welfare programs.
-- **Digital Health Passport:** Consent-based unique patient ID with an optional printed QR card (the QR code itself exposes no sensitive medical records).
+- **Centralized Patient Database & Unique Shastho ID (Digital Health Passport):** Every patient (via self-registration or community agent) receives a randomly generated, **NID-independent Shastho ID** (`SHS-XXXX-XXXX`) with an optional printed QR card, eliminating repeated registration across participating providers. A strict **Authorization & Consent Gate** ensures knowing a Shastho ID alone never unlocks medical records, while enabling authorized doctor clinical review, scoped agent returning-patient assistance, duplicate diagnostic test prevention, and referral continuity tracking.
 - **Community Disease Surveillance (SDG 3.d):** Anonymized, aggregated symptom cluster detection and regional heatmaps for early public health alerts.
 
 ---
@@ -73,7 +73,7 @@ ShasthoSetu operates as a **social enterprise** keeping emergency discovery and 
     ├── README.md                    # Detailed Round 1 submission overview & architecture plan
     ├── buildplan.md                 # Round 1 execution plan & Feature Implementation Tracker
     ├── checklist.md                 # Round 1 master compliance & submission checklist
-    └── frontend/                    # Static Vite + React + TypeScript + Tailwind UI prototype (10 views)
+    └── frontend/                    # Static Vite + React + TypeScript + Tailwind UI prototype (11 views)
 ```
 
 ---
@@ -94,7 +94,7 @@ Per Section 7.2 of the Aethermind 2026 Official Rulebook, all AI tools, open-sou
 | Category | Tool / Library | Purpose |
 | :--- | :--- | :--- |
 | **AI Assistant** | Antigravity (Google DeepMind) | Documentation structuring, Round 1 build planning, and static UI prototyping assistance |
-| **Frontend Stack (Round 1)** | Vite, React, TypeScript, Tailwind CSS, Lucide React, Recharts | Static Round 1 frontend prototype (10 views, simulated local data) |
+| **Frontend Stack (Round 1)** | Vite, React, TypeScript, Tailwind CSS, Lucide React, Recharts | Static Round 1 frontend prototype (11 views, simulated local data) |
 | **Deck & Video Tools** | `[TBD — e.g., PowerPoint, OBS Studio]` | 7-slide Round 1 pitch deck & 3-minute YouTube video |
 | **AI-Generated Media** | `[None — any fully AI-generated image/video will be explicitly labeled/watermarked]` | Compliance with Section 7.2 |
 

@@ -3,6 +3,7 @@ export type Language = 'en' | 'bn';
 export type PageId =
   | 'landing'
   | 'agent'
+  | 'patient-db'
   | 'triage'
   | 'voice'
   | 'guidance'
@@ -192,7 +193,65 @@ export interface SubsidyProgram {
   contactPhone: string;
 }
 
+export type RegistrationChannel = 'self' | 'agent';
+
+export interface PatientMedication {
+  name: string;
+  dosage: string;
+  prescribedBy: string;
+  startDate: string;
+  status: 'Active' | 'Completed';
+}
+
+export interface ClinicalEncounter {
+  id: string;
+  date: string;
+  providerName: string;
+  doctorName: string;
+  bmdcNumber: string;
+  department: string;
+  summaryEn: string;
+  summaryBn: string;
+  followUpDate?: string;
+}
+
+export interface PatientDiagnosticRecord {
+  id: string;
+  testCode: string;
+  testName: string;
+  testNameBn: string;
+  performedAt: string;
+  performedDate: string;
+  daysAgo: number;
+  validityWindowDays: number;
+  resultSummaryEn: string;
+  resultSummaryBn: string;
+  estimatedCostBdt: number;
+}
+
+export type PatientReferralUrgency = 'Emergency' | 'Urgent' | 'Routine';
+
+export type PatientReferralStatus =
+  | 'Issued'
+  | 'Booked'
+  | 'Seen by Specialist'
+  | 'Follow-up Completed';
+
+export interface PatientReferral {
+  id: string;
+  createdAt: string;
+  fromProvider: string;
+  toProvider: string;
+  department: string;
+  reasonEn: string;
+  reasonBn: string;
+  urgency: PatientReferralUrgency;
+  status: PatientReferralStatus;
+  linkedTestIds: string[];
+}
+
 export interface PatientRecord {
+  /** Randomly generated, NID-independent Shastho ID (format: SHS-XXXX-XXXX) */
   id: string;
   fullName: string;
   age: number;
@@ -212,14 +271,45 @@ export interface PatientRecord {
   registeredAt: string;
   referralSummary?: string;
   hasSmartphone: boolean;
+  /** Feature 4 — Centralized Patient Database & Continuity of Care */
+  registrationChannel: RegistrationChannel;
+  registeredFacilityOrPoint: string;
+  /** Explicit privacy guarantee: Shastho ID is generated randomly and never embeds/derives NID */
+  nidIndependenceVerified: true;
+  participatingProvidersVisited: string[];
+  chronicConditions: string[];
+  activeMedications: PatientMedication[];
+  clinicalEncounters: ClinicalEncounter[];
+  diagnosticHistory: PatientDiagnosticRecord[];
+  referrals: PatientReferral[];
 }
 
 export type NewPatientInput = Omit<
   PatientRecord,
-  'id' | 'registeredAt' | 'registeredByAgentId' | 'registeredByAgentName'
+  | 'id'
+  | 'registeredAt'
+  | 'registeredByAgentId'
+  | 'registeredByAgentName'
+  | 'registrationChannel'
+  | 'registeredFacilityOrPoint'
+  | 'nidIndependenceVerified'
+  | 'participatingProvidersVisited'
+  | 'chronicConditions'
+  | 'activeMedications'
+  | 'clinicalEncounters'
+  | 'diagnosticHistory'
+  | 'referrals'
 > & {
   registeredByAgentId?: string;
   registeredByAgentName?: string;
+  registrationChannel?: RegistrationChannel;
+  registeredFacilityOrPoint?: string;
+  participatingProvidersVisited?: string[];
+  chronicConditions?: string[];
+  activeMedications?: PatientMedication[];
+  clinicalEncounters?: ClinicalEncounter[];
+  diagnosticHistory?: PatientDiagnosticRecord[];
+  referrals?: PatientReferral[];
 };
 
 export interface SurveillanceDistrict {
@@ -596,6 +686,96 @@ export interface RoutingReferenceTableProps {
   activeConcernId: GuidanceConcernId;
   onSelectConcern: (id: GuidanceConcernId) => void;
 }
+
+/* ============================================================================
+   Feature 4 — Centralized Patient Database with Unique Patient ID (Shastho ID)
+   100% Static Round 1 UI Model: Random NID-Independent ID + Strict Consent Gate
+   ============================================================================ */
+
+export type RecordAccessRole =
+  | 'unauthenticated_id_only'
+  | 'patient_self'
+  | 'authorized_doctor'
+  | 'healthcare_agent';
+
+export type ConsentScope =
+  | 'full_clinical'
+  | 'diagnostics_and_referrals'
+  | 'agent_navigation_only';
+
+export type ConsentGranteeRole = 'doctor' | 'agent' | 'facility';
+
+export type ConsentStatus = 'Active' | 'Pending' | 'Revoked' | 'Expired';
+
+export interface ConsentGrant {
+  id: string;
+  patientId: string;
+  granteeName: string;
+  granteeRole: ConsentGranteeRole;
+  granteeCredential: string;
+  facilityName: string;
+  scope: ConsentScope;
+  status: ConsentStatus;
+  grantedAt: string;
+  expiresAt: string;
+  /** Simulated 6-digit one-time patient approval token (client-side demo only) */
+  consentTokenCode: string;
+}
+
+export interface NewConsentRequestInput {
+  patientId: string;
+  granteeName: string;
+  granteeRole: ConsentGranteeRole;
+  granteeCredential: string;
+  facilityName: string;
+  scope: ConsentScope;
+  expiresAt?: string;
+  autoApprove?: boolean;
+}
+
+export type AccessAuditOutcome =
+  | 'Granted'
+  | 'Denied — Consent Required'
+  | 'Revoked'
+  | 'Scoped View';
+
+export interface AccessAuditEntry {
+  id: string;
+  patientId: string;
+  timestamp: string;
+  actorName: string;
+  actorRole: RecordAccessRole;
+  actionEn: string;
+  actionBn: string;
+  outcome: AccessAuditOutcome;
+  scopeUsed?: ConsentScope;
+}
+
+export interface DuplicateDiagnosticCheckResult {
+  isDuplicate: boolean;
+  matchedTest: PatientDiagnosticRecord | null;
+  remainingValidDays: number;
+  estimatedSavingsBdt: number;
+  advisoryEn: string;
+  advisoryBn: string;
+}
+
+export interface DiagnosticCatalogOption {
+  testCode: string;
+  testName: string;
+  testNameBn: string;
+  standardCostBdt: number;
+  defaultValidityDays: number;
+}
+
+export type NewReferralInput = Omit<PatientReferral, 'id' | 'createdAt' | 'status'> & {
+  status?: PatientReferralStatus;
+};
+
+export type NewClinicalFollowUpInput = Omit<ClinicalEncounter, 'id' | 'date'> & {
+  date?: string;
+};
+
 
 
 

@@ -1,11 +1,17 @@
 import {
+  AccessAuditEntry,
   Ambulance,
   AmbulanceType,
   BodyPartOption,
   CareNeedCategory,
+  ConsentGrant,
+  ConsentGranteeRole,
+  ConsentScope,
+  DiagnosticCatalogOption,
   DiagnosticCenter,
   DistrictName,
   Doctor,
+  DuplicateDiagnosticCheckResult,
   GuidanceConcernId,
   GuidanceEvaluationInput,
   GuidanceInstitution,
@@ -15,6 +21,7 @@ import {
   Hospital,
   IncomeTier,
   Language,
+  PatientDiagnosticRecord,
   PatientRecord,
   Pharmacy,
   PictorialInstruction,
@@ -1481,7 +1488,7 @@ export const SUBSIDY_PROGRAMS: SubsidyProgram[] = [
 
 export const INITIAL_PATIENTS: PatientRecord[] = [
   {
-    id: 'SS-BD-2026-4821',
+    id: 'SHS-K7M4-P9X2',
     fullName: 'Rahima Begum',
     age: 34,
     gender: 'Female',
@@ -1500,9 +1507,107 @@ export const INITIAL_PATIENTS: PatientRecord[] = [
     registeredAt: 'Today, 10:15 AM',
     referralSummary: 'Booked Dr. Farzana Akter (100 BDT subsidized) + Gonoshasthaya USG',
     hasSmartphone: false,
+    registrationChannel: 'agent',
+    registeredFacilityOrPoint: 'Ashulia Union Community Health Kiosk (Savar)',
+    nidIndependenceVerified: true,
+    participatingProvidersVisited: [
+      'Ashulia Union Community Health Kiosk',
+      'Gonoshasthaya Samaj Vittik Medical Hospital',
+      'Gonoshasthaya Diagnostic Center',
+    ],
+    chronicConditions: ['Mild Pregnancy-Induced Anemia (Monitored)'],
+    activeMedications: [
+      {
+        name: 'Folison (Iron 200mg + Folic Acid 400mcg)',
+        dosage: '1 tablet daily after lunch',
+        prescribedBy: 'Dr. Farzana Akter (BMDC-A-61209)',
+        startDate: '18 days ago',
+        status: 'Active',
+      },
+      {
+        name: 'Calbo-D (Calcium + Vitamin D3)',
+        dosage: '1 tablet nightly after dinner',
+        prescribedBy: 'Dr. Farzana Akter (BMDC-A-61209)',
+        startDate: '18 days ago',
+        status: 'Active',
+      },
+    ],
+    clinicalEncounters: [
+      {
+        id: 'enc-rahima-1',
+        date: '4 days ago',
+        providerName: 'Gonoshasthaya Samaj Vittik Medical Hospital',
+        doctorName: 'Dr. Farzana Akter',
+        bmdcNumber: 'BMDC-A-61209',
+        department: 'Maternal Health & Obstetrics',
+        summaryEn:
+          '28-week antenatal checkup stable (BP 114/74 mmHg, fetal heart rate normal). Reviewed Gonoshasthaya USG & CBC; hemoglobin 10.8 g/dL — continue oral iron and calcium.',
+        summaryBn:
+          '২৮ সপ্তাহের প্রসবপূর্ব চেকআপ স্বাভাবিক (রক্তচাপ ১১৪/৭৪, ভ্রূণের হৃদস্পন্দন স্বাভাবিক)। আল্ট্রাসাউন্ড ও সিবিসি পর্যালোচনা করা হয়েছে; হিমোগ্লোবিন ১০.৮ — আয়রন ও ক্যালসিয়াম চালিয়ে যাওয়ার পরামর্শ।',
+        followUpDate: 'In 14 days (30-week ANC)',
+      },
+      {
+        id: 'enc-rahima-2',
+        date: '18 days ago',
+        providerName: 'Ashulia Union Community Health Kiosk',
+        doctorName: 'Dr. Farzana Akter (Tele-ANC)',
+        bmdcNumber: 'BMDC-A-61209',
+        department: 'Community Antenatal Outreach',
+        summaryEn:
+          'Initial second-trimester screening assisted via community agent without repeat hospital registration. Enrolled in BRAC Manoshi maternal subsidy.',
+        summaryBn:
+          'কমিউনিটি এজেন্টের সহায়তায় পুনরায় নিবন্ধন ছাড়াই প্রাথমিক গর্ভকালীন পরীক্ষা সম্পন্ন ও ব্র্যাক মানসী ভাউচারে যুক্ত করা হয়েছে।',
+      },
+    ],
+    diagnosticHistory: [
+      {
+        id: 'diag-rahima-usg',
+        testCode: 'USG-OBS',
+        testName: 'Obstetric Ultrasound',
+        testNameBn: 'প্রসূতি আল্ট্রাসাউন্ড',
+        performedAt: 'Gonoshasthaya Diagnostic Center, Savar',
+        performedDate: '5 days ago',
+        daysAgo: 5,
+        validityWindowDays: 30,
+        resultSummaryEn:
+          'Single live intrauterine fetus at 28 weeks; normal amniotic fluid index & anterior placenta.',
+        resultSummaryBn:
+          '২৮ সপ্তাহের একক জীবিত ভ্রূণ; অ্যামনিওটিক ফ্লুইড ও প্লাসেন্টার অবস্থান স্বাভাবিক।',
+        estimatedCostBdt: 450,
+      },
+      {
+        id: 'diag-rahima-cbc',
+        testCode: 'CBC',
+        testName: 'CBC with ESR',
+        testNameBn: 'সিবিসি এবং ইএসআর',
+        performedAt: 'Gonoshasthaya Diagnostic Center, Savar',
+        performedDate: '4 days ago',
+        daysAgo: 4,
+        validityWindowDays: 14,
+        resultSummaryEn: 'Hb 10.8 g/dL (mild anemia), WBC 8,400/cmm, Platelets 245,000/cmm.',
+        resultSummaryBn: 'হিমোগ্লোবিন ১০.৮ গ্রাম/ডেসিলিটার (মৃদু রক্তস্বল্পতা), প্লেটলেট ২,৪৫,০০০।',
+        estimatedCostBdt: 220,
+      },
+    ],
+    referrals: [
+      {
+        id: 'ref-rahima-1',
+        createdAt: '4 days ago',
+        fromProvider: 'Ashulia Union Community Health Kiosk',
+        toProvider: 'Gonoshasthaya Samaj Vittik Medical Hospital',
+        department: 'Obs & Gynae (Safe Delivery Unit)',
+        reasonEn:
+          '30-week antenatal follow-up and subsidized safe-delivery bed registration under BRAC Manoshi voucher.',
+        reasonBn:
+          '৩০ সপ্তাহের প্রসবপূর্ব ফলো-আপ এবং ব্র্যাক মানসী ভাউচারের অধীনে নিরাপদ প্রসব বেড বুকিং।',
+        urgency: 'Routine',
+        status: 'Booked',
+        linkedTestIds: ['diag-rahima-usg', 'diag-rahima-cbc'],
+      },
+    ],
   },
   {
-    id: 'SS-BD-2026-4822',
+    id: 'SHS-R3V8-N6Q5',
     fullName: 'Md. Solaiman Hossain',
     age: 52,
     gender: 'Male',
@@ -1521,9 +1626,93 @@ export const INITIAL_PATIENTS: PatientRecord[] = [
     registeredAt: 'Today, 11:40 AM',
     referralSummary: 'Referred to Cumilla Govt Dengue Unit (100 BDT NS1) + Orsaline-N pickup',
     hasSmartphone: false,
+    registrationChannel: 'agent',
+    registeredFacilityOrPoint: 'Burichang Upazila Health Desk (Cumilla)',
+    nidIndependenceVerified: true,
+    participatingProvidersVisited: [
+      'Burichang Upazila Health Desk',
+      'Cumilla People’s Diagnostic Lab',
+      'Cumilla Medical College Hospital',
+    ],
+    chronicConditions: ['Seasonal Asthma (Mild)'],
+    activeMedications: [
+      {
+        name: 'Napa Extend (Paracetamol 665mg)',
+        dosage: '1 tablet every 8 hours for fever (max 3/day)',
+        prescribedBy: 'Dr. Tanvir Ahmed Siddiqui (BMDC-A-58410)',
+        startDate: '2 days ago',
+        status: 'Active',
+      },
+      {
+        name: 'Orsaline-N (WHO Oral Rehydration Salts)',
+        dosage: '1 sachet in 500ml safe water after loose stool / frequent sips',
+        prescribedBy: 'Dr. Tanvir Ahmed Siddiqui (BMDC-A-58410)',
+        startDate: '2 days ago',
+        status: 'Active',
+      },
+    ],
+    clinicalEncounters: [
+      {
+        id: 'enc-solaiman-1',
+        date: '2 days ago',
+        providerName: 'Cumilla Medical College Hospital (Dengue OPD)',
+        doctorName: 'Dr. Tanvir Ahmed Siddiqui',
+        bmdcNumber: 'BMDC-A-58410',
+        department: 'Internal Medicine & Dengue Desk',
+        summaryEn:
+          'Presented with 102.4°F fever and myalgia. Dengue NS1 positive; platelets 162,000/cmm without mucosal bleeding. Advised strict hydration, avoid NSAIDs/sulfa drugs, and repeat platelet check in 48 hours if danger signs appear.',
+        summaryBn:
+          '১০২.৪°ফা জ্বর ও শরীর ব্যথা নিয়ে উপস্থিত। ডেঙ্গু এনএস১ পজিটিভ; প্লেটলেট ১,৬২,০০০ (রক্তপাতের লক্ষণ নেই)। পর্যাপ্ত তরল পান, এনএসএআইডি/সালফা এড়িয়ে চলা এবং বিপদচিহ্ন দেখলে ৪৮ ঘণ্টায় ফলো-আপের পরামর্শ।',
+        followUpDate: 'Tomorrow, 10:00 AM',
+      },
+    ],
+    diagnosticHistory: [
+      {
+        id: 'diag-solaiman-ns1',
+        testCode: 'NS1',
+        testName: 'Dengue NS1 Antigen',
+        testNameBn: 'ডেঙ্গু এনএস১ অ্যান্টিজেন',
+        performedAt: 'Cumilla People’s Diagnostic Lab',
+        performedDate: '2 days ago',
+        daysAgo: 2,
+        validityWindowDays: 7,
+        resultSummaryEn: 'Reactive (Positive) — Acute Dengue screening confirmed.',
+        resultSummaryBn: 'পজিটিভ — প্রাথমিক ডেঙ্গু শনাক্ত।',
+        estimatedCostBdt: 300,
+      },
+      {
+        id: 'diag-solaiman-cbc',
+        testCode: 'CBC',
+        testName: 'CBC with ESR',
+        testNameBn: 'সিবিসি এবং ইএসআর',
+        performedAt: 'Cumilla People’s Diagnostic Lab',
+        performedDate: '2 days ago',
+        daysAgo: 2,
+        validityWindowDays: 5,
+        resultSummaryEn: 'Platelets 162,000/cmm, Hematocrit 41%, WBC 4,200/cmm.',
+        resultSummaryBn: 'প্লেটলেট ১,৬২,০০০, হেমাটোক্রিট ৪১%, শ্বেতকণিকা ৪,২০০।',
+        estimatedCostBdt: 350,
+      },
+    ],
+    referrals: [
+      {
+        id: 'ref-solaiman-1',
+        createdAt: 'Today, 11:45 AM',
+        fromProvider: 'Burichang Upazila Health Desk',
+        toProvider: 'Cumilla Medical College Hospital',
+        department: 'Dedicated Dengue Response Unit',
+        reasonEn:
+          'Day-4 dengue clinical monitoring & hydration review using existing NS1/CBC reports without duplicate lab billing.',
+        reasonBn:
+          'পূর্বের এনএস১ ও সিবিসি রিপোর্টসহ ৪র্থ দিনের ডেঙ্গু ফলো-আপ — পুনরায় অপ্রয়োজনীয় টেস্ট ছাড়াই।',
+        urgency: 'Urgent',
+        status: 'Issued',
+        linkedTestIds: ['diag-solaiman-ns1', 'diag-solaiman-cbc'],
+      },
+    ],
   },
   {
-    id: 'SS-BD-2026-4823',
+    id: 'SHS-W9C2-H5T8',
     fullName: 'Anowara Khatun',
     age: 61,
     gender: 'Female',
@@ -1542,6 +1731,259 @@ export const INITIAL_PATIENTS: PatientRecord[] = [
     registeredAt: 'Yesterday, 4:20 PM',
     referralSummary: 'DMCH Welfare ECG (120 BDT) + Dr. Mahmudul Hasan subsidized slot',
     hasSmartphone: false,
+    registrationChannel: 'agent',
+    registeredFacilityOrPoint: 'Kamrangirchar Urban Health Point (Dhaka)',
+    nidIndependenceVerified: true,
+    participatingProvidersVisited: [
+      'Kamrangirchar Urban Health Point',
+      'Dhaka Community Trust Diagnostics',
+      'Dhaka Medical College Hospital (DMCH)',
+      'Mugda Govt Public Diagnostic Lab',
+    ],
+    chronicConditions: ['Stage 2 Hypertension', 'Dyslipidemia'],
+    activeMedications: [
+      {
+        name: 'Bizoran 5/20 (Amlodipine 5mg + Olmesartan 20mg)',
+        dosage: '1 tablet every morning',
+        prescribedBy: 'Dr. Mahmudul Hasan Bhuiyan (BMDC-A-41902)',
+        startDate: '45 days ago',
+        status: 'Active',
+      },
+      {
+        name: 'Atova 10mg (Atorvastatin)',
+        dosage: '1 tablet at bedtime',
+        prescribedBy: 'Dr. Mahmudul Hasan Bhuiyan (BMDC-A-41902)',
+        startDate: '45 days ago',
+        status: 'Active',
+      },
+    ],
+    clinicalEncounters: [
+      {
+        id: 'enc-anowara-1',
+        date: '5 days ago',
+        providerName: 'Dhaka Medical College Hospital (DMCH)',
+        doctorName: 'Dr. Mahmudul Hasan Bhuiyan',
+        bmdcNumber: 'BMDC-A-41902',
+        department: 'Cardiology & Hypertension Clinic',
+        summaryEn:
+          'BP 148/92 mmHg. Reviewed 12-Lead ECG (normal sinus rhythm, mild LVH, no acute ST elevation) and recent Lipid Profile. Aspirin avoided due to documented sensitivity; continued Bizoran 5/20 & low-salt counseling.',
+        summaryBn:
+          'রক্তচাপ ১৪৮/৯২। ১২-লিড ইসিজি (স্বাভাবিক রিদম, তীব্র পরিবর্তন নেই) ও লিপিড প্রোফাইল দেখা হয়েছে। অ্যাসপিরিন অ্যালার্জির কারণে তা বাদ রাখা হয়েছে; বিজোরান ৫/২০ ও কম লবণ গ্রহণের পরামর্শ।',
+        followUpDate: 'In 10 days (BP & cardiology review)',
+      },
+      {
+        id: 'enc-anowara-2',
+        date: '22 days ago',
+        providerName: 'Kamrangirchar Urban Health Point',
+        doctorName: 'Dr. Sharmin Sultana',
+        bmdcNumber: 'BMDC-A-67311',
+        department: 'Primary Care & Screening',
+        summaryEn:
+          'Screened for exertional chest tightness. Linked Shastho ID directly to DMCH Cardiology welfare desk so baseline labs transfer seamlessly.',
+        summaryBn:
+          'বুক ধড়ফড় ও চাপের প্রাথমিক মূল্যায়ন। স্বাস্থ্য আইডি সরাসরি ঢামেক কার্ডিওলজি সমাজকল্যাণ ডেস্কের সাথে যুক্ত করা হয়েছে।',
+      },
+    ],
+    diagnosticHistory: [
+      {
+        id: 'diag-anowara-ecg',
+        testCode: 'ECG',
+        testName: '12-Lead ECG',
+        testNameBn: '১২-লিড ইসিজি',
+        performedAt: 'Mugda Govt Public Diagnostic Lab',
+        performedDate: '5 days ago',
+        daysAgo: 5,
+        validityWindowDays: 14,
+        resultSummaryEn: 'Normal sinus rhythm (78 bpm), mild LVH, no acute ischemic changes.',
+        resultSummaryBn: 'স্বাভাবিক সাইনাস রিদম (৭৮ বিপিএম), তীব্র ইস্কেমিয়ার লক্ষণ নেই।',
+        estimatedCostBdt: 320,
+      },
+      {
+        id: 'diag-anowara-lipid',
+        testCode: 'LIPID',
+        testName: 'Lipid Profile',
+        testNameBn: 'লিপিড প্রোফাইল',
+        performedAt: 'Dhaka Community Trust Diagnostics',
+        performedDate: '16 days ago',
+        daysAgo: 16,
+        validityWindowDays: 90,
+        resultSummaryEn: 'Total Cholesterol 218 mg/dL, LDL 136 mg/dL, HDL 44 mg/dL, TG 182 mg/dL.',
+        resultSummaryBn: 'টোটাল কোলেস্টেরল ২১৮, এলডিএল ১৩৬, এইচডিএল ৪৪, ট্রাইগ্লিসারাইড ১৮২।',
+        estimatedCostBdt: 750,
+      },
+      {
+        id: 'diag-anowara-cxr',
+        testCode: 'CXR',
+        testName: 'Chest X-Ray (PA View)',
+        testNameBn: 'চেস্ট এক্স-রে',
+        performedAt: 'Mugda Govt Public Diagnostic Lab',
+        performedDate: '12 days ago',
+        daysAgo: 12,
+        validityWindowDays: 30,
+        resultSummaryEn: 'Clear lung fields, borderline cardiomegaly, no pleural effusion.',
+        resultSummaryBn: 'ফুসফুস পরিষ্কার, কোনো পানি জমার লক্ষণ নেই।',
+        estimatedCostBdt: 350,
+      },
+      {
+        id: 'diag-anowara-creat',
+        testCode: 'CREAT',
+        testName: 'Serum Creatinine',
+        testNameBn: 'সিরাম ক্রিয়েটিনিন',
+        performedAt: 'Dhaka Community Trust Diagnostics',
+        performedDate: '14 days ago',
+        daysAgo: 14,
+        validityWindowDays: 30,
+        resultSummaryEn: '0.94 mg/dL (within normal renal function range).',
+        resultSummaryBn: '০.৯৪ মিগ্রা/ডেসিলিটার (কিডনির কার্যকারিতা স্বাভাবিক)।',
+        estimatedCostBdt: 300,
+      },
+    ],
+    referrals: [
+      {
+        id: 'ref-anowara-1',
+        createdAt: '5 days ago',
+        fromProvider: 'Kamrangirchar Urban Health Point',
+        toProvider: 'Dhaka Medical College Hospital (DMCH)',
+        department: 'Cardiology Outpatient Welfare Desk',
+        reasonEn:
+          'Hypertension & aspirin-allergy safe cardiac medication optimization with existing ECG & Lipid Profile.',
+        reasonBn:
+          'পূর্বের ইসিজি ও লিপিড রিপোর্টসহ উচ্চ রক্তচাপ ও অ্যাসপিরিন-মুক্ত হৃদরোগ চিকিৎসা সমন্বয়।',
+        urgency: 'Urgent',
+        status: 'Seen by Specialist',
+        linkedTestIds: ['diag-anowara-ecg', 'diag-anowara-lipid', 'diag-anowara-cxr'],
+      },
+    ],
+  },
+  {
+    id: 'SHS-D6F9-Y4B7',
+    fullName: 'Tanvir Rahman Chowdhury',
+    age: 46,
+    gender: 'Male',
+    district: 'Sylhet',
+    upazilaOrArea: 'Zindabazar, Sylhet',
+    phoneOrGuardian: '01718-334910 (Self — Smartphone)',
+    emergencyContact: '01718-334911',
+    bloodGroup: 'AB+',
+    knownAllergies: 'None reported',
+    chiefConcern: 'Type 2 diabetes quarterly HbA1c review & inter-district specialist referral',
+    needCategory: 'diabetes-followup',
+    incomeTier: 'lower-middle',
+    informedConsentGiven: true,
+    registeredByAgentId: 'SELF-PORTAL',
+    registeredByAgentName: 'Self-Registered via ShasthoSetu Portal',
+    registeredAt: '3 weeks ago',
+    referralSummary: 'Cross-district follow-up: Sylhet Osmani MCH → Dhaka Mugda/BIRDEM Medicine OPD',
+    hasSmartphone: true,
+    registrationChannel: 'self',
+    registeredFacilityOrPoint: 'ShasthoSetu Patient Self-Registration Portal',
+    nidIndependenceVerified: true,
+    participatingProvidersVisited: [
+      'Sylhet MAG Osmani Medical College Hospital',
+      'Mugda Medical College & Hospital',
+      'Dhaka Community Trust Diagnostics',
+    ],
+    chronicConditions: ['Type 2 Diabetes Mellitus (4 years)'],
+    activeMedications: [
+      {
+        name: 'Comet 500mg (Metformin HCl)',
+        dosage: '1 tablet twice daily with meals',
+        prescribedBy: 'Dr. Nusrat Jahan Chowdhury (BMDC-A-54821)',
+        startDate: '6 months ago',
+        status: 'Active',
+      },
+      {
+        name: 'Seclo 20mg (Omeprazole)',
+        dosage: '1 capsule before breakfast (14-day course)',
+        prescribedBy: 'Dr. Nusrat Jahan Chowdhury (BMDC-A-54821)',
+        startDate: '25 days ago',
+        status: 'Completed',
+      },
+    ],
+    clinicalEncounters: [
+      {
+        id: 'enc-tanvir-1',
+        date: '19 days ago',
+        providerName: 'Mugda Medical College & Hospital',
+        doctorName: 'Dr. Nusrat Jahan Chowdhury',
+        bmdcNumber: 'BMDC-A-54821',
+        department: 'Internal Medicine & Diabetes Care',
+        summaryEn:
+          'Reviewed Sylhet HbA1c (7.4%) and Serum Creatinine (1.02 mg/dL) directly via Shastho ID without repeating tests in Dhaka. Reinforced diet plan and kept Metformin 500mg BD.',
+        summaryBn:
+          'ঢাকায় পুনরায় টেস্ট না করেই সিলেটের এইচবিএ১সি (৭.৪%) ও ক্রিয়েটিনিন (১.০২) রিপোর্ট স্বাস্থ্য আইডির মাধ্যমে দেখা হয়েছে। খাদ্যাভ্যাস ও মেটফরমিন ৫০০ মিগ্রা চালিয়ে যাওয়ার পরামর্শ।',
+        followUpDate: 'In 6 weeks (Quarterly review)',
+      },
+      {
+        id: 'enc-tanvir-2',
+        date: '48 days ago',
+        providerName: 'Sylhet MAG Osmani Medical College Hospital',
+        doctorName: 'Dr. Tahmina Begum',
+        bmdcNumber: 'BMDC-A-55190',
+        department: 'Outpatient Family Medicine',
+        summaryEn:
+          'Self-registered patient presented with Shastho ID for fasting glucose check; coordinated cross-district referral ahead of work travel to Dhaka.',
+        summaryBn:
+          'স্ব-নিবন্ধিত রোগী স্বাস্থ্য আইডি নিয়ে ফাস্টিং সুগার পরীক্ষার জন্য আসেন; ঢাকা ভ্রমণের আগে আন্তঃজেলা ফলো-আপ সমন্বয় করা হয়।',
+      },
+    ],
+    diagnosticHistory: [
+      {
+        id: 'diag-tanvir-hba1c',
+        testCode: 'HBA1C',
+        testName: 'HbA1c',
+        testNameBn: 'এইচবিএ১সি (ডায়াবেটিস)',
+        performedAt: 'Dhaka Community Trust Diagnostics',
+        performedDate: '21 days ago',
+        daysAgo: 21,
+        validityWindowDays: 90,
+        resultSummaryEn: '7.4% (moderately controlled; target < 7.0% with diet & walking).',
+        resultSummaryBn: '৭.৪% (মাঝারি নিয়ন্ত্রণে; খাদ্যাভ্যাস ও হাঁটার মাধ্যমে < ৭.০% লক্ষ্য)।',
+        estimatedCostBdt: 700,
+      },
+      {
+        id: 'diag-tanvir-creat',
+        testCode: 'CREAT',
+        testName: 'Serum Creatinine',
+        testNameBn: 'সিরাম ক্রিয়েটিনিন',
+        performedAt: 'Dhaka Community Trust Diagnostics',
+        performedDate: '19 days ago',
+        daysAgo: 19,
+        validityWindowDays: 45,
+        resultSummaryEn: '1.02 mg/dL (normal baseline kidney screening for Metformin safety).',
+        resultSummaryBn: '১.০২ মিগ্রা/ডেসিলিটার (মেটফরমিন নিরাপত্তার জন্য কিডনি রিপোর্ট স্বাভাবিক)।',
+        estimatedCostBdt: 350,
+      },
+      {
+        id: 'diag-tanvir-cbc-old',
+        testCode: 'CBC',
+        testName: 'CBC with ESR',
+        testNameBn: 'সিবিসি এবং ইএসআর',
+        performedAt: 'Sylhet MAG Osmani Medical College Hospital',
+        performedDate: '45 days ago',
+        daysAgo: 45,
+        validityWindowDays: 14,
+        resultSummaryEn: 'Older routine baseline CBC (expired validity window — repeat allowed if needed).',
+        resultSummaryBn: 'পুরানো রুটিন সিবিসি (মেয়াদ উত্তীর্ণ — প্রয়োজনে নতুন টেস্ট করা যাবে)।',
+        estimatedCostBdt: 250,
+      },
+    ],
+    referrals: [
+      {
+        id: 'ref-tanvir-1',
+        createdAt: '19 days ago',
+        fromProvider: 'Sylhet MAG Osmani Medical College Hospital',
+        toProvider: 'Mugda Medical College & Hospital',
+        department: 'Internal Medicine & Diabetes Care',
+        reasonEn:
+          'Cross-district diabetes continuity while visiting Dhaka — avoids repeat HbA1c & registration.',
+        reasonBn:
+          'ঢাকায় অবস্থানকালে আন্তঃজেলা ডায়াবেটিস ফলো-আপ — পুনরায় নিবন্ধন ও এইচবিএ১সি টেস্ট ছাড়াই।',
+        urgency: 'Routine',
+        status: 'Follow-up Completed',
+        linkedTestIds: ['diag-tanvir-hba1c', 'diag-tanvir-creat'],
+      },
+    ],
   },
 ];
 
@@ -3643,6 +4085,442 @@ export function evaluateHealthcareGuidance(
     return a.institution.distanceKm - b.institution.distanceKm;
   });
 }
+
+/* ============================================================================
+   Feature 4 — Centralized Patient Database with Unique Patient ID (Shastho ID)
+   100% Client-Side Round 1 Static Data & Helpers (Zero Backend / Zero NID Link)
+   ============================================================================ */
+
+/** Unambiguous 32-character alphabet (omits 0, O, 1, I) — divides 256 cleanly (zero modulo bias) */
+const SHASTHO_ID_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+function getSecureRandomBytes(length: number): Uint8Array {
+  const bytes = new Uint8Array(length);
+  if (typeof globalThis !== 'undefined' && globalThis.crypto?.getRandomValues) {
+    globalThis.crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < length; i += 1) {
+      bytes[i] = Math.floor(Math.random() * 256);
+    }
+  }
+  return bytes;
+}
+
+/**
+ * Generates a cryptographically random, non-sequential Shastho ID (`SHS-XXXX-XXXX`).
+ * Strictly independent of National ID (NID), phone number, or date of birth.
+ */
+export function generateShasthoId(existingIds: string[] = []): string {
+  const existingSet = new Set(existingIds.map((id) => id.toUpperCase()));
+  for (let attempt = 0; attempt < 50; attempt += 1) {
+    const bytes = getSecureRandomBytes(8);
+    let partA = '';
+    let partB = '';
+    for (let i = 0; i < 4; i += 1) {
+      partA += SHASTHO_ID_ALPHABET[bytes[i] % SHASTHO_ID_ALPHABET.length];
+      partB += SHASTHO_ID_ALPHABET[bytes[i + 4] % SHASTHO_ID_ALPHABET.length];
+    }
+    const candidate = `SHS-${partA}-${partB}`;
+    if (!existingSet.has(candidate)) {
+      return candidate;
+    }
+  }
+  const fallbackBytes = getSecureRandomBytes(8);
+  const seg = (start: number) =>
+    Array.from(fallbackBytes.slice(start, start + 4))
+      .map((b) => SHASTHO_ID_ALPHABET[b % SHASTHO_ID_ALPHABET.length])
+      .join('');
+  return `SHS-${seg(0)}-${seg(4)}`;
+}
+
+/** Generates a simulated 6-digit patient consent OTP token for Round 1 interactive demo */
+export function generateConsentOtp(): string {
+  const bytes = getSecureRandomBytes(6);
+  let code = '';
+  for (let i = 0; i < 6; i += 1) {
+    code += String(bytes[i] % 10);
+  }
+  return code;
+}
+
+export const DIAGNOSTIC_TEST_CATALOG: DiagnosticCatalogOption[] = [
+  {
+    testCode: 'CBC',
+    testName: 'CBC with ESR',
+    testNameBn: 'সিবিসি এবং ইএসআর',
+    standardCostBdt: 350,
+    defaultValidityDays: 14,
+  },
+  {
+    testCode: 'NS1',
+    testName: 'Dengue NS1 Antigen',
+    testNameBn: 'ডেঙ্গু এনএস১ অ্যান্টিজেন',
+    standardCostBdt: 300,
+    defaultValidityDays: 7,
+  },
+  {
+    testCode: 'ECG',
+    testName: '12-Lead ECG',
+    testNameBn: '১২-লিড ইসিজি',
+    standardCostBdt: 320,
+    defaultValidityDays: 14,
+  },
+  {
+    testCode: 'CXR',
+    testName: 'Chest X-Ray (PA View)',
+    testNameBn: 'চেস্ট এক্স-রে',
+    standardCostBdt: 350,
+    defaultValidityDays: 30,
+  },
+  {
+    testCode: 'HBA1C',
+    testName: 'HbA1c',
+    testNameBn: 'এইচবিএ১সি (ডায়াবেটিস)',
+    standardCostBdt: 700,
+    defaultValidityDays: 90,
+  },
+  {
+    testCode: 'CREAT',
+    testName: 'Serum Creatinine',
+    testNameBn: 'সিরাম ক্রিয়েটিনিন',
+    standardCostBdt: 350,
+    defaultValidityDays: 30,
+  },
+  {
+    testCode: 'USG-OBS',
+    testName: 'Obstetric Ultrasound',
+    testNameBn: 'প্রসূতি আল্ট্রাসাউন্ড',
+    standardCostBdt: 450,
+    defaultValidityDays: 30,
+  },
+  {
+    testCode: 'LIPID',
+    testName: 'Lipid Profile',
+    testNameBn: 'লিপিড প্রোফাইল',
+    standardCostBdt: 750,
+    defaultValidityDays: 90,
+  },
+];
+
+export const INITIAL_CONSENT_GRANTS: ConsentGrant[] = [
+  {
+    id: 'cg-rahima-doc',
+    patientId: 'SHS-K7M4-P9X2',
+    granteeName: 'Dr. Farzana Akter',
+    granteeRole: 'doctor',
+    granteeCredential: 'BMDC-A-61209',
+    facilityName: 'Gonoshasthaya Samaj Vittik Medical Hospital',
+    scope: 'full_clinical',
+    status: 'Active',
+    grantedAt: '4 days ago (OTP Verified)',
+    expiresAt: 'Valid 30 days',
+    consentTokenCode: '482915',
+  },
+  {
+    id: 'cg-rahima-agt',
+    patientId: 'SHS-K7M4-P9X2',
+    granteeName: 'Nasrin Akter (Savar Agent)',
+    granteeRole: 'agent',
+    granteeCredential: 'AGT-SVR-019',
+    facilityName: 'Ashulia Union Community Health Kiosk',
+    scope: 'agent_navigation_only',
+    status: 'Active',
+    grantedAt: 'Today, 10:15 AM',
+    expiresAt: 'Valid 7 days (Navigation Only)',
+    consentTokenCode: '719204',
+  },
+  {
+    id: 'cg-solaiman-doc-pending',
+    patientId: 'SHS-R3V8-N6Q5',
+    granteeName: 'Dr. Tanvir Ahmed Siddiqui',
+    granteeRole: 'doctor',
+    granteeCredential: 'BMDC-A-58410',
+    facilityName: 'Cumilla Medical College Hospital',
+    scope: 'diagnostics_and_referrals',
+    status: 'Pending',
+    grantedAt: 'Requested 15 mins ago (Awaiting Patient OTP)',
+    expiresAt: '72 hours once approved',
+    consentTokenCode: '639148',
+  },
+  {
+    id: 'cg-solaiman-agt',
+    patientId: 'SHS-R3V8-N6Q5',
+    granteeName: 'Jahidul Islam (Cumilla Agent)',
+    granteeRole: 'agent',
+    granteeCredential: 'AGT-CML-042',
+    facilityName: 'Burichang Upazila Health Desk',
+    scope: 'agent_navigation_only',
+    status: 'Active',
+    grantedAt: 'Today, 11:40 AM',
+    expiresAt: 'Valid 7 days (Navigation Only)',
+    consentTokenCode: '205814',
+  },
+  {
+    id: 'cg-anowara-doc',
+    patientId: 'SHS-W9C2-H5T8',
+    granteeName: 'Dr. Mahmudul Hasan Bhuiyan',
+    granteeRole: 'doctor',
+    granteeCredential: 'BMDC-A-41902',
+    facilityName: 'Dhaka Medical College Hospital (DMCH)',
+    scope: 'full_clinical',
+    status: 'Active',
+    grantedAt: '5 days ago (OTP Verified)',
+    expiresAt: 'Valid 30 days',
+    consentTokenCode: '914627',
+  },
+  {
+    id: 'cg-anowara-revoked',
+    patientId: 'SHS-W9C2-H5T8',
+    granteeName: 'Mirpur Walk-in Diagnostic Desk',
+    granteeRole: 'facility',
+    granteeCredential: 'DGHS-LAB-882',
+    facilityName: 'Mirpur Private Clinic (External)',
+    scope: 'diagnostics_and_referrals',
+    status: 'Revoked',
+    grantedAt: '12 days ago',
+    expiresAt: 'Revoked by patient',
+    consentTokenCode: '351908',
+  },
+  {
+    id: 'cg-anowara-agt',
+    patientId: 'SHS-W9C2-H5T8',
+    granteeName: 'Sumaiya Rahman (Dhaka Agent)',
+    granteeRole: 'agent',
+    granteeCredential: 'AGT-DHK-007',
+    facilityName: 'Kamrangirchar Urban Health Point',
+    scope: 'agent_navigation_only',
+    status: 'Active',
+    grantedAt: 'Yesterday, 4:20 PM',
+    expiresAt: 'Valid 7 days (Navigation Only)',
+    consentTokenCode: '842173',
+  },
+  {
+    id: 'cg-tanvir-doc',
+    patientId: 'SHS-D6F9-Y4B7',
+    granteeName: 'Dr. Nusrat Jahan Chowdhury',
+    granteeRole: 'doctor',
+    granteeCredential: 'BMDC-A-54821',
+    facilityName: 'Mugda Medical College & Hospital',
+    scope: 'full_clinical',
+    status: 'Active',
+    grantedAt: '19 days ago (Self-Portal OTP)',
+    expiresAt: 'Valid 90 days',
+    consentTokenCode: '527490',
+  },
+  {
+    id: 'cg-tanvir-expired',
+    patientId: 'SHS-D6F9-Y4B7',
+    granteeName: 'Sylhet Osmani OPD Desk',
+    granteeRole: 'facility',
+    granteeCredential: 'DGHS-SYL-204',
+    facilityName: 'Sylhet MAG Osmani Medical College Hospital',
+    scope: 'diagnostics_and_referrals',
+    status: 'Expired',
+    grantedAt: '48 days ago',
+    expiresAt: 'Expired 18 days ago',
+    consentTokenCode: '164832',
+  },
+];
+
+export const INITIAL_ACCESS_AUDIT_LOG: AccessAuditEntry[] = [
+  {
+    id: 'aud-1',
+    patientId: 'SHS-K7M4-P9X2',
+    timestamp: 'Today, 10:42 AM',
+    actorName: 'Unverified External Lookup (ID-Only)',
+    actorRole: 'unauthenticated_id_only',
+    actionEn: 'Attempted clinical record lookup using Shastho ID without patient consent token.',
+    actionBn: 'রোগীর সম্মতি টোকেন ছাড়াই শুধুমাত্র স্বাস্থ্য আইডি দিয়ে চিকিৎসা তথ্য দেখার চেষ্টা।',
+    outcome: 'Denied — Consent Required',
+  },
+  {
+    id: 'aud-2',
+    patientId: 'SHS-K7M4-P9X2',
+    timestamp: 'Today, 10:18 AM',
+    actorName: 'Nasrin Akter (AGT-SVR-019)',
+    actorRole: 'healthcare_agent',
+    actionEn: 'Opened returning-patient navigation view & printed referral slip (clinical notes hidden).',
+    actionBn: 'পুনরায় আসা রোগীর নেভিগেশন ও রেফারেল স্লিপ প্রিন্ট (গোপন ক্লিনিক্যাল নোট লুকানো ছিল)।',
+    outcome: 'Scoped View',
+    scopeUsed: 'agent_navigation_only',
+  },
+  {
+    id: 'aud-3',
+    patientId: 'SHS-K7M4-P9X2',
+    timestamp: '4 days ago',
+    actorName: 'Dr. Farzana Akter (BMDC-A-61209)',
+    actorRole: 'authorized_doctor',
+    actionEn: 'Reviewed antenatal USG & CBC reports and logged 28-week clinical follow-up.',
+    actionBn: 'প্রসবপূর্ব আল্ট্রাসাউন্ড ও সিবিসি রিপোর্ট পর্যালোচনা এবং ২৮ সপ্তাহের ফলো-আপ নোট যুক্ত।',
+    outcome: 'Granted',
+    scopeUsed: 'full_clinical',
+  },
+  {
+    id: 'aud-4',
+    patientId: 'SHS-R3V8-N6Q5',
+    timestamp: '15 mins ago',
+    actorName: 'Dr. Tanvir Ahmed Siddiqui (BMDC-A-58410)',
+    actorRole: 'authorized_doctor',
+    actionEn: 'Requested Diagnostics & Referrals consent (OTP #639148 sent; records remain locked until approved).',
+    actionBn: 'ডায়াগনস্টিক ও রেফারেল সম্মতির অনুরোধ (ওটিপি #৬৩৯১৪৮; অনুমোদনের আগ পর্যন্ত তথ্য লক থাকবে)।',
+    outcome: 'Denied — Consent Required',
+  },
+  {
+    id: 'aud-5',
+    patientId: 'SHS-R3V8-N6Q5',
+    timestamp: 'Today, 11:45 AM',
+    actorName: 'Jahidul Islam (AGT-CML-042)',
+    actorRole: 'healthcare_agent',
+    actionEn: 'Confirmed returning patient identity & coordinated Cumilla MCH Dengue Unit referral without re-registration.',
+    actionBn: 'পুনরায় নিবন্ধন ছাড়াই রোগীর পরিচয় নিশ্চিত ও কুমিল্লা মেডিকেল ডেঙ্গু ইউনিট রেফারেল সমন্বয়।',
+    outcome: 'Scoped View',
+    scopeUsed: 'agent_navigation_only',
+  },
+  {
+    id: 'aud-6',
+    patientId: 'SHS-W9C2-H5T8',
+    timestamp: '3 days ago',
+    actorName: 'Anowara Khatun (Patient Self)',
+    actorRole: 'patient_self',
+    actionEn: 'Revoked diagnostics consent previously issued to Mirpur Walk-in Diagnostic Desk.',
+    actionBn: 'মিরপুর প্রাইভেট ডায়াগনস্টিক ডেস্কের পূর্বের সম্মতি রোগী নিজে বাতিল করেছেন।',
+    outcome: 'Revoked',
+    scopeUsed: 'diagnostics_and_referrals',
+  },
+  {
+    id: 'aud-7',
+    patientId: 'SHS-W9C2-H5T8',
+    timestamp: '5 days ago',
+    actorName: 'Dr. Mahmudul Hasan Bhuiyan (BMDC-A-41902)',
+    actorRole: 'authorized_doctor',
+    actionEn: 'Reviewed 12-Lead ECG & Lipid Profile; avoided repeat ECG order (saved 320 BDT).',
+    actionBn: '১২-লিড ইসিজি ও লিপিড প্রোফাইল দেখা হয়েছে; পুনরায় ইসিজি টেস্ট এড়ানো হয়েছে (সাশ্রয় ৩২০ টাকা)।',
+    outcome: 'Granted',
+    scopeUsed: 'full_clinical',
+  },
+  {
+    id: 'aud-8',
+    patientId: 'SHS-D6F9-Y4B7',
+    timestamp: '19 days ago',
+    actorName: 'Dr. Nusrat Jahan Chowdhury (BMDC-A-54821)',
+    actorRole: 'authorized_doctor',
+    actionEn: 'Cross-district access granted via patient OTP; reviewed Sylhet HbA1c & Serum Creatinine.',
+    actionBn: 'রোগীর ওটিপি সম্মতিতে আন্তঃজেলা অ্যাক্সেস; সিলেটের এইচবিএ১সি ও ক্রিয়েটিনিন রিপোর্ট দেখা হয়েছে।',
+    outcome: 'Granted',
+    scopeUsed: 'full_clinical',
+  },
+];
+
+const DIAGNOSTIC_QUERY_ALIASES: Record<string, string[]> = {
+  CBC: ['cbc', 'esr', 'complete blood', 'blood count', 'সিবিসি'],
+  NS1: ['ns1', 'dengue', 'ডেঙ্গু', 'এনএস১'],
+  ECG: ['ecg', 'ekg', '12-lead', 'ইসিজি'],
+  CXR: ['cxr', 'chest x-ray', 'x-ray', 'xray', 'এক্স-রে'],
+  HBA1C: ['hba1c', 'a1c', 'glycated', 'এইচবিএ১সি'],
+  CREAT: ['creat', 'creatinine', 'serum creatinine', 'ক্রিয়েটিনিন'],
+  'USG-OBS': ['usg', 'ultrasound', 'obstetric', 'আল্ট্রাসাউন্ড'],
+  LIPID: ['lipid', 'cholesterol', 'লিপিড'],
+  FBG: ['fbg', 'fasting blood', 'glucose', 'সুগার'],
+};
+
+function matchesDiagnosticQuery(test: PatientDiagnosticRecord, normalizedQuery: string): boolean {
+  if (!normalizedQuery) return false;
+  const codeLower = test.testCode.toLowerCase();
+  const nameLower = test.testName.toLowerCase();
+  const nameBnLower = test.testNameBn.toLowerCase();
+
+  if (
+    codeLower === normalizedQuery ||
+    codeLower.includes(normalizedQuery) ||
+    nameLower.includes(normalizedQuery) ||
+    nameBnLower.includes(normalizedQuery)
+  ) {
+    return true;
+  }
+
+  const aliases = DIAGNOSTIC_QUERY_ALIASES[test.testCode.toUpperCase()] ?? [];
+  return aliases.some(
+    (alias) => normalizedQuery.includes(alias) || alias.includes(normalizedQuery)
+  );
+}
+
+/**
+ * Pure helper to detect recent valid diagnostic tests on a patient's Shastho ID record
+ * so clinicians can avoid unnecessary duplicate lab orders and save patient costs.
+ */
+export function checkDuplicateDiagnosticTest(
+  patient: PatientRecord,
+  queryTestNameOrCode: string
+): DuplicateDiagnosticCheckResult {
+  const normalized = queryTestNameOrCode.trim().toLowerCase();
+  if (!normalized) {
+    return {
+      isDuplicate: false,
+      matchedTest: null,
+      remainingValidDays: 0,
+      estimatedSavingsBdt: 0,
+      advisoryEn: 'Select or enter a diagnostic test to check for recent valid reports.',
+      advisoryBn: 'সাম্প্রতিক বৈধ রিপোর্ট যাচাই করতে একটি ডায়াগনস্টিক টেস্ট নির্বাচন করুন।',
+    };
+  }
+
+  const matchingTests = patient.diagnosticHistory
+    .filter((test) => matchesDiagnosticQuery(test, normalized))
+    .sort((a, b) => a.daysAgo - b.daysAgo);
+
+  const validRecent = matchingTests.find((test) => test.daysAgo <= test.validityWindowDays);
+  if (validRecent) {
+    const remainingValidDays = Math.max(0, validRecent.validityWindowDays - validRecent.daysAgo);
+    return {
+      isDuplicate: true,
+      matchedTest: validRecent,
+      remainingValidDays,
+      estimatedSavingsBdt: validRecent.estimatedCostBdt,
+      advisoryEn: `Recent valid ${validRecent.testName} found (${validRecent.performedDate} at ${validRecent.performedAt}) — valid for ${remainingValidDays} more day(s). Reviewing the existing report avoids unnecessary repeat billing (~${validRecent.estimatedCostBdt} BDT saved) unless acute clinical change requires re-testing.`,
+      advisoryBn: `সাম্প্রতিক বৈধ ${validRecent.testNameBn} রিপোর্ট পাওয়া গেছে (${validRecent.performedDate}, ${validRecent.performedAt}) — আরও ${remainingValidDays} দিন কার্যকর। জরুরি ক্লিনিক্যাল পরিবর্তন না থাকলে পূর্বের রিপোর্ট ব্যবহার করলে অপ্রয়োজনীয় খরচ (~${validRecent.estimatedCostBdt} টাকা) সাশ্রয় হবে।`,
+    };
+  }
+
+  const latestExpired = matchingTests[0] ?? null;
+  if (latestExpired) {
+    return {
+      isDuplicate: false,
+      matchedTest: latestExpired,
+      remainingValidDays: 0,
+      estimatedSavingsBdt: 0,
+      advisoryEn: `A previous ${latestExpired.testName} was done ${latestExpired.daysAgo} days ago (outside its ${latestExpired.validityWindowDays}-day validity window). Ordering a fresh test is appropriate if clinically indicated.`,
+      advisoryBn: `পূর্বের ${latestExpired.testNameBn} টেস্ট ${latestExpired.daysAgo} দিন আগে করা হয়েছিল (${latestExpired.validityWindowDays} দিনের মেয়াদ উত্তীর্ণ)। চিকিৎসকের পরামর্শে নতুন টেস্ট করা যেতে পারে।`,
+    };
+  }
+
+  return {
+    isDuplicate: false,
+    matchedTest: null,
+    remainingValidDays: 0,
+    estimatedSavingsBdt: 0,
+    advisoryEn:
+      'No recent duplicate found on this Shastho ID — safe to order if clinically indicated.',
+    advisoryBn:
+      'এই স্বাস্থ্য আইডিতে সাম্প্রতিক কোনো ডুপ্লিকেট টেস্ট নেই — চিকিৎসকের পরামর্শ অনুযায়ী অর্ডার করা যাবে।',
+  };
+}
+
+/** Checks whether an active consent grant exists for a patient (optionally filtered by grantee role & allowed scopes). */
+export function hasActiveConsent(
+  grants: ConsentGrant[],
+  patientId: string,
+  role?: ConsentGranteeRole,
+  allowedScopes?: ConsentScope[]
+): ConsentGrant | undefined {
+  return grants.find(
+    (g) =>
+      g.patientId === patientId &&
+      g.status === 'Active' &&
+      (role === undefined || g.granteeRole === role) &&
+      (allowedScopes === undefined || allowedScopes.includes(g.scope))
+  );
+}
+
 
 
 

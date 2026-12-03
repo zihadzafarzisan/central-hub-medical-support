@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Compass,
   Cpu,
+  Fingerprint,
   Globe2,
   HeartHandshake,
   HeartPulse,
@@ -154,6 +155,24 @@ const LandingPage: React.FC = () => {
       icon: Building2,
       accentClasses: 'bg-cyan-50 text-cyan-800 border-cyan-200',
       badgeClasses: 'bg-cyan-100/80 text-cyan-900',
+    },
+    {
+      id: 'patient-db',
+      badgeEn: 'Feature 4 • NID-Independent ID',
+      badgeBn: 'ফিচার ৪ • এনআইডি-স্বাধীন আইডি',
+      titleEn: 'Shastho ID & Centralized Patient Database',
+      titleBn: 'স্বাস্থ্য আইডি ও কেন্দ্রীয় রোগী ডাটাবেজ',
+      descEn:
+        'Issue unique randomly generated NID-independent Shastho IDs (self or agent), end repeat registration across providers, enforce strict patient consent (ID alone never unlocks records), block duplicate diagnostic tests, and track referrals.',
+      descBn:
+        'স্ব-নিবন্ধন বা এজেন্টের মাধ্যমে এনআইডি-স্বাধীন র‍্যান্ডম স্বাস্থ্য আইডি তৈরি করুন, সম্মতি-সুরক্ষিত মেডিকেল রেকর্ড (শুধু আইডি দিয়ে তথ্য খোলা যাবে না), ডুপ্লিকেট টেস্ট প্রতিরোধ ও রেফারেল ট্র্যাক করুন।',
+      statText: t(
+        `${patients.length} Shastho IDs • Consent-Gated`,
+        `${patients.length}টি স্বাস্থ্য আইডি • সম্মতি-সুরক্ষিত`
+      ),
+      icon: Fingerprint,
+      accentClasses: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+      badgeClasses: 'bg-indigo-100/80 text-indigo-800',
     },
     {
       id: 'agent',
@@ -327,6 +346,14 @@ const LandingPage: React.FC = () => {
               </button>
               <button
                 type="button"
+                onClick={() => setActivePage('patient-db')}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-500/30 hover:bg-indigo-500/45 border border-indigo-300/50 px-4 py-3 text-sm font-bold text-white shadow-sm transition"
+              >
+                <Fingerprint className="w-4 h-4 text-indigo-200" />
+                {t('Shastho ID Registry', 'স্বাস্থ্য আইডি ডাটাবেজ')}
+              </button>
+              <button
+                type="button"
                 onClick={() => setActivePage('agent')}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-700/80 hover:bg-teal-700 border border-teal-400/40 px-4 py-3 text-sm font-bold text-white shadow-sm transition"
               >
@@ -406,11 +433,11 @@ const LandingPage: React.FC = () => {
                 <div className="rounded-xl bg-white/10 border border-white/10 p-3.5">
                   <div className="flex items-center justify-between text-teal-200">
                     <QrCode className="w-4 h-4" />
-                    <span className="text-[10px] font-bold uppercase">Passports</span>
+                    <span className="text-[10px] font-bold uppercase">Shastho ID</span>
                   </div>
                   <div className="mt-2 text-2xl font-black text-white">{patients.length}</div>
                   <div className="text-[11px] text-teal-100/80 mt-0.5">
-                    {t('Agent-assisted patients', 'এজেন্ট-সহায়িত রোগী')}
+                    {t('NID-independent patient IDs', 'এনআইডি-স্বাধীন স্বাস্থ্য আইডি')}
                   </div>
                 </div>
 
@@ -503,7 +530,10 @@ const LandingPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-teal-700">
-              {t('Interactive Prototype Modules', 'ইন্টারঅ্যাক্টিভ প্রোটোটাইপ মডিউল')}
+              {t(
+                'Interactive Prototype Modules (11 Focused Views)',
+                'ইন্টারঅ্যাক্টিভ প্রোটোটাইপ মডিউল (১১টি সমন্বিত ভিউ)'
+              )}
             </span>
             <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">
               {t('Explore ShasthoSetu by Role & Workflow', 'ভূমিকা অনুযায়ী স্বাস্থ্যসেতু ঘুরে দেখুন')}

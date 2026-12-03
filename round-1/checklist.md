@@ -46,9 +46,9 @@
 - [x] Add persistent **Emergency Mode** & **`999` National Hotline** quick-access in header
 - [x] Include non-diagnostic facilitator disclaimer on agent/AI screens (*"Assists coordination — does not diagnose or prescribe"*)
 
-### 7 Core Interactive Views + Features 1–3 (10 Total Views)
-- [x] **1. Landing & Role Hub (`/`)** — Value proposition, role selector (*Community Agent*, *Health Risk Triage*, *Regional Voice AI*, *Guidance Engine*, *Care Pathway*, *Emergency*, *Medicines*, *Provider*, *Public Health*)
-- [x] **2. Community Healthcare Agent Portal (`/agent`)** — Assisted intake form (with informed consent), **Digital Health Passport QR Card** preview (privacy note: QR holds ID only), and **Print / SMS Referral Slip** modal
+### 7 Core Interactive Views + Features 1–4 (11 Total Views)
+- [x] **1. Landing & Role Hub (`/`)** — Value proposition, role selector (*Community Agent*, *Shastho ID & Patient Database*, *Health Risk Triage*, *Regional Voice AI*, *Guidance Engine*, *Care Pathway*, *Emergency*, *Medicines*, *Provider*, *Public Health*)
+- [x] **2. Community Healthcare Agent Portal (`/agent`)** — Assisted intake form (with informed consent), **Digital Health Passport QR Card** preview (privacy note: randomly generated NID-independent Shastho ID only), **Print / SMS Referral Slip** modal, and direct launch to Centralized Patient Database
 - [x] **3. Affordable Care Pathway Coordinator (`/pathway`)** — Select need + location + BDT budget → unified recommendation (Doctor + Diagnostic comparison + Pharmacy stock + Free/Subsidized NGO aid) + **Estimated Savings (BDT)**
 - [x] **4. Emergency Response Hub (`/emergency`)** — Prominent `999`, Hospital Bed/ICU/CCU/NICU/Ventilator availability (clearly separating *Vacant* vs. *Free/Subsidized*), categorized **Ambulance Finder** (*Basic / Oxygen / ALS / ICU* with ETA & fare), and Emergency Doctor connect preview
 - [x] **5. Medicine & Diagnostic Finder (`/medicines`)** — Medicine search (nearby pharmacy stock, price, distance, last-updated timestamp, reserve mockup, **Prescription OCR** upload preview + generic alternative note) and Diagnostic test price/report-time comparison
@@ -57,6 +57,7 @@
 - [x] **8. Feature 1 — Health Risk Bar: Intelligent Patient Triage (`/triage`)** — 5 discrete clinical urgency tiers (zero `%` risk score), explicit **Unable to Assess** safety state, live cross-module sync to Agent Portal, Doctor/Pathway & Emergency Hub
 - [x] **9. Feature 2 — Regional Voice AI Agent (`/voice`)** — 7 Bangladesh dialects, static STT preview + native browser TTS (Slow Mode), animated *Setu Apa* SVG avatar, interactive human body pain map, non-literate pictorial care cards, Doctor Bangla/English translation & red-flag escalation
 - [x] **10. Feature 3 — Preliminary Healthcare Guidance Engine (`/guidance`)** — 12 illustrative routing categories (with explicit non-diagnostic protocol disclaimer) & 6-factor explainable institution recommendation cards synced live with `AppContext`
+- [x] **11. Feature 4 — Centralized Patient Database & Unique Shastho ID (`/patient-db`)** — Randomly generated NID-independent Shastho ID (`SHS-XXXX-XXXX`), dual self/agent registration, no repeated registration across providers, strict authorization & patient consent gate (*ID alone never grants medical record access*), live Access Audit Log, duplicate diagnostic test prevention with BDT savings, and referral tracking & continuity of treatment
 
 ### QA & Deployment
 - [x] Verify responsive layout (desktop + mobile) and zero browser console errors

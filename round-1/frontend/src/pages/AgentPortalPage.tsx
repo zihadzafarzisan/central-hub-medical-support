@@ -6,8 +6,11 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Compass,
+  Database,
   FileText,
+  Fingerprint,
   HeartPulse,
+  Lock,
   Mic,
   Printer,
   QrCode,
@@ -78,13 +81,15 @@ const AgentPortalPage: React.FC = () => {
     patients,
     addPatient,
     setActivePage,
+    selectedPatientId: globalSelectedPatientId,
+    setSelectedPatientId: setGlobalSelectedPatientId,
     triageAssessment,
     startTriageWithDraft,
   } = useApp();
 
   const [form, setForm] = useState<IntakeFormState>(INITIAL_FORM);
   const [selectedPatientId, setSelectedPatientId] = useState<string>(
-    patients[0]?.id ?? ''
+    globalSelectedPatientId ?? patients[0]?.id ?? ''
   );
   const [slipModalPatient, setSlipModalPatient] = useState<PatientRecord | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -92,6 +97,14 @@ const AgentPortalPage: React.FC = () => {
 
   const selectedPatient: PatientRecord | undefined =
     patients.find((p) => p.id === selectedPatientId) ?? patients[0];
+
+  const handleOpenInPatientDb = (pt?: PatientRecord) => {
+    const targetId = pt?.id ?? selectedPatient?.id ?? null;
+    if (targetId) {
+      setGlobalSelectedPatientId(targetId);
+    }
+    setActivePage('patient-db');
+  };
 
   const handleLaunchTriage = (pt?: PatientRecord) => {
     startTriageWithDraft({
@@ -200,6 +213,7 @@ const AgentPortalPage: React.FC = () => {
     });
 
     setSelectedPatientId(created.id);
+    setGlobalSelectedPatientId(created.id);
     setJustRegisteredId(created.id);
     setSlipModalPatient(created);
     setForm(INITIAL_FORM);
@@ -268,6 +282,43 @@ const AgentPortalPage: React.FC = () => {
             )}
           </p>
         </div>
+      </div>
+
+      {/* RETURNING PATIENT / CENTRALIZED SHASTHO ID DATABASE BANNER */}
+      <div className="no-print rounded-2xl bg-indigo-50/90 border border-indigo-200 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3.5 shadow-sm">
+        <div className="flex items-start gap-3">
+          <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <Fingerprint className="w-5 h-5" />
+          </div>
+          <div className="space-y-0.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm font-extrabold text-indigo-950">
+                {t(
+                  'Returning Patient with an Existing Shastho ID? No Re-Registration Needed',
+                  'আগে থেকেই স্বাস্থ্য আইডি থাকা রোগী? পুনরায় নিবন্ধনের প্রয়োজন নেই'
+                )}
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-white border border-indigo-200 px-2 py-0.5 text-[10px] font-bold text-indigo-800">
+                <Lock className="w-3 h-3" />
+                {t('Consent-Gated', 'সম্মতি-সুরক্ষিত')}
+              </span>
+            </div>
+            <p className="text-xs text-indigo-900/90 leading-relaxed">
+              {t(
+                'Every Shastho ID is randomly generated and strictly NID-independent — ID alone never grants medical record access. Open the Centralized Patient Database to assist returning patients with scoped navigation, check duplicate lab tests, or track referrals.',
+                'প্রতিটি স্বাস্থ্য আইডি র‍্যান্ডমভাবে তৈরি এবং সম্পূর্ণ এনআইডি-স্বাধীন — শুধুমাত্র আইডি জানা থাকলেই কখনো মেডিকেল রেকর্ড দেখা যায় না। কেন্দ্রীয় রোগী ডাটাবেজ খুলে সীমিত নেভিগেশন সহায়তা, ডুপ্লিকেট টেস্ট যাচাই ও রেফারেল ট্র্যাক করুন।'
+              )}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => handleOpenInPatientDb(selectedPatient)}
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white px-4 py-2.5 text-xs sm:text-sm font-extrabold shadow-sm transition shrink-0 self-start md:self-auto"
+        >
+          <Database className="w-4 h-4" />
+          {t('Assist Returning Patient by Shastho ID', 'স্বাস্থ্য আইডি দিয়ে রোগীকে সহায়তা করুন')}
+        </button>
       </div>
 
       {/* HEALTH RISK BAR TRIAGE CONTEXT / ONE-CLICK LAUNCHER */}
@@ -358,23 +409,46 @@ const AgentPortalPage: React.FC = () => {
 
       {/* Confirmation Banner when a new patient is registered */}
       {justRegisteredId && selectedPatient?.id === justRegisteredId && (
-        <div className="no-print rounded-2xl bg-emerald-50 border border-emerald-300 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="no-print rounded-2xl bg-emerald-50 border border-emerald-300 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex items-start gap-3">
             <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
-            <div className="text-xs sm:text-sm text-emerald-950">
-              <strong className="font-extrabold">
-                {t('Patient Registered & QR Passport Generated! ', 'রোগী নিবন্ধিত ও কিউআর পাসপোর্ট তৈরি হয়েছে! ')}
-              </strong>
-              <span>
-                {selectedPatient.fullName} (<span className="font-mono font-bold">{selectedPatient.id}</span>){' '}
+            <div className="text-xs sm:text-sm text-emerald-950 space-y-1">
+              <div>
+                <strong className="font-extrabold">
+                  {t(
+                    'Patient Registered & Unique Shastho ID Issued! ',
+                    'রোগী নিবন্ধিত ও ইউনিক স্বাস্থ্য আইডি তৈরি হয়েছে! '
+                  )}
+                </strong>
+                <span>
+                  {selectedPatient.fullName} —{' '}
+                  <span className="font-mono font-extrabold bg-white border border-emerald-300 text-emerald-900 px-2 py-0.5 rounded">
+                    {selectedPatient.id}
+                  </span>{' '}
+                  {t(
+                    'has been added to the Centralized Patient Database.',
+                    'কেন্দ্রীয় রোগী ডাটাবেজে যুক্ত হয়েছে।'
+                  )}
+                </span>
+              </div>
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800">
+                <Lock className="w-3.5 h-3.5 shrink-0" />
                 {t(
-                  'has been added to the session log.',
-                  'সেশন তালিকায় যুক্ত হয়েছে।'
+                  'Randomly generated, NID-independent — ID alone never grants medical record access.',
+                  'র‍্যান্ডমভাবে তৈরি, এনআইডি-স্বাধীন — শুধুমাত্র আইডি দিয়ে কখনো মেডিকেল রেকর্ড অ্যাক্সেস পাওয়া যায় না।'
                 )}
-              </span>
+              </div>
             </div>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => handleOpenInPatientDb(selectedPatient)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white px-3.5 py-2 text-xs font-bold transition"
+            >
+              <Database className="w-3.5 h-3.5" />
+              {t('Open in Centralized Patient Database', 'কেন্দ্রীয় রোগী ডাটাবেজে খুলুন')}
+            </button>
             <button
               type="button"
               onClick={() => setSlipModalPatient(selectedPatient)}
@@ -771,11 +845,46 @@ const AgentPortalPage: React.FC = () => {
 
           {selectedPatient ? (
             <div className="space-y-2.5">
+              {/* Unique NID-Independent Shastho ID + Strict Privacy Guardrail */}
+              <div className="no-print rounded-xl bg-indigo-50/90 border border-indigo-200 px-3.5 py-2.5 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-indigo-800">
+                    <Fingerprint className="w-3.5 h-3.5 text-indigo-700" />
+                    {t('Unique Shastho ID', 'ইউনিক স্বাস্থ্য আইডি')}
+                  </span>
+                  <span className="font-mono text-xs font-black text-indigo-950 bg-white border border-indigo-200 px-2 py-0.5 rounded">
+                    {selectedPatient.id}
+                  </span>
+                </div>
+                <p className="text-[11px] text-indigo-900/90 leading-snug flex items-start gap-1.5">
+                  <Lock className="w-3.5 h-3.5 text-indigo-700 shrink-0 mt-0.5" />
+                  <span>
+                    {t(
+                      'Randomly generated, NID-independent — ID alone never grants medical record access.',
+                      'র‍্যান্ডমভাবে তৈরি, এনআইডি-স্বাধীন — শুধুমাত্র আইডি দিয়ে কখনো মেডিকেল রেকর্ড অ্যাক্সেস পাওয়া যায় না।'
+                    )}
+                  </span>
+                </p>
+              </div>
+
               <HealthPassportCard
                 patient={selectedPatient}
                 onOpenSlip={() => setSlipModalPatient(selectedPatient)}
                 onJumpToPathway={() => setActivePage('pathway')}
               />
+
+              <button
+                type="button"
+                onClick={() => handleOpenInPatientDb(selectedPatient)}
+                className="no-print w-full inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 px-4 py-2.5 text-xs sm:text-sm font-extrabold text-white shadow-sm transition"
+              >
+                <Database className="w-4 h-4" />
+                {t(
+                  `Open ${selectedPatient.fullName} in Centralized Patient Database`,
+                  `${selectedPatient.fullName}-কে কেন্দ্রীয় রোগী ডাটাবেজে খুলুন`
+                )}
+              </button>
+
               <button
                 type="button"
                 onClick={() => handleLaunchTriage(selectedPatient)}
@@ -827,7 +936,7 @@ const AgentPortalPage: React.FC = () => {
           <table className="min-w-full divide-y divide-slate-200 text-left text-xs sm:text-sm">
             <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
               <tr>
-                <th className="px-4 py-3">{t('Patient ID & Name', 'আইডি ও নাম')}</th>
+                <th className="px-4 py-3">{t('Shastho ID & Name', 'স্বাস্থ্য আইডি ও নাম')}</th>
                 <th className="px-4 py-3">{t('Location & Access', 'এলাকা ও অ্যাক্সেস')}</th>
                 <th className="px-4 py-3">{t('Care Need & Tier', 'চিকিৎসার প্রয়োজন')}</th>
                 <th className="px-4 py-3">{t('Registered By', 'নিবন্ধনকারী')}</th>
@@ -847,9 +956,13 @@ const AgentPortalPage: React.FC = () => {
                     }`}
                   >
                     <td className="px-4 py-3.5 align-top">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-extrabold text-teal-800 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-mono text-xs font-extrabold text-indigo-900 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded">
                           {pt.id}
+                        </span>
+                        <span className="inline-flex items-center gap-0.5 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
+                          <Lock className="w-2.5 h-2.5" />
+                          {t('NID-Free', 'এনআইডি-স্বাধীন')}
                         </span>
                         {isSelected && (
                           <span className="text-[10px] font-bold uppercase text-emerald-700">
@@ -901,7 +1014,18 @@ const AgentPortalPage: React.FC = () => {
                       <div className="inline-flex flex-wrap justify-end gap-1.5">
                         <button
                           type="button"
-                          onClick={() => setSelectedPatientId(pt.id)}
+                          onClick={() => handleOpenInPatientDb(pt)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 border border-indigo-200 px-2.5 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-100 transition"
+                        >
+                          <Database className="w-3.5 h-3.5" />
+                          {t('Patient DB', 'ডাটাবেজ')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedPatientId(pt.id);
+                            setGlobalSelectedPatientId(pt.id);
+                          }}
                           className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition ${
                             isSelected
                               ? 'bg-teal-700 border-teal-700 text-white'

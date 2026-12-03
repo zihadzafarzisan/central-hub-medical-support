@@ -1,22 +1,35 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import {
+  INITIAL_ACCESS_AUDIT_LOG,
   INITIAL_AMBULANCES,
+  INITIAL_CONSENT_GRANTS,
   INITIAL_HOSPITALS,
   INITIAL_PATIENTS,
   INITIAL_PHARMACIES,
   evaluateStaticTriagePreview,
+  generateConsentOtp,
+  generateShasthoId,
+  hasActiveConsent,
   translateText,
 } from '../data/mockData';
 import {
+  AccessAuditEntry,
   Ambulance,
   AmbulanceStatus,
+  ClinicalEncounter,
+  ConsentGrant,
   Hospital,
   HospitalBedPatch,
   Language,
   MedicineStockStatus,
+  NewClinicalFollowUpInput,
+  NewConsentRequestInput,
   NewPatientInput,
+  NewReferralInput,
   PageId,
   PatientRecord,
+  PatientReferral,
+  PatientReferralStatus,
   Pharmacy,
   TriageAssessmentInput,
   TriageAssessmentResult,
@@ -37,6 +50,26 @@ export interface AppContextValue {
   patients: PatientRecord[];
   reservedMedicineIds: string[];
   confirmedHospitalIds: string[];
+
+  /** Feature 4 — Centralized Patient Database & Strict Consent State */
+  consentGrants: ConsentGrant[];
+  accessAuditLog: AccessAuditEntry[];
+  selectedPatientId: string | null;
+  setSelectedPatientId: (id: string | null) => void;
+  requestPatientConsent: (input: NewConsentRequestInput) => ConsentGrant;
+  approveConsentGrant: (grantId: string) => void;
+  revokeConsentGrant: (grantId: string) => void;
+  logAccessAttempt: (entry: Omit<AccessAuditEntry, 'id' | 'timestamp'>) => AccessAuditEntry;
+  addPatientReferral: (patientId: string, input: NewReferralInput) => PatientReferral | null;
+  updateReferralStatus: (
+    patientId: string,
+    referralId: string,
+    status: PatientReferralStatus
+  ) => void;
+  addClinicalFollowUp: (
+    patientId: string,
+    input: NewClinicalFollowUpInput
+  ) => ClinicalEncounter | null;
 
   triageAssessment: TriageAssessmentResult | null;
   triageDraftInput: Partial<TriageAssessmentInput> | null;
@@ -73,7 +106,21 @@ const clonePharmacies = (): Pharmacy[] =>
 const cloneAmbulances = (): Ambulance[] =>
   INITIAL_AMBULANCES.map((a) => ({ ...a, equipment: [...a.equipment] }));
 
-const clonePatients = (): PatientRecord[] => INITIAL_PATIENTS.map((p) => ({ ...p }));
+const clonePatients = (): PatientRecord[] =>
+  INITIAL_PATIENTS.map((p) => ({
+    ...p,
+    participatingProvidersVisited: [...p.participatingProvidersVisited],
+    chronicConditions: [...p.chronicConditions],
+    activeMedications: p.activeMedications.map((m) => ({ ...m })),
+    clinicalEncounters: p.clinicalEncounters.map((e) => ({ ...e })),
+    diagnosticHistory: p.diagnosticHistory.map((d) => ({ ...d })),
+    referrals: p.referrals.map((r) => ({ ...r, linkedTestIds: [...r.linkedTestIds] })),
+  }));
+
+const cloneConsentGrants = (): ConsentGrant[] => INITIAL_CONSENT_GRANTS.map((g) => ({ ...g }));
+
+const cloneAccessAuditLog = (): AccessAuditEntry[] =>
+  INITIAL_ACCESS_AUDIT_LOG.map((entry) => ({ ...entry }));
 
 const NEXT_STOCK_CYCLE: Record<MedicineStockStatus, MedicineStockStatus> = {
   'In Stock': 'Low Stock',
@@ -89,12 +136,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [pharmacies, setPharmacies] = useState<Pharmacy[]>(clonePharmacies);
   const [ambulances, setAmbulances] = useState<Ambulance[]>(cloneAmbulances);
   const [patients, setPatients] = useState<PatientRecord[]>(clonePatients);
+  const [consentGrants, setConsentGrants] = useState<ConsentGrant[]>(cloneConsentGrants);
+  const [accessAuditLog, setAccessAuditLog] = useState<AccessAuditEntry[]>(cloneAccessAuditLog);
+  const [selectedPatientId, setSelectedPatientId] = useState<string | null>(null);
   const [reservedMedicineIds, setReservedMedicineIds] = useState<string[]>([]);
   const [confirmedHospitalIds, setConfirmedHospitalIds] = useState<string[]>([]);
   const [triageAssessment, setTriageAssessment] = useState<TriageAssessmentResult | null>(null);
   const [triageDraftInput, setTriageDraftInput] = useState<Partial<TriageAssessmentInput> | null>(
     null
   );
+
+  const sequenceCounterRef = useRef<number>(100);
+  const nextLocalId = useCallback((prefix: string) => {
+    sequenceCounterRef.current += 1;
+    return `${prefix}-${Date.now().toString(36)}-${sequenceCounterRef.current}`;
+  }, []);
 
   const toggleLang = useCallback(() => {
     setLang((prev) => (prev === 'en' ? 'bn' : 'en'));
@@ -187,18 +243,329 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     []
   );
 
-  const addPatient = useCallback((input: NewPatientInput): PatientRecord => {
-    const suffix = String(4824 + Math.floor(Math.random() * 5000)).slice(0, 4);
-    const newRecord: PatientRecord = {
-      ...input,
-      id: `SS-BD-2026-${suffix}`,
-      registeredByAgentId: input.registeredByAgentId ?? 'AGT-DHK-014',
-      registeredByAgentName: input.registeredByAgentName ?? 'Farhana Yasmin (Verified Agent)',
-      registeredAt: 'Just now',
-    };
-    setPatients((prev) => [newRecord, ...prev]);
-    return newRecord;
-  }, []);
+  const logAccessAttempt = useCallback(
+    (entry: Omit<AccessAuditEntry, 'id' | 'timestamp'>): AccessAuditEntry => {
+      const fullEntry: AccessAuditEntry = {
+        ...entry,
+        id: nextLocalId('aud'),
+        timestamp: 'Just now',
+      };
+      setAccessAuditLog((prev) => [fullEntry, ...prev]);
+      return fullEntry;
+    },
+    [nextLocalId]
+  );
+
+  const addPatient = useCallback(
+    (input: NewPatientInput): PatientRecord => {
+      const channel = input.registrationChannel ?? 'agent';
+      const shasthoId = generateShasthoId(patients.map((p) => p.id));
+      const defaultAgentId = channel === 'self' ? 'SELF-PORTAL' : 'AGT-DHK-014';
+      const defaultAgentName =
+        channel === 'self'
+          ? 'Self-Registered via ShasthoSetu Portal'
+          : 'Farhana Yasmin (Verified Agent)';
+      const defaultFacility =
+        channel === 'self'
+          ? 'ShasthoSetu Patient Self-Registration Portal'
+          : `${input.district} Community Health Kiosk`;
+      const registeredFacilityOrPoint = input.registeredFacilityOrPoint ?? defaultFacility;
+
+      const newRecord: PatientRecord = {
+        ...input,
+        id: shasthoId,
+        registeredByAgentId: input.registeredByAgentId ?? defaultAgentId,
+        registeredByAgentName: input.registeredByAgentName ?? defaultAgentName,
+        registeredAt: 'Just now',
+        registrationChannel: channel,
+        registeredFacilityOrPoint,
+        nidIndependenceVerified: true,
+        participatingProvidersVisited:
+          input.participatingProvidersVisited && input.participatingProvidersVisited.length > 0
+            ? [...input.participatingProvidersVisited]
+            : [registeredFacilityOrPoint],
+        chronicConditions: input.chronicConditions ? [...input.chronicConditions] : [],
+        activeMedications: input.activeMedications
+          ? input.activeMedications.map((m) => ({ ...m }))
+          : [],
+        clinicalEncounters: input.clinicalEncounters
+          ? input.clinicalEncounters.map((e) => ({ ...e }))
+          : [],
+        diagnosticHistory: input.diagnosticHistory
+          ? input.diagnosticHistory.map((d) => ({ ...d }))
+          : [],
+        referrals: input.referrals
+          ? input.referrals.map((r) => ({ ...r, linkedTestIds: [...r.linkedTestIds] }))
+          : [],
+      };
+
+      setPatients((prev) => [newRecord, ...prev]);
+
+      if (channel === 'agent' && newRecord.informedConsentGiven) {
+        const agentGrant: ConsentGrant = {
+          id: nextLocalId('cg'),
+          patientId: shasthoId,
+          granteeName: newRecord.registeredByAgentName,
+          granteeRole: 'agent',
+          granteeCredential: newRecord.registeredByAgentId,
+          facilityName: registeredFacilityOrPoint,
+          scope: 'agent_navigation_only',
+          status: 'Active',
+          grantedAt: 'Just now (Registration Intake)',
+          expiresAt: 'Valid 7 days (Navigation Only)',
+          consentTokenCode: generateConsentOtp(),
+        };
+        setConsentGrants((prev) => [agentGrant, ...prev]);
+      }
+
+      logAccessAttempt({
+        patientId: shasthoId,
+        actorName:
+          channel === 'self'
+            ? `${newRecord.fullName} (Self-Registration)`
+            : `${newRecord.registeredByAgentName} (${newRecord.registeredByAgentId})`,
+        actorRole: channel === 'self' ? 'patient_self' : 'healthcare_agent',
+        actionEn:
+          channel === 'self'
+            ? 'Issued random NID-independent Shastho ID via Patient Self-Registration Portal (clinical access locked by default).'
+            : 'Issued random NID-independent Shastho ID via Community Agent intake (navigation scope only; clinical records locked).',
+        actionBn:
+          channel === 'self'
+            ? 'স্ব-নিবন্ধন পোর্টালের মাধ্যমে এনআইডি-স্বাধীন র‍্যান্ডম স্বাস্থ্য আইডি তৈরি হয়েছে (চিকিৎসা তথ্য ডিফল্টভাবে লক থাকে)।'
+            : 'কমিউনিটি এজেন্টের মাধ্যমে এনআইডি-স্বাধীন র‍্যান্ডম স্বাস্থ্য আইডি তৈরি হয়েছে (শুধু নেভিগেশন অনুমতি; ক্লিনিক্যাল তথ্য লক)।',
+        outcome: channel === 'self' ? 'Granted' : 'Scoped View',
+        scopeUsed: channel === 'self' ? 'full_clinical' : 'agent_navigation_only',
+      });
+
+      return newRecord;
+    },
+    [patients, nextLocalId, logAccessAttempt]
+  );
+
+  const requestPatientConsent = useCallback(
+    (input: NewConsentRequestInput): ConsentGrant => {
+      const otpCode = generateConsentOtp();
+      const isApproved = Boolean(input.autoApprove);
+      const newGrant: ConsentGrant = {
+        id: nextLocalId('cg'),
+        patientId: input.patientId,
+        granteeName: input.granteeName,
+        granteeRole: input.granteeRole,
+        granteeCredential: input.granteeCredential,
+        facilityName: input.facilityName,
+        scope: input.scope,
+        status: isApproved ? 'Active' : 'Pending',
+        grantedAt: isApproved ? 'Just now (Patient OTP Confirmed)' : 'Requested just now (Pending OTP)',
+        expiresAt: input.expiresAt ?? 'Valid 72 hours (Demo)',
+        consentTokenCode: otpCode,
+      };
+      setConsentGrants((prev) => [newGrant, ...prev]);
+
+      logAccessAttempt({
+        patientId: input.patientId,
+        actorName: `${input.granteeName} (${input.granteeCredential})`,
+        actorRole: input.granteeRole === 'agent' ? 'healthcare_agent' : 'authorized_doctor',
+        actionEn: isApproved
+          ? `Patient granted ${input.scope.replace(/_/g, ' ')} consent (OTP #${otpCode}).`
+          : `Requested ${input.scope.replace(/_/g, ' ')} consent (OTP #${otpCode} awaiting patient approval; records remain locked).`,
+        actionBn: isApproved
+          ? `রোগী সরাসরি সম্মতি অনুমোদন করেছেন (ওটিপি #${otpCode})।`
+          : `সম্মতির অনুরোধ পাঠানো হয়েছে (ওটিপি #${otpCode} — অনুমোদনের আগ পর্যন্ত তথ্য লক থাকবে)।`,
+        outcome: isApproved ? 'Granted' : 'Denied — Consent Required',
+        scopeUsed: isApproved ? input.scope : undefined,
+      });
+
+      return newGrant;
+    },
+    [nextLocalId, logAccessAttempt]
+  );
+
+  const approveConsentGrant = useCallback(
+    (grantId: string) => {
+      const target = consentGrants.find((g) => g.id === grantId);
+      if (!target) return;
+
+      setConsentGrants((prev) =>
+        prev.map((g) =>
+          g.id === grantId
+            ? {
+                ...g,
+                status: 'Active',
+                grantedAt: 'Just now (Patient OTP Approved)',
+              }
+            : g
+        )
+      );
+
+      logAccessAttempt({
+        patientId: target.patientId,
+        actorName: `Patient Self-Portal (OTP #${target.consentTokenCode})`,
+        actorRole: 'patient_self',
+        actionEn: `Approved ${target.scope.replace(/_/g, ' ')} consent for ${target.granteeName} (${target.facilityName}).`,
+        actionBn: `${target.granteeName} (${target.facilityName})-এর জন্য সম্মতি অনুমোদন করা হয়েছে।`,
+        outcome: 'Granted',
+        scopeUsed: target.scope,
+      });
+    },
+    [consentGrants, logAccessAttempt]
+  );
+
+  const revokeConsentGrant = useCallback(
+    (grantId: string) => {
+      const target = consentGrants.find((g) => g.id === grantId);
+      if (!target) return;
+
+      setConsentGrants((prev) =>
+        prev.map((g) =>
+          g.id === grantId
+            ? {
+                ...g,
+                status: 'Revoked',
+                expiresAt: 'Revoked by patient',
+              }
+            : g
+        )
+      );
+
+      logAccessAttempt({
+        patientId: target.patientId,
+        actorName: 'Patient Self-Portal (Consent Owner)',
+        actorRole: 'patient_self',
+        actionEn: `Revoked access consent for ${target.granteeName} (${target.granteeCredential}).`,
+        actionBn: `${target.granteeName} (${target.granteeCredential})-এর অ্যাক্সেস সম্মতি বাতিল করা হয়েছে।`,
+        outcome: 'Revoked',
+        scopeUsed: target.scope,
+      });
+    },
+    [consentGrants, logAccessAttempt]
+  );
+
+  const addPatientReferral = useCallback(
+    (patientId: string, input: NewReferralInput): PatientReferral | null => {
+      const targetPatient = patients.find((p) => p.id === patientId);
+      if (!targetPatient) return null;
+
+      const newReferral: PatientReferral = {
+        ...input,
+        id: nextLocalId('ref'),
+        createdAt: 'Just now',
+        status: input.status ?? 'Issued',
+        linkedTestIds: [...input.linkedTestIds],
+      };
+
+      setPatients((prev) =>
+        prev.map((p) => {
+          if (p.id !== patientId) return p;
+          const providers = p.participatingProvidersVisited.includes(input.toProvider)
+            ? p.participatingProvidersVisited
+            : [...p.participatingProvidersVisited, input.toProvider];
+          return {
+            ...p,
+            participatingProvidersVisited: providers,
+            referralSummary: `${input.toProvider} — ${input.department} (${newReferral.status})`,
+            referrals: [newReferral, ...p.referrals],
+          };
+        })
+      );
+
+      logAccessAttempt({
+        patientId,
+        actorName: input.fromProvider,
+        actorRole: 'authorized_doctor',
+        actionEn: `Issued tracked referral to ${input.toProvider} (${input.department}) with ${input.linkedTestIds.length} linked prior test(s).`,
+        actionBn: `${input.toProvider} (${input.department})-এ ট্র্যাককৃত রেফারেল তৈরি করা হয়েছে (${input.linkedTestIds.length}টি পূর্বের রিপোর্ট যুক্ত)।`,
+        outcome: 'Granted',
+        scopeUsed: 'diagnostics_and_referrals',
+      });
+
+      return newReferral;
+    },
+    [patients, nextLocalId, logAccessAttempt]
+  );
+
+  const updateReferralStatus = useCallback(
+    (patientId: string, referralId: string, status: PatientReferralStatus) => {
+      const targetPatient = patients.find((p) => p.id === patientId);
+      const targetRef = targetPatient?.referrals.find((r) => r.id === referralId);
+      if (!targetPatient || !targetRef) return;
+
+      setPatients((prev) =>
+        prev.map((p) => {
+          if (p.id !== patientId) return p;
+          return {
+            ...p,
+            referralSummary: `${targetRef.toProvider} — ${targetRef.department} (${status})`,
+            referrals: p.referrals.map((r) => (r.id === referralId ? { ...r, status } : r)),
+          };
+        })
+      );
+
+      logAccessAttempt({
+        patientId,
+        actorName: targetRef.toProvider,
+        actorRole: 'authorized_doctor',
+        actionEn: `Updated referral (${targetRef.department}) status to "${status}".`,
+        actionBn: `রেফারেল (${targetRef.department}) স্ট্যাটাস "${status}" হিসেবে হালনাগাদ করা হয়েছে।`,
+        outcome: 'Granted',
+        scopeUsed: 'diagnostics_and_referrals',
+      });
+    },
+    [patients, logAccessAttempt]
+  );
+
+  const addClinicalFollowUp = useCallback(
+    (patientId: string, input: NewClinicalFollowUpInput): ClinicalEncounter | null => {
+      const activeDoctorConsent = hasActiveConsent(consentGrants, patientId, 'doctor', [
+        'full_clinical',
+        'diagnostics_and_referrals',
+      ]);
+
+      if (!activeDoctorConsent) {
+        logAccessAttempt({
+          patientId,
+          actorName: `${input.doctorName} (${input.bmdcNumber})`,
+          actorRole: 'authorized_doctor',
+          actionEn: 'Blocked attempt to add clinical follow-up note without active patient consent.',
+          actionBn: 'রোগীর সক্রিয় সম্মতি ছাড়া ক্লিনিক্যাল ফলো-আপ নোট যুক্ত করার চেষ্টা আটকানো হয়েছে।',
+          outcome: 'Denied — Consent Required',
+        });
+        return null;
+      }
+
+      const newEncounter: ClinicalEncounter = {
+        ...input,
+        id: nextLocalId('enc'),
+        date: input.date ?? 'Just now',
+      };
+
+      setPatients((prev) =>
+        prev.map((p) => {
+          if (p.id !== patientId) return p;
+          const providers = p.participatingProvidersVisited.includes(input.providerName)
+            ? p.participatingProvidersVisited
+            : [...p.participatingProvidersVisited, input.providerName];
+          return {
+            ...p,
+            participatingProvidersVisited: providers,
+            clinicalEncounters: [newEncounter, ...p.clinicalEncounters],
+          };
+        })
+      );
+
+      logAccessAttempt({
+        patientId,
+        actorName: `${input.doctorName} (${input.bmdcNumber})`,
+        actorRole: 'authorized_doctor',
+        actionEn: `Recorded clinical follow-up note at ${input.providerName} (${input.department}).`,
+        actionBn: `${input.providerName} (${input.department})-এ ক্লিনিক্যাল ফলো-আপ নোট সংরক্ষণ করা হয়েছে।`,
+        outcome: 'Granted',
+        scopeUsed: activeDoctorConsent.scope,
+      });
+
+      return newEncounter;
+    },
+    [consentGrants, nextLocalId, logAccessAttempt]
+  );
 
   const toggleReserveMedicine = useCallback((medicineId: string) => {
     setReservedMedicineIds((prev) =>
@@ -242,6 +609,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setPharmacies(clonePharmacies());
     setAmbulances(cloneAmbulances());
     setPatients(clonePatients());
+    setConsentGrants(cloneConsentGrants());
+    setAccessAuditLog(cloneAccessAuditLog());
+    setSelectedPatientId(null);
     setReservedMedicineIds([]);
     setConfirmedHospitalIds([]);
     setTriageAssessment(null);
@@ -262,6 +632,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       patients,
       reservedMedicineIds,
       confirmedHospitalIds,
+      consentGrants,
+      accessAuditLog,
+      selectedPatientId,
+      setSelectedPatientId,
+      requestPatientConsent,
+      approveConsentGrant,
+      revokeConsentGrant,
+      logAccessAttempt,
+      addPatientReferral,
+      updateReferralStatus,
+      addClinicalFollowUp,
       triageAssessment,
       triageDraftInput,
       runTriageAssessment,
@@ -288,6 +669,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       patients,
       reservedMedicineIds,
       confirmedHospitalIds,
+      consentGrants,
+      accessAuditLog,
+      selectedPatientId,
+      requestPatientConsent,
+      approveConsentGrant,
+      revokeConsentGrant,
+      logAccessAttempt,
+      addPatientReferral,
+      updateReferralStatus,
+      addClinicalFollowUp,
       triageAssessment,
       triageDraftInput,
       runTriageAssessment,

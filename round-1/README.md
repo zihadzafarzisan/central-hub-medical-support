@@ -51,8 +51,8 @@ Access to essential healthcare in Bangladesh suffers from a compound breakdown o
    - **Emergency Coordination Mode:** Simultaneously connects emergency medical guidance, locates suitable ambulances (Basic, Oxygen, ALS, ICU + prominent `999` access), surfaces hospital bed/ICU availability (distinguishing vacant vs. free/subsidized beds), and coordinates receiving-hospital notification.
    - **Affordable Care Pathway Mode:** Matches a patient's budget and prescription across doctors, diagnostic centers (price & report-time comparison), nearby pharmacies (live stock, prices, pharmacist/doctor-approved generic options), and free/subsidized NGO or government welfare programs.
 
-3. **Digital Health Passport (Optional Printed QR Card)**  
-   Every registered patient gets a unique ID and an optional physical QR card for consent-based access to medical history, allergies, prescriptions, and referrals—without exposing sensitive medical data inside the QR code itself.
+3. **Centralized Patient Database & Unique Shastho ID (Digital Health Passport)**  
+   Every patient (registered via **Self-Registration** or a **Community Healthcare Agent**) receives a unique, randomly generated **NID-independent Shastho ID** (`SHS-XXXX-XXXX`) and optional printed QR card. Returning patients never re-register across participating providers, while a strict **Consent & Authorization Gate** ensures that knowing a Shastho ID alone never grants access to medical records (patients approve/revoke consent with an audit log; doctors require active consent to review clinical history; agents see only scoped navigation info). Centralized diagnostic history prevents duplicate lab tests and supports referral tracking and continuity of treatment.
 
 4. **Community Disease Surveillance (SDG 3.d)**  
    Anonymized, aggregated encounter reports detect abnormal regional symptom clusters (e.g., dengue spikes) and alert authorized public health teams early.
@@ -63,8 +63,10 @@ Access to essential healthcare in Bangladesh suffers from a compound breakdown o
 
 The Round 1 deployed frontend is a **static, interactive UI prototype** using clearly labeled simulated Bangladesh healthcare data to demonstrate all core user flows:
 
-- **Role & Language Switcher:** Toggle between **English / Bangla** and explore views for **Community Healthcare Agent**, **Self-Service Patient**, **Emergency Mode**, **Healthcare Providers**, and **Public Health Admin**.
-- **Community Agent Flow:** Assisted registration for non-smartphone patients, Digital Health Passport QR card preview, affordable care pathway planner, and printed/SMS referral confirmation mockup.
+- **Role & Language Switcher:** Toggle between **English / Bangla** and explore **11 focused views** across **Community Healthcare Agent**, **Centralized Patient Database (Shastho ID)**, **Health Risk Bar Triage**, **Regional Voice AI**, **Healthcare Guidance Engine**, **Affordable Care Pathway**, **Emergency Mode**, **Medicine & Diagnostic Finder**, **Provider Sync**, and **Public Health Surveillance**.
+- **Community Agent Flow:** Assisted registration for non-smartphone patients, Digital Health Passport QR card preview (randomly generated NID-independent Shastho ID), affordable care pathway planner, and printed/SMS referral confirmation mockup.
+- **Centralized Patient Database & Unique Shastho ID (`/patient-db`):** Self-registration and agent-assisted registration issuing random NID-independent Shastho IDs (`SHS-XXXX-XXXX`), returning-patient lookup without repeat registration, strict consent & authorization gate (ID alone never unlocks clinical records), patient consent controls + live Access Audit Log, duplicate diagnostic test prevention with BDT savings alerts, and referral tracking & continuity of treatment.
+- **Health Risk Bar Triage, Regional Voice AI & Preliminary Healthcare Guidance Engine:** 5-tier discrete urgency triage (zero `%` risk score), 7-dialect animated Voice AI (*Setu Apa*) with body map and pictorial cards, and 6-factor explainable institution routing across 12 illustrative concern categories.
 - **Emergency ICU & Ambulance Coordination Hub:** Prominent `999` quick-access, hospital bed/ICU/CCU/NICU/ventilator tracker (vacant vs. free/subsidized), categorized ambulance finder with estimated ETA/fare, and emergency doctor consult interface.
 - **Medicine & Diagnostic Network:** Nearby pharmacy medicine search (availability, price, freshness timestamp, reservation preview, prescription OCR upload UI) and diagnostic test price comparison.
 - **Provider Update & Disease Surveillance Previews:** Interactive local-state provider panel (simulating live bed/stock updates) and an anonymized regional disease heatmap dashboard.
@@ -123,7 +125,7 @@ Per Section 7.2 of the Aethermind 2026 Official Rulebook, all AI tools, open-sou
 | Category | Tool / Resource | Usage in Round 1 |
 | :--- | :--- | :--- |
 | **AI Coding & Documentation Assistant** | Antigravity (Google DeepMind) | Documentation structuring, Round 1 build planning, and static frontend UI scaffolding assistance |
-| **Frontend Libraries** | Vite, React, TypeScript, Tailwind CSS, Lucide React, Recharts | Static Round 1 UI prototype (10 views, simulated local data) |
+| **Frontend Libraries** | Vite, React, TypeScript, Tailwind CSS, Lucide React, Recharts | Static Round 1 UI prototype (11 views, simulated local data) |
 | **Presentation & Video Tools** | `[TBD — e.g., PowerPoint / Canva / Figma / OBS Studio]` | 7-slide pitch deck and 3-minute pitch video |
 | **AI-Generated Visuals / Audio** | `[None — or list and explicitly watermark/label per Rule 7.2]` | Any fully AI-generated image/video asset carries a clear visible label/watermark |
 
