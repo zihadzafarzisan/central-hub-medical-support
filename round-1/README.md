@@ -123,7 +123,7 @@ Per Section 7.2 of the Aethermind 2026 Official Rulebook, all AI tools, open-sou
 | Category | Tool / Resource | Usage in Round 1 |
 | :--- | :--- | :--- |
 | **AI Coding & Documentation Assistant** | Antigravity (Google DeepMind) | Documentation structuring, Round 1 build planning, and static frontend UI scaffolding assistance |
-| **Frontend Libraries** | `[TBD — e.g., Next.js, React, Tailwind CSS, Lucide Icons, Recharts / Leaflet]` | Static Round 1 UI prototype |
+| **Frontend Libraries** | Vite, React, TypeScript, Tailwind CSS, Lucide React, Recharts | Static Round 1 UI prototype (10 views, simulated local data) |
 | **Presentation & Video Tools** | `[TBD — e.g., PowerPoint / Canva / Figma / OBS Studio]` | 7-slide pitch deck and 3-minute pitch video |
 | **AI-Generated Visuals / Audio** | `[None — or list and explicitly watermark/label per Rule 7.2]` | Any fully AI-generated image/video asset carries a clear visible label/watermark |
 

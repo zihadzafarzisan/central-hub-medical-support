@@ -71,7 +71,9 @@ ShasthoSetu operates as a **social enterprise** keeping emergency discovery and 
 │   └── shasthosetu-concept.md       # Complete 18-section ShasthoSetu concept & architecture doc
 └── round-1/
     ├── README.md                    # Detailed Round 1 submission overview & architecture plan
-    └── buildplan.md                 # Round 1 execution plan (Static Frontend, 7-Slide Deck, 3-Min Video)
+    ├── buildplan.md                 # Round 1 execution plan & Feature Implementation Tracker
+    ├── checklist.md                 # Round 1 master compliance & submission checklist
+    └── frontend/                    # Static Vite + React + TypeScript + Tailwind UI prototype (10 views)
 ```
 
 ---
@@ -92,7 +94,7 @@ Per Section 7.2 of the Aethermind 2026 Official Rulebook, all AI tools, open-sou
 | Category | Tool / Library | Purpose |
 | :--- | :--- | :--- |
 | **AI Assistant** | Antigravity (Google DeepMind) | Documentation structuring, Round 1 build planning, and static UI prototyping assistance |
-| **Frontend Stack (Round 1)** | `[TBD — updated once static frontend is scaffolded]` | Static Round 1 frontend prototype |
+| **Frontend Stack (Round 1)** | Vite, React, TypeScript, Tailwind CSS, Lucide React, Recharts | Static Round 1 frontend prototype (10 views, simulated local data) |
 | **Deck & Video Tools** | `[TBD — e.g., PowerPoint, OBS Studio]` | 7-slide Round 1 pitch deck & 3-minute YouTube video |
 | **AI-Generated Media** | `[None — any fully AI-generated image/video will be explicitly labeled/watermarked]` | Compliance with Section 7.2 |
 

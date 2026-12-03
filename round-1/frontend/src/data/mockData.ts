@@ -1,0 +1,3648 @@
+import {
+  Ambulance,
+  AmbulanceType,
+  BodyPartOption,
+  CareNeedCategory,
+  DiagnosticCenter,
+  DistrictName,
+  Doctor,
+  GuidanceConcernId,
+  GuidanceEvaluationInput,
+  GuidanceInstitution,
+  GuidanceReasonItem,
+  GuidanceRecommendation,
+  GuidanceRoutingCategory,
+  Hospital,
+  IncomeTier,
+  Language,
+  PatientRecord,
+  Pharmacy,
+  PictorialInstruction,
+  RegionalDialectOption,
+  SubsidyProgram,
+  SurveillanceDistrict,
+  SurveillanceTrendPoint,
+  TriageAssessmentInput,
+  TriageAssessmentResult,
+  TriageCondition,
+  TriageDuration,
+  TriageHospitalNeed,
+  TriagePreset,
+  TriageSymptomOption,
+  TriageUrgencyLevel,
+  VoiceSampleScenario,
+} from '../types/healthcare';
+
+export const translateText = (lang: Language, en: string, bn: string): string =>
+  lang === 'bn' ? bn : en;
+
+export const DISTRICTS: { value: DistrictName; labelEn: string; labelBn: string }[] = [
+  { value: 'Dhaka', labelEn: 'Dhaka', labelBn: 'ঢাকা' },
+  { value: 'Savar', labelEn: 'Savar', labelBn: 'সাভার' },
+  { value: 'Cumilla', labelEn: 'Cumilla', labelBn: 'কুমিল্লা' },
+  { value: 'Sylhet', labelEn: 'Sylhet', labelBn: 'সিলেট' },
+  { value: 'Rangpur', labelEn: 'Rangpur', labelBn: 'রংপুর' },
+  { value: 'Rajshahi', labelEn: 'Rajshahi', labelBn: 'রাজশাহী' },
+  { value: 'Chattogram', labelEn: 'Chattogram', labelBn: 'চট্টগ্রাম' },
+];
+
+export const CARE_NEED_OPTIONS: {
+  value: CareNeedCategory;
+  labelEn: string;
+  labelBn: string;
+  recommendedTests: string[];
+  recommendedMedicines: string[];
+  standardUncoordinatedCostBdt: number;
+}[] = [
+  {
+    value: 'fever-dengue',
+    labelEn: 'High Fever & Dengue Screening',
+    labelBn: 'উচ্চ জ্বর ও ডেঙ্গু পরীক্ষা',
+    recommendedTests: ['Dengue NS1 Antigen', 'CBC with ESR'],
+    recommendedMedicines: ['Napa Extend', 'Orsaline-N'],
+    standardUncoordinatedCostBdt: 3450,
+  },
+  {
+    value: 'maternal-prenatal',
+    labelEn: 'Maternal & Prenatal Checkup',
+    labelBn: 'মাতৃত্বকালীন ও প্রসবপূর্ব পরীক্ষা',
+    recommendedTests: ['Obstetric Ultrasound', 'CBC with ESR'],
+    recommendedMedicines: ['Folison (Iron + Folic Acid)', 'Calbo-D'],
+    standardUncoordinatedCostBdt: 3800,
+  },
+  {
+    value: 'cardiac-checkup',
+    labelEn: 'Chest Discomfort & Cardiac Checkup',
+    labelBn: 'বুক ধড়ফড় ও হৃদরোগ পরীক্ষা',
+    recommendedTests: ['12-Lead ECG', 'Lipid Profile'],
+    recommendedMedicines: ['Bizoran 5/20', 'Atova 10mg'],
+    standardUncoordinatedCostBdt: 4600,
+  },
+  {
+    value: 'diabetes-followup',
+    labelEn: 'Diabetes & Blood Sugar Follow-up',
+    labelBn: 'ডায়াবেটিস ও রক্তের শর্করা ফলো-আপ',
+    recommendedTests: ['HbA1c', 'Fasting Blood Glucose'],
+    recommendedMedicines: ['Comet 500mg', 'Seclo 20mg'],
+    standardUncoordinatedCostBdt: 2950,
+  },
+  {
+    value: 'general-medicine',
+    labelEn: 'General Medicine & Respiratory Checkup',
+    labelBn: 'সাধারণ মেডিসিন ও শ্বাসকষ্ট পরীক্ষা',
+    recommendedTests: ['Chest X-Ray (PA View)', 'CBC with ESR'],
+    recommendedMedicines: ['Monas 10', 'Seclo 20mg'],
+    standardUncoordinatedCostBdt: 2700,
+  },
+];
+
+export const INCOME_TIER_OPTIONS: {
+  value: IncomeTier;
+  labelEn: string;
+  labelBn: string;
+  monthlyBdtRange: string;
+}[] = [
+  {
+    value: 'ultra-low',
+    labelEn: 'Ultra-Low Income (< 10,000 BDT/mo)',
+    labelBn: 'অতি-নিম্ন আয় (< ১০,০০০ টাকা/মাস)',
+    monthlyBdtRange: '< 10,000 BDT',
+  },
+  {
+    value: 'low',
+    labelEn: 'Low Income (10,000 – 20,000 BDT/mo)',
+    labelBn: 'নিম্ন আয় (১০,০০০ – ২০,০০০ টাকা/মাস)',
+    monthlyBdtRange: '10,000 – 20,000 BDT',
+  },
+  {
+    value: 'lower-middle',
+    labelEn: 'Lower-Middle (20,000 – 40,000 BDT/mo)',
+    labelBn: 'নিম্ন-মধ্যবিত্ত (২০,০০০ – ৪০,০০০ টাকা/মাস)',
+    monthlyBdtRange: '20,000 – 40,000 BDT',
+  },
+  {
+    value: 'standard',
+    labelEn: 'Standard (> 40,000 BDT/mo)',
+    labelBn: 'সাধারণ (> ৪০,০০০ টাকা/মাস)',
+    monthlyBdtRange: '> 40,000 BDT',
+  },
+];
+
+export const INITIAL_HOSPITALS: Hospital[] = [
+  {
+    id: 'hosp-dmch',
+    name: 'Dhaka Medical College Hospital (DMCH)',
+    nameBn: 'ঢাকা মেডিকেল কলেজ হাসপাতাল (ঢামেক)',
+    type: 'Government',
+    district: 'Dhaka',
+    area: 'Bakshibazar, Dhaka',
+    address: 'Secretariat Rd, Dhaka 1000',
+    phone: '01700-901001',
+    emergencyDeptOpen: true,
+    distanceKm: 3.2,
+    vacantBeds: 14,
+    freeSubsidizedBeds: 28,
+    icuAvailable: 2,
+    icuTotal: 32,
+    ccuAvailable: 3,
+    nicuAvailable: 2,
+    oxygenBedsAvailable: 19,
+    ventilatorsAvailable: 2,
+    estimatedAdmissionBdt: 50,
+    estimatedIcuDailyBdt: 500,
+    lastUpdated: '4 mins ago',
+    verified: true,
+    specialties: ['Emergency Trauma', 'ICU/CCU', 'Dengue Ward', 'Internal Medicine', 'Maternal Care'],
+  },
+  {
+    id: 'hosp-mugda',
+    name: 'Mugda Medical College & Hospital',
+    nameBn: 'মুগদা মেডিকেল কলেজ ও হাসপাতাল',
+    type: 'Government',
+    district: 'Dhaka',
+    area: 'Mugda, Dhaka',
+    address: 'Hazi Kadam Ali Rd, Mugda, Dhaka 1214',
+    phone: '01700-901002',
+    emergencyDeptOpen: true,
+    distanceKm: 4.8,
+    vacantBeds: 21,
+    freeSubsidizedBeds: 18,
+    icuAvailable: 3,
+    icuTotal: 16,
+    ccuAvailable: 2,
+    nicuAvailable: 1,
+    oxygenBedsAvailable: 16,
+    ventilatorsAvailable: 3,
+    estimatedAdmissionBdt: 50,
+    estimatedIcuDailyBdt: 600,
+    lastUpdated: '7 mins ago',
+    verified: true,
+    specialties: ['Dedicated Dengue Unit', 'ICU', 'General Medicine', 'Pediatrics'],
+  },
+  {
+    id: 'hosp-crescent',
+    name: 'Dhaka Metro Specialized Hospital',
+    nameBn: 'ঢাকা মেট্রো স্পেশালাইজড হাসপাতাল',
+    type: 'Private',
+    district: 'Dhaka',
+    area: 'Dhanmondi, Dhaka',
+    address: 'Satmasjid Rd, Dhanmondi, Dhaka 1209',
+    phone: '01700-901003',
+    emergencyDeptOpen: true,
+    distanceKm: 2.4,
+    vacantBeds: 18,
+    freeSubsidizedBeds: 2,
+    icuAvailable: 5,
+    icuTotal: 20,
+    ccuAvailable: 4,
+    nicuAvailable: 3,
+    oxygenBedsAvailable: 14,
+    ventilatorsAvailable: 4,
+    estimatedAdmissionBdt: 3500,
+    estimatedIcuDailyBdt: 16500,
+    lastUpdated: '2 mins ago',
+    verified: true,
+    specialties: ['24/7 Cardiac CCU', 'ICU/Ventilator', 'NICU', 'Neurology'],
+  },
+  {
+    id: 'hosp-gonoshasthaya',
+    name: 'Gonoshasthaya Samaj Vittik Medical Hospital',
+    nameBn: 'গণস্বাস্থ্য সমাজ ভিত্তিক মেডিকেল হাসপাতাল',
+    type: 'NGO / Charitable',
+    district: 'Savar',
+    area: 'Nayarhat, Savar',
+    address: 'Mirzanagar, Ashulia, Savar, Dhaka',
+    phone: '01700-901004',
+    emergencyDeptOpen: true,
+    distanceKm: 2.1,
+    vacantBeds: 16,
+    freeSubsidizedBeds: 22,
+    icuAvailable: 3,
+    icuTotal: 12,
+    ccuAvailable: 2,
+    nicuAvailable: 2,
+    oxygenBedsAvailable: 15,
+    ventilatorsAvailable: 2,
+    estimatedAdmissionBdt: 300,
+    estimatedIcuDailyBdt: 3500,
+    lastUpdated: '6 mins ago',
+    verified: true,
+    specialties: ['Subsidized ICU', 'Dialysis', 'Maternal Care', 'Community Emergency'],
+  },
+  {
+    id: 'hosp-enam',
+    name: 'Savar Enam Medical Center (Demo)',
+    nameBn: 'সাভার এনাম মেডিকেল সেন্টার (ডেমো)',
+    type: 'Private',
+    district: 'Savar',
+    area: 'Savar Bazar',
+    address: '9/3 Parboti Nagar, Thana Stand, Savar',
+    phone: '01700-901005',
+    emergencyDeptOpen: true,
+    distanceKm: 3.5,
+    vacantBeds: 24,
+    freeSubsidizedBeds: 4,
+    icuAvailable: 4,
+    icuTotal: 18,
+    ccuAvailable: 3,
+    nicuAvailable: 2,
+    oxygenBedsAvailable: 18,
+    ventilatorsAvailable: 3,
+    estimatedAdmissionBdt: 2200,
+    estimatedIcuDailyBdt: 12000,
+    lastUpdated: '9 mins ago',
+    verified: true,
+    specialties: ['ICU/NICU', 'Trauma & Orthopedics', 'Cardiology'],
+  },
+  {
+    id: 'hosp-cumilla',
+    name: 'Cumilla Medical College Hospital',
+    nameBn: 'কুমিল্লা মেডিকেল কলেজ হাসপাতাল',
+    type: 'Government',
+    district: 'Cumilla',
+    area: 'Kuchaitoli, Cumilla',
+    address: 'Medical College Rd, Kuchaitoli, Cumilla',
+    phone: '01700-901006',
+    emergencyDeptOpen: true,
+    distanceKm: 2.8,
+    vacantBeds: 12,
+    freeSubsidizedBeds: 20,
+    icuAvailable: 1,
+    icuTotal: 10,
+    ccuAvailable: 2,
+    nicuAvailable: 1,
+    oxygenBedsAvailable: 13,
+    ventilatorsAvailable: 1,
+    estimatedAdmissionBdt: 50,
+    estimatedIcuDailyBdt: 500,
+    lastUpdated: '5 mins ago',
+    verified: true,
+    specialties: ['Dengue Response Unit', 'Emergency Medicine', 'ICU', 'Obstetrics'],
+  },
+  {
+    id: 'hosp-osmani',
+    name: 'Sylhet MAG Osmani Medical College Hospital',
+    nameBn: 'সিলেট এমএজি ওসমানী মেডিকেল কলেজ হাসপাতাল',
+    type: 'Government',
+    district: 'Sylhet',
+    area: 'Kajalshah, Sylhet',
+    address: 'Medical Rd, Kajalshah, Sylhet 3100',
+    phone: '01700-901007',
+    emergencyDeptOpen: true,
+    distanceKm: 3.0,
+    vacantBeds: 19,
+    freeSubsidizedBeds: 25,
+    icuAvailable: 2,
+    icuTotal: 14,
+    ccuAvailable: 3,
+    nicuAvailable: 2,
+    oxygenBedsAvailable: 17,
+    ventilatorsAvailable: 2,
+    estimatedAdmissionBdt: 50,
+    estimatedIcuDailyBdt: 500,
+    lastUpdated: '11 mins ago',
+    verified: true,
+    specialties: ['Emergency', 'ICU/CCU', 'Maternal & Neonatal', 'Surgery'],
+  },
+  {
+    id: 'hosp-rangpur',
+    name: 'Rangpur Medical College Hospital',
+    nameBn: 'রংপুর মেডিকেল কলেজ হাসপাতাল',
+    type: 'Government',
+    district: 'Rangpur',
+    area: 'Dhap, Rangpur',
+    address: 'Jail Rd, Dhap, Rangpur 5400',
+    phone: '01700-901008',
+    emergencyDeptOpen: true,
+    distanceKm: 2.6,
+    vacantBeds: 15,
+    freeSubsidizedBeds: 30,
+    icuAvailable: 2,
+    icuTotal: 12,
+    ccuAvailable: 2,
+    nicuAvailable: 1,
+    oxygenBedsAvailable: 14,
+    ventilatorsAvailable: 2,
+    estimatedAdmissionBdt: 50,
+    estimatedIcuDailyBdt: 500,
+    lastUpdated: '8 mins ago',
+    verified: true,
+    specialties: ['Diarrheal & Pediatric Care', 'ICU', 'Emergency Medicine'],
+  },
+  {
+    id: 'hosp-rajshahi',
+    name: 'Rajshahi Medical College Hospital',
+    nameBn: 'রাজশাহী মেডিকেল কলেজ হাসপাতাল',
+    type: 'Government',
+    district: 'Rajshahi',
+    area: 'Laxmipur, Rajshahi',
+    address: 'Medical College Rd, Laxmipur, Rajshahi',
+    phone: '01700-901009',
+    emergencyDeptOpen: true,
+    distanceKm: 2.9,
+    vacantBeds: 22,
+    freeSubsidizedBeds: 26,
+    icuAvailable: 3,
+    icuTotal: 16,
+    ccuAvailable: 2,
+    nicuAvailable: 2,
+    oxygenBedsAvailable: 20,
+    ventilatorsAvailable: 3,
+    estimatedAdmissionBdt: 50,
+    estimatedIcuDailyBdt: 500,
+    lastUpdated: '12 mins ago',
+    verified: true,
+    specialties: ['Emergency', 'ICU/NICU', 'Internal Medicine', 'Cardiology'],
+  },
+  {
+    id: 'hosp-cmch',
+    name: 'Chattogram Medical College Hospital',
+    nameBn: 'চট্টগ্রাম মেডিকেল কলেজ হাসপাতাল',
+    type: 'Government',
+    district: 'Chattogram',
+    area: 'Panchlaish, Chattogram',
+    address: 'K.B. Fazlul Kader Rd, Panchlaish, Chattogram',
+    phone: '01700-901010',
+    emergencyDeptOpen: true,
+    distanceKm: 3.4,
+    vacantBeds: 17,
+    freeSubsidizedBeds: 24,
+    icuAvailable: 2,
+    icuTotal: 18,
+    ccuAvailable: 3,
+    nicuAvailable: 2,
+    oxygenBedsAvailable: 15,
+    ventilatorsAvailable: 2,
+    estimatedAdmissionBdt: 50,
+    estimatedIcuDailyBdt: 500,
+    lastUpdated: '6 mins ago',
+    verified: true,
+    specialties: ['Emergency Trauma', 'ICU/CCU', 'Dengue Ward', 'Maternal Care'],
+  },
+];
+
+export const INITIAL_AMBULANCES: Ambulance[] = [
+  {
+    id: 'amb-1',
+    providerName: 'Dhaka Rapid Life-Support Ambulance',
+    providerNameBn: 'ঢাকা র‍্যাপিড লাইফ-সাপোর্ট অ্যাম্বুলেন্স',
+    driverOrDispatcher: 'Md. Rafiqul Islam (Dispatcher)',
+    phone: '01700-550101',
+    district: 'Dhaka',
+    area: 'Shahbagh / Dhanmondi',
+    type: 'ICU',
+    status: 'Available',
+    distanceKm: 1.8,
+    etaMinutes: 9,
+    estimatedFareBdt: 4200,
+    equipment: ['Portable Ventilator', 'Cardiac Monitor', 'Defibrillator', 'Dual Oxygen Cylinder'],
+    hasParamedic: true,
+    hasOxygen: true,
+    lastUpdated: '2 mins ago',
+  },
+  {
+    id: 'amb-2',
+    providerName: 'Al-Madina Oxygen Ambulance Service',
+    providerNameBn: 'আল-মদিনা অক্সিজেন অ্যাম্বুলেন্স সার্ভিস',
+    driverOrDispatcher: 'Kamrul Hasan',
+    phone: '01700-550102',
+    district: 'Dhaka',
+    area: 'Mugda / Motijheel',
+    type: 'Oxygen',
+    status: 'Available',
+    distanceKm: 2.5,
+    etaMinutes: 12,
+    estimatedFareBdt: 1600,
+    equipment: ['Central Oxygen Supply', 'Pulse Oximeter', 'Stretcher', 'First-Aid Kit'],
+    hasParamedic: false,
+    hasOxygen: true,
+    lastUpdated: '5 mins ago',
+  },
+  {
+    id: 'amb-3',
+    providerName: 'Savar Community Emergency Transport',
+    providerNameBn: 'সাভার কমিউনিটি ইমার্জেন্সি ট্রান্সপোর্ট',
+    driverOrDispatcher: 'Shahin Mia',
+    phone: '01700-550103',
+    district: 'Savar',
+    area: 'Savar Bazar / Ashulia',
+    type: 'ALS',
+    status: 'Available',
+    distanceKm: 2.1,
+    etaMinutes: 11,
+    estimatedFareBdt: 2600,
+    equipment: ['Oxygen Cylinder', 'Suction Machine', 'ECG Monitor', 'IV Drip Stand'],
+    hasParamedic: true,
+    hasOxygen: true,
+    lastUpdated: '4 mins ago',
+  },
+  {
+    id: 'amb-4',
+    providerName: 'Gonoshasthaya Subsidized Ambulance',
+    providerNameBn: 'গণস্বাস্থ্য ভর্তুকিযুক্ত অ্যাম্বুলেন্স',
+    driverOrDispatcher: 'Abdul Kader',
+    phone: '01700-550104',
+    district: 'Savar',
+    area: 'Nayarhat, Savar',
+    type: 'Basic',
+    status: 'Available',
+    distanceKm: 1.9,
+    etaMinutes: 10,
+    estimatedFareBdt: 800,
+    equipment: ['Folding Stretcher', 'First-Aid Trauma Kit', 'Emergency Splints'],
+    hasParamedic: false,
+    hasOxygen: false,
+    lastUpdated: '7 mins ago',
+  },
+  {
+    id: 'amb-5',
+    providerName: 'Cumilla Highway ALS Ambulance',
+    providerNameBn: 'কুমিল্লা হাইওয়ে এএলএস অ্যাম্বুলেন্স',
+    driverOrDispatcher: 'Jashim Uddin',
+    phone: '01700-550105',
+    district: 'Cumilla',
+    area: 'Kandirpar, Cumilla',
+    type: 'ALS',
+    status: 'Available',
+    distanceKm: 2.4,
+    etaMinutes: 13,
+    estimatedFareBdt: 2400,
+    equipment: ['Cardiac Monitor', 'Oxygen Cylinder', 'Nebulizer', 'Trained Paramedic'],
+    hasParamedic: true,
+    hasOxygen: true,
+    lastUpdated: '3 mins ago',
+  },
+  {
+    id: 'amb-6',
+    providerName: 'Surma Care Oxygen Ambulance',
+    providerNameBn: 'সুরমা কেয়ার অক্সিজেন অ্যাম্বুলেন্স',
+    driverOrDispatcher: 'Faruk Ahmed',
+    phone: '01700-550106',
+    district: 'Sylhet',
+    area: 'Zindabazar, Sylhet',
+    type: 'Oxygen',
+    status: 'Available',
+    distanceKm: 3.1,
+    etaMinutes: 14,
+    estimatedFareBdt: 1500,
+    equipment: ['Oxygen Cylinder', 'Pulse Oximeter', 'Stretcher'],
+    hasParamedic: false,
+    hasOxygen: true,
+    lastUpdated: '9 mins ago',
+  },
+  {
+    id: 'amb-7',
+    providerName: 'North Bengal Rural Basic Ambulance',
+    providerNameBn: 'উত্তরবঙ্গ গ্রামীণ বেসিক অ্যাম্বুলেন্স',
+    driverOrDispatcher: 'Mizanur Rahman',
+    phone: '01700-550107',
+    district: 'Rangpur',
+    area: 'Dhap, Rangpur',
+    type: 'Basic',
+    status: 'Available',
+    distanceKm: 2.2,
+    etaMinutes: 11,
+    estimatedFareBdt: 950,
+    equipment: ['Stretcher', 'ORS & IV Kit', 'First-Aid Box'],
+    hasParamedic: false,
+    hasOxygen: false,
+    lastUpdated: '6 mins ago',
+  },
+  {
+    id: 'amb-8',
+    providerName: 'Port City Critical Care ICU Ambulance',
+    providerNameBn: 'পোর্ট সিটি ক্রিটিক্যাল কেয়ার আইসিইউ অ্যাম্বুলেন্স',
+    driverOrDispatcher: 'Nazmul Haque',
+    phone: '01700-550108',
+    district: 'Chattogram',
+    area: 'Panchlaish, Chattogram',
+    type: 'ICU',
+    status: 'On Dispatch',
+    distanceKm: 4.0,
+    etaMinutes: 22,
+    estimatedFareBdt: 4500,
+    equipment: ['Ventilator', 'Defibrillator', 'Syringe Pump', 'Central Oxygen'],
+    hasParamedic: true,
+    hasOxygen: true,
+    lastUpdated: '5 mins ago',
+  },
+];
+
+export const DOCTORS: Doctor[] = [
+  {
+    id: 'doc-1',
+    name: 'Dr. Nusrat Jahan Chowdhury',
+    nameBn: 'ডা. নুসরাত জাহান চৌধুরী',
+    qualifications: 'MBBS, FCPS (Medicine)',
+    specialty: 'Internal Medicine & Dengue Care',
+    specialtyBn: 'মেডিসিন ও ডেঙ্গু বিশেষজ্ঞ',
+    categoryTags: ['fever-dengue', 'general-medicine', 'diabetes-followup'],
+    hospitalAffiliation: 'Mugda Medical College & Hospital',
+    chamberLocation: 'ShasthoSetu Partner Clinic, Motijheel',
+    district: 'Dhaka',
+    distanceKm: 2.3,
+    consultationFeeBdt: 600,
+    subsidizedFeeBdt: 200,
+    nextSlots: ['Today 4:30 PM', 'Today 6:00 PM', 'Tomorrow 10:00 AM'],
+    telemedicineAvailable: true,
+    emergencyOnCall: true,
+    phone: '01700-220101',
+    languages: ['Bangla', 'English'],
+    verifiedBmdc: 'BMDC-A-54821',
+  },
+  {
+    id: 'doc-2',
+    name: 'Dr. Mahmudul Hasan Bhuiyan',
+    nameBn: 'ডা. মাহমুদুল হাসান ভূঁইয়া',
+    qualifications: 'MBBS, MD (Cardiology)',
+    specialty: 'Cardiology & Hypertension',
+    specialtyBn: 'হৃদরোগ ও উচ্চ রক্তচাপ বিশেষজ্ঞ',
+    categoryTags: ['cardiac-checkup'],
+    hospitalAffiliation: 'Dhaka Medical College Hospital',
+    chamberLocation: 'Green Health Chamber, Dhanmondi',
+    district: 'Dhaka',
+    distanceKm: 3.1,
+    consultationFeeBdt: 900,
+    subsidizedFeeBdt: 350,
+    nextSlots: ['Today 5:30 PM', 'Tomorrow 11:30 AM'],
+    telemedicineAvailable: true,
+    emergencyOnCall: true,
+    phone: '01700-220102',
+    languages: ['Bangla', 'English'],
+    verifiedBmdc: 'BMDC-A-41902',
+  },
+  {
+    id: 'doc-3',
+    name: 'Dr. Farzana Akter',
+    nameBn: 'ডা. ফারজানা আক্তার',
+    qualifications: 'MBBS, FCPS (Obs & Gynae)',
+    specialty: 'Maternal Health & Gynecology',
+    specialtyBn: 'মাতৃস্বাস্থ্য ও স্ত্রীরোগ বিশেষজ্ঞ',
+    categoryTags: ['maternal-prenatal'],
+    hospitalAffiliation: 'Gonoshasthaya Samaj Vittik Medical Hospital',
+    chamberLocation: 'Gonoshasthaya Community OPD, Savar',
+    district: 'Savar',
+    distanceKm: 1.8,
+    consultationFeeBdt: 400,
+    subsidizedFeeBdt: 100,
+    nextSlots: ['Today 3:00 PM', 'Today 5:00 PM', 'Tomorrow 9:30 AM'],
+    telemedicineAvailable: true,
+    emergencyOnCall: false,
+    phone: '01700-220103',
+    languages: ['Bangla', 'English'],
+    verifiedBmdc: 'BMDC-A-61209',
+  },
+  {
+    id: 'doc-4',
+    name: 'Dr. Tanvir Ahmed Siddiqui',
+    nameBn: 'ডা. তানভীর আহমেদ সিদ্দিকী',
+    qualifications: 'MBBS, DEM (Endocrinology)',
+    specialty: 'Diabetes & Endocrine Care',
+    specialtyBn: 'ডায়াবেটিস ও হরমোন বিশেষজ্ঞ',
+    categoryTags: ['diabetes-followup', 'general-medicine'],
+    hospitalAffiliation: 'Cumilla Medical College Hospital',
+    chamberLocation: 'Kandirpar Community Care Center, Cumilla',
+    district: 'Cumilla',
+    distanceKm: 2.0,
+    consultationFeeBdt: 500,
+    subsidizedFeeBdt: 150,
+    nextSlots: ['Today 4:00 PM', 'Tomorrow 10:30 AM'],
+    telemedicineAvailable: true,
+    emergencyOnCall: false,
+    phone: '01700-220104',
+    languages: ['Bangla', 'English'],
+    verifiedBmdc: 'BMDC-A-58410',
+  },
+  {
+    id: 'doc-5',
+    name: 'Dr. Sharmin Sultana',
+    nameBn: 'ডা. শারমিন সুলতানা',
+    qualifications: 'MBBS, CCD, Emergency Medicine Fellow',
+    specialty: 'Emergency Medicine & Acute Triage',
+    specialtyBn: 'জরুরি চিকিৎসা ও অ্যাকিউট কেয়ার বিশেষজ্ঞ',
+    categoryTags: ['fever-dengue', 'general-medicine', 'cardiac-checkup'],
+    hospitalAffiliation: 'Dhaka Medical College Hospital',
+    chamberLocation: '24/7 ShasthoSetu Emergency Tele-Desk',
+    district: 'Dhaka',
+    distanceKm: 1.5,
+    consultationFeeBdt: 300,
+    subsidizedFeeBdt: 0,
+    nextSlots: ['Available Now (On-Call)', 'Today 7:00 PM'],
+    telemedicineAvailable: true,
+    emergencyOnCall: true,
+    phone: '01700-220105',
+    languages: ['Bangla', 'English'],
+    verifiedBmdc: 'BMDC-A-67311',
+  },
+  {
+    id: 'doc-6',
+    name: 'Dr. Ashraful Alam',
+    nameBn: 'ডা. আশরাফুল আলম',
+    qualifications: 'MBBS, BCS (Health), MD (Internal Medicine)',
+    specialty: 'General Medicine & Infectious Diseases',
+    specialtyBn: 'সাধারণ মেডিসিন ও সংক্রামক রোগ বিশেষজ্ঞ',
+    categoryTags: ['fever-dengue', 'general-medicine'],
+    hospitalAffiliation: 'Rangpur Medical College Hospital',
+    chamberLocation: 'Dhap Janasheba Chamber, Rangpur',
+    district: 'Rangpur',
+    distanceKm: 2.2,
+    consultationFeeBdt: 400,
+    subsidizedFeeBdt: 100,
+    nextSlots: ['Today 5:00 PM', 'Tomorrow 10:00 AM'],
+    telemedicineAvailable: true,
+    emergencyOnCall: true,
+    phone: '01700-220106',
+    languages: ['Bangla', 'English'],
+    verifiedBmdc: 'BMDC-A-49203',
+  },
+  {
+    id: 'doc-7',
+    name: 'Dr. Tahmina Begum',
+    nameBn: 'ডা. তাহমিনা বেগম',
+    qualifications: 'MBBS, DGO (Obs & Gynae)',
+    specialty: 'Antenatal & Family Health',
+    specialtyBn: 'প্রসূতি ও পারিবারিক স্বাস্থ্য বিশেষজ্ঞ',
+    categoryTags: ['maternal-prenatal', 'general-medicine'],
+    hospitalAffiliation: 'Sylhet MAG Osmani Medical College Hospital',
+    chamberLocation: 'Kajalshah Health Point, Sylhet',
+    district: 'Sylhet',
+    distanceKm: 2.6,
+    consultationFeeBdt: 500,
+    subsidizedFeeBdt: 150,
+    nextSlots: ['Today 4:00 PM', 'Tomorrow 11:00 AM'],
+    telemedicineAvailable: true,
+    emergencyOnCall: false,
+    phone: '01700-220107',
+    languages: ['Bangla', 'English', 'Sylheti'],
+    verifiedBmdc: 'BMDC-A-55190',
+  },
+  {
+    id: 'doc-8',
+    name: 'Dr. Rezaul Karim',
+    nameBn: 'ডা. রেজাউল করিম',
+    qualifications: 'MBBS, DTCD (Respiratory Medicine)',
+    specialty: 'Respiratory & Chest Medicine',
+    specialtyBn: 'বক্ষব্যাধি ও শ্বাসকষ্ট বিশেষজ্ঞ',
+    categoryTags: ['general-medicine', 'fever-dengue'],
+    hospitalAffiliation: 'Chattogram Medical College Hospital',
+    chamberLocation: 'Panchlaish Care Chamber, Chattogram',
+    district: 'Chattogram',
+    distanceKm: 2.9,
+    consultationFeeBdt: 600,
+    subsidizedFeeBdt: 200,
+    nextSlots: ['Today 6:00 PM', 'Tomorrow 10:30 AM'],
+    telemedicineAvailable: true,
+    emergencyOnCall: false,
+    phone: '01700-220108',
+    languages: ['Bangla', 'English'],
+    verifiedBmdc: 'BMDC-A-51874',
+  },
+];
+
+export const INITIAL_PHARMACIES: Pharmacy[] = [
+  {
+    id: 'ph-dhaka-model',
+    name: 'Shahbagh Model Pharmacy',
+    nameBn: 'শাহবাগ মডেল ফার্মেসি',
+    district: 'Dhaka',
+    area: 'Shahbagh, Dhaka',
+    address: '14 Elephant Rd, Shahbagh, Dhaka 1000',
+    phone: '01700-330101',
+    openingHours: 'Open 24 Hours',
+    is24Hours: true,
+    distanceKm: 1.4,
+    lastUpdated: '3 mins ago',
+    verifiedLicense: 'DGDA-MP-1042',
+    medicines: [
+      {
+        id: 'med-dh1-napa',
+        name: 'Napa Extend',
+        genericName: 'Paracetamol 665mg',
+        strength: '665mg',
+        packUnit: 'Strip of 12 tablets',
+        category: 'Fever & Pain',
+        priceBdt: 24,
+        genericAlternativeName: 'Ace XR 665mg (Square)',
+        genericAlternativePriceBdt: 22,
+        stockStatus: 'In Stock',
+        quantityUnits: 140,
+        prescriptionRequired: false,
+      },
+      {
+        id: 'med-dh1-ors',
+        name: 'Orsaline-N',
+        genericName: 'Oral Rehydration Salts (WHO Formula)',
+        strength: '10.25g sachet',
+        packUnit: 'Box of 10 sachets',
+        category: 'Hydration / Dengue Support',
+        priceBdt: 60,
+        genericAlternativeName: 'Tasty Saline (Universal)',
+        genericAlternativePriceBdt: 55,
+        stockStatus: 'In Stock',
+        quantityUnits: 85,
+        prescriptionRequired: false,
+      },
+      {
+        id: 'med-dh1-seclo',
+        name: 'Seclo 20mg',
+        genericName: 'Omeprazole 20mg',
+        strength: '20mg',
+        packUnit: 'Strip of 10 capsules',
+        category: 'Gastrointestinal',
+        priceBdt: 60,
+        genericAlternativeName: 'Sergel / Losectil 20mg',
+        genericAlternativePriceBdt: 50,
+        stockStatus: 'In Stock',
+        quantityUnits: 92,
+        prescriptionRequired: true,
+      },
+      {
+        id: 'med-dh1-bizoran',
+        name: 'Bizoran 5/20',
+        genericName: 'Amlodipine 5mg + Olmesartan 20mg',
+        strength: '5/20mg',
+        packUnit: 'Strip of 10 tablets',
+        category: 'Cardiac / Hypertension',
+        priceBdt: 140,
+        genericAlternativeName: 'Camlo-O 5/20 (Incepta)',
+        genericAlternativePriceBdt: 120,
+        stockStatus: 'Low Stock',
+        quantityUnits: 8,
+        prescriptionRequired: true,
+      },
+    ],
+  },
+  {
+    id: 'ph-dhaka-mugda',
+    name: 'Mugda Janasheba Medicine Corner',
+    nameBn: 'মুগদা জনসেবা মেডিসিন কর্নার',
+    district: 'Dhaka',
+    area: 'Mugda, Dhaka',
+    address: 'Opposite Mugda Medical Gate 2, Dhaka',
+    phone: '01700-330102',
+    openingHours: '7:00 AM – 11:30 PM',
+    is24Hours: false,
+    distanceKm: 2.9,
+    lastUpdated: '6 mins ago',
+    verifiedLicense: 'DGDA-PH-3318',
+    medicines: [
+      {
+        id: 'med-dh2-napa',
+        name: 'Napa Extend',
+        genericName: 'Paracetamol 665mg',
+        strength: '665mg',
+        packUnit: 'Strip of 12 tablets',
+        category: 'Fever & Pain',
+        priceBdt: 22,
+        genericAlternativeName: 'Renova XR 665mg',
+        genericAlternativePriceBdt: 20,
+        stockStatus: 'In Stock',
+        quantityUnits: 64,
+        prescriptionRequired: false,
+      },
+      {
+        id: 'med-dh2-comet',
+        name: 'Comet 500mg',
+        genericName: 'Metformin Hydrochloride 500mg',
+        strength: '500mg',
+        packUnit: 'Strip of 10 tablets',
+        category: 'Diabetes',
+        priceBdt: 40,
+        genericAlternativeName: 'Metfo 500mg (Beximco)',
+        genericAlternativePriceBdt: 35,
+        stockStatus: 'In Stock',
+        quantityUnits: 110,
+        prescriptionRequired: true,
+      },
+      {
+        id: 'med-dh2-monas',
+        name: 'Monas 10',
+        genericName: 'Montelukast Sodium 10mg',
+        strength: '10mg',
+        packUnit: 'Strip of 10 tablets',
+        category: 'Respiratory',
+        priceBdt: 175,
+        genericAlternativeName: 'Montair 10mg (Incepta)',
+        genericAlternativePriceBdt: 150,
+        stockStatus: 'In Stock',
+        quantityUnits: 45,
+        prescriptionRequired: true,
+      },
+      {
+        id: 'med-dh2-atova',
+        name: 'Atova 10mg',
+        genericName: 'Atorvastatin 10mg',
+        strength: '10mg',
+        packUnit: 'Strip of 10 tablets',
+        category: 'Cardiac / Cholesterol',
+        priceBdt: 120,
+        genericAlternativeName: 'Lipicon 10mg (Renata)',
+        genericAlternativePriceBdt: 105,
+        stockStatus: 'Out of Stock',
+        quantityUnits: 0,
+        prescriptionRequired: true,
+      },
+    ],
+  },
+  {
+    id: 'ph-savar-gk',
+    name: 'Gonoshasthaya Essential Pharmacy',
+    nameBn: 'গণস্বাস্থ্য এসেনশিয়াল ফার্মেসি',
+    district: 'Savar',
+    area: 'Nayarhat, Savar',
+    address: 'Gonoshasthaya Campus Gate, Savar',
+    phone: '01700-330103',
+    openingHours: 'Open 24 Hours',
+    is24Hours: true,
+    distanceKm: 1.6,
+    lastUpdated: '4 mins ago',
+    verifiedLicense: 'DGDA-MP-2091',
+    medicines: [
+      {
+        id: 'med-sv-folison',
+        name: 'Folison (Iron + Folic Acid)',
+        genericName: 'Ferrous Fumarate + Folic Acid',
+        strength: '200mg + 400mcg',
+        packUnit: 'Strip of 15 tablets',
+        category: 'Maternal Care',
+        priceBdt: 30,
+        genericAlternativeName: 'G-Iron Plus (GK Pharma)',
+        genericAlternativePriceBdt: 22,
+        stockStatus: 'In Stock',
+        quantityUnits: 200,
+        prescriptionRequired: false,
+      },
+      {
+        id: 'med-sv-calbo',
+        name: 'Calbo-D',
+        genericName: 'Calcium 500mg + Vitamin D3',
+        strength: '500mg/200IU',
+        packUnit: 'Bottle of 30 tablets',
+        category: 'Maternal & Bone Health',
+        priceBdt: 210,
+        genericAlternativeName: 'Coralcal-D (Radiant)',
+        genericAlternativePriceBdt: 185,
+        stockStatus: 'In Stock',
+        quantityUnits: 52,
+        prescriptionRequired: false,
+      },
+      {
+        id: 'med-sv-ors',
+        name: 'Orsaline-N',
+        genericName: 'Oral Rehydration Salts (WHO Formula)',
+        strength: '10.25g sachet',
+        packUnit: 'Box of 10 sachets',
+        category: 'Hydration / Dengue Support',
+        priceBdt: 55,
+        genericAlternativeName: 'GK Oral Saline',
+        genericAlternativePriceBdt: 45,
+        stockStatus: 'In Stock',
+        quantityUnits: 160,
+        prescriptionRequired: false,
+      },
+    ],
+  },
+  {
+    id: 'ph-cumilla-sheba',
+    name: 'Kandirpar Sheba Model Pharmacy',
+    nameBn: 'কান্দিরপাড় সেবা মডেল ফার্মেসি',
+    district: 'Cumilla',
+    area: 'Kandirpar, Cumilla',
+    address: 'Monoharpur Rd, Kandirpar, Cumilla',
+    phone: '01700-330104',
+    openingHours: '8:00 AM – 11:00 PM',
+    is24Hours: false,
+    distanceKm: 1.9,
+    lastUpdated: '5 mins ago',
+    verifiedLicense: 'DGDA-MP-4410',
+    medicines: [
+      {
+        id: 'med-cm-napa',
+        name: 'Napa Extend',
+        genericName: 'Paracetamol 665mg',
+        strength: '665mg',
+        packUnit: 'Strip of 12 tablets',
+        category: 'Fever & Pain',
+        priceBdt: 24,
+        genericAlternativeName: 'Ace XR 665mg',
+        genericAlternativePriceBdt: 22,
+        stockStatus: 'Low Stock',
+        quantityUnits: 9,
+        prescriptionRequired: false,
+      },
+      {
+        id: 'med-cm-comet',
+        name: 'Comet 500mg',
+        genericName: 'Metformin Hydrochloride 500mg',
+        strength: '500mg',
+        packUnit: 'Strip of 10 tablets',
+        category: 'Diabetes',
+        priceBdt: 40,
+        genericAlternativeName: 'Informet 500mg',
+        genericAlternativePriceBdt: 34,
+        stockStatus: 'In Stock',
+        quantityUnits: 75,
+        prescriptionRequired: true,
+      },
+      {
+        id: 'med-cm-seclo',
+        name: 'Seclo 20mg',
+        genericName: 'Omeprazole 20mg',
+        strength: '20mg',
+        packUnit: 'Strip of 10 capsules',
+        category: 'Gastrointestinal',
+        priceBdt: 60,
+        genericAlternativeName: 'Pantonix 20mg',
+        genericAlternativePriceBdt: 52,
+        stockStatus: 'In Stock',
+        quantityUnits: 88,
+        prescriptionRequired: true,
+      },
+    ],
+  },
+  {
+    id: 'ph-rangpur-uttara',
+    name: 'Dhap Community Medicine Hub',
+    nameBn: 'ধাপ কমিউনিটি মেডিসিন হাব',
+    district: 'Rangpur',
+    area: 'Dhap, Rangpur',
+    address: 'Medical More, Dhap, Rangpur',
+    phone: '01700-330105',
+    openingHours: 'Open 24 Hours',
+    is24Hours: true,
+    distanceKm: 1.2,
+    lastUpdated: '8 mins ago',
+    verifiedLicense: 'DGDA-PH-5120',
+    medicines: [
+      {
+        id: 'med-rp-ors',
+        name: 'Orsaline-N',
+        genericName: 'Oral Rehydration Salts (WHO Formula)',
+        strength: '10.25g sachet',
+        packUnit: 'Box of 10 sachets',
+        category: 'Hydration / Diarrheal Care',
+        priceBdt: 58,
+        genericAlternativeName: 'SMC Oral Saline',
+        genericAlternativePriceBdt: 50,
+        stockStatus: 'In Stock',
+        quantityUnits: 190,
+        prescriptionRequired: false,
+      },
+      {
+        id: 'med-rp-monas',
+        name: 'Monas 10',
+        genericName: 'Montelukast Sodium 10mg',
+        strength: '10mg',
+        packUnit: 'Strip of 10 tablets',
+        category: 'Respiratory',
+        priceBdt: 170,
+        genericAlternativeName: 'M-Kast 10mg',
+        genericAlternativePriceBdt: 145,
+        stockStatus: 'In Stock',
+        quantityUnits: 34,
+        prescriptionRequired: true,
+      },
+    ],
+  },
+  {
+    id: 'ph-sylhet-surma',
+    name: 'Surma Care Pharmacy',
+    nameBn: 'সুরমা কেয়ার ফার্মেসি',
+    district: 'Sylhet',
+    area: 'Kajalshah, Sylhet',
+    address: 'Medical College Road, Sylhet',
+    phone: '01700-330106',
+    openingHours: '7:30 AM – 11:30 PM',
+    is24Hours: false,
+    distanceKm: 2.1,
+    lastUpdated: '10 mins ago',
+    verifiedLicense: 'DGDA-PH-6204',
+    medicines: [
+      {
+        id: 'med-sy-folison',
+        name: 'Folison (Iron + Folic Acid)',
+        genericName: 'Ferrous Fumarate + Folic Acid',
+        strength: '200mg + 400mcg',
+        packUnit: 'Strip of 15 tablets',
+        category: 'Maternal Care',
+        priceBdt: 32,
+        genericAlternativeName: 'Fefol-Z',
+        genericAlternativePriceBdt: 28,
+        stockStatus: 'In Stock',
+        quantityUnits: 95,
+        prescriptionRequired: false,
+      },
+      {
+        id: 'med-sy-napa',
+        name: 'Napa Extend',
+        genericName: 'Paracetamol 665mg',
+        strength: '665mg',
+        packUnit: 'Strip of 12 tablets',
+        category: 'Fever & Pain',
+        priceBdt: 24,
+        genericAlternativeName: 'Ace XR 665mg',
+        genericAlternativePriceBdt: 22,
+        stockStatus: 'In Stock',
+        quantityUnits: 112,
+        prescriptionRequired: false,
+      },
+    ],
+  },
+];
+
+export const DIAGNOSTIC_CENTERS: DiagnosticCenter[] = [
+  {
+    id: 'diag-govt-dhaka',
+    name: 'Mugda Govt Public Diagnostic Lab',
+    nameBn: 'মুগদা সরকারি ডায়াগনস্টিক ল্যাব',
+    type: 'Government',
+    district: 'Dhaka',
+    area: 'Mugda, Dhaka',
+    phone: '01700-440101',
+    distanceKm: 4.5,
+    accreditation: 'DGHS Verified Public Lab',
+    openingHours: '8:00 AM – 2:30 PM',
+    tests: [
+      {
+        testCode: 'NS1',
+        testName: 'Dengue NS1 Antigen',
+        testNameBn: 'ডেঙ্গু এনএস১ অ্যান্টিজেন',
+        category: 'fever-dengue',
+        priceBdt: 100,
+        marketAvgBdt: 450,
+        reportDeliveryHours: 4,
+        reportDeliveryLabel: '4 hrs',
+        availableToday: true,
+      },
+      {
+        testCode: 'CBC',
+        testName: 'CBC with ESR',
+        testNameBn: 'সিবিসি এবং ইএসআর',
+        category: 'fever-dengue',
+        priceBdt: 150,
+        marketAvgBdt: 500,
+        reportDeliveryHours: 5,
+        reportDeliveryLabel: '5 hrs',
+        availableToday: true,
+      },
+      {
+        testCode: 'CXR',
+        testName: 'Chest X-Ray (PA View)',
+        testNameBn: 'চেস্ট এক্স-রে',
+        category: 'general-medicine',
+        priceBdt: 200,
+        marketAvgBdt: 650,
+        reportDeliveryHours: 3,
+        reportDeliveryLabel: '3 hrs',
+        availableToday: true,
+      },
+      {
+        testCode: 'ECG',
+        testName: '12-Lead ECG',
+        testNameBn: '১২-লিড ইসিজি',
+        category: 'cardiac-checkup',
+        priceBdt: 120,
+        marketAvgBdt: 500,
+        reportDeliveryHours: 1,
+        reportDeliveryLabel: '30 mins',
+        availableToday: true,
+      },
+    ],
+  },
+  {
+    id: 'diag-metro-trust',
+    name: 'Dhaka Community Trust Diagnostics',
+    nameBn: 'ঢাকা কমিউনিটি ট্রাস্ট ডায়াগনস্টিকস',
+    type: 'NGO / Trust',
+    district: 'Dhaka',
+    area: 'Dhanmondi, Dhaka',
+    phone: '01700-440102',
+    distanceKm: 2.1,
+    accreditation: 'ISO 15189 Accredited',
+    openingHours: '7:00 AM – 10:00 PM',
+    tests: [
+      {
+        testCode: 'NS1',
+        testName: 'Dengue NS1 Antigen',
+        testNameBn: 'ডেঙ্গু এনএস১ অ্যান্টিজেন',
+        category: 'fever-dengue',
+        priceBdt: 300,
+        marketAvgBdt: 450,
+        reportDeliveryHours: 2,
+        reportDeliveryLabel: '2 hrs',
+        availableToday: true,
+      },
+      {
+        testCode: 'CBC',
+        testName: 'CBC with ESR',
+        testNameBn: 'সিবিসি এবং ইএসআর',
+        category: 'fever-dengue',
+        priceBdt: 350,
+        marketAvgBdt: 500,
+        reportDeliveryHours: 3,
+        reportDeliveryLabel: '3 hrs',
+        availableToday: true,
+      },
+      {
+        testCode: 'ECG',
+        testName: '12-Lead ECG',
+        testNameBn: '১২-লিড ইসিজি',
+        category: 'cardiac-checkup',
+        priceBdt: 320,
+        marketAvgBdt: 500,
+        reportDeliveryHours: 1,
+        reportDeliveryLabel: '30 mins',
+        availableToday: true,
+      },
+      {
+        testCode: 'LIPID',
+        testName: 'Lipid Profile',
+        testNameBn: 'লিপিড প্রোফাইল',
+        category: 'cardiac-checkup',
+        priceBdt: 750,
+        marketAvgBdt: 1200,
+        reportDeliveryHours: 6,
+        reportDeliveryLabel: '6 hrs',
+        availableToday: true,
+      },
+      {
+        testCode: 'HBA1C',
+        testName: 'HbA1c',
+        testNameBn: 'এইচবিএ১সি (ডায়াবেটিস)',
+        category: 'diabetes-followup',
+        priceBdt: 700,
+        marketAvgBdt: 1150,
+        reportDeliveryHours: 5,
+        reportDeliveryLabel: '5 hrs',
+        availableToday: true,
+      },
+    ],
+  },
+  {
+    id: 'diag-private-dhaka',
+    name: 'PrimeCare Lab & Imaging (Dhaka)',
+    nameBn: 'প্রাইমকেয়ার ল্যাব ও ইমেজিং (ঢাকা)',
+    type: 'Private',
+    district: 'Dhaka',
+    area: 'Panthapath, Dhaka',
+    phone: '01700-440103',
+    distanceKm: 1.9,
+    accreditation: 'ISO 9001 & BAB Accredited',
+    openingHours: 'Open 24 Hours',
+    tests: [
+      {
+        testCode: 'NS1',
+        testName: 'Dengue NS1 Antigen',
+        testNameBn: 'ডেঙ্গু এনএস১ অ্যান্টিজেন',
+        category: 'fever-dengue',
+        priceBdt: 500,
+        marketAvgBdt: 450,
+        reportDeliveryHours: 1,
+        reportDeliveryLabel: '1.5 hrs',
+        availableToday: true,
+      },
+      {
+        testCode: 'CBC',
+        testName: 'CBC with ESR',
+        testNameBn: 'সিবিসি এবং ইএসআর',
+        category: 'fever-dengue',
+        priceBdt: 550,
+        marketAvgBdt: 500,
+        reportDeliveryHours: 2,
+        reportDeliveryLabel: '2 hrs',
+        availableToday: true,
+      },
+      {
+        testCode: 'ECG',
+        testName: '12-Lead ECG',
+        testNameBn: '১২-লিড ইসিজি',
+        category: 'cardiac-checkup',
+        priceBdt: 600,
+        marketAvgBdt: 500,
+        reportDeliveryHours: 1,
+        reportDeliveryLabel: '20 mins',
+        availableToday: true,
+      },
+      {
+        testCode: 'LIPID',
+        testName: 'Lipid Profile',
+        testNameBn: 'লিপিড প্রোফাইল',
+        category: 'cardiac-checkup',
+        priceBdt: 1350,
+        marketAvgBdt: 1200,
+        reportDeliveryHours: 4,
+        reportDeliveryLabel: '4 hrs',
+        availableToday: true,
+      },
+      {
+        testCode: 'HBA1C',
+        testName: 'HbA1c',
+        testNameBn: 'এইচবিএ১সি (ডায়াবেটিস)',
+        category: 'diabetes-followup',
+        priceBdt: 1250,
+        marketAvgBdt: 1150,
+        reportDeliveryHours: 3,
+        reportDeliveryLabel: '3 hrs',
+        availableToday: true,
+      },
+    ],
+  },
+  {
+    id: 'diag-gk-savar',
+    name: 'Gonoshasthaya Diagnostic Center',
+    nameBn: 'গণস্বাস্থ্য ডায়াগনস্টিক সেন্টার',
+    type: 'NGO / Trust',
+    district: 'Savar',
+    area: 'Nayarhat, Savar',
+    phone: '01700-440104',
+    distanceKm: 1.7,
+    accreditation: 'DGHS & Charitable Trust Verified',
+    openingHours: '7:30 AM – 9:00 PM',
+    tests: [
+      {
+        testCode: 'USG-OBS',
+        testName: 'Obstetric Ultrasound',
+        testNameBn: 'প্রসূতি আল্ট্রাসাউন্ড',
+        category: 'maternal-prenatal',
+        priceBdt: 450,
+        marketAvgBdt: 1100,
+        reportDeliveryHours: 1,
+        reportDeliveryLabel: '45 mins',
+        availableToday: true,
+      },
+      {
+        testCode: 'CBC',
+        testName: 'CBC with ESR',
+        testNameBn: 'সিবিসি এবং ইএসআর',
+        category: 'maternal-prenatal',
+        priceBdt: 220,
+        marketAvgBdt: 500,
+        reportDeliveryHours: 3,
+        reportDeliveryLabel: '3 hrs',
+        availableToday: true,
+      },
+      {
+        testCode: 'NS1',
+        testName: 'Dengue NS1 Antigen',
+        testNameBn: 'ডেঙ্গু এনএস১ অ্যান্টিজেন',
+        category: 'fever-dengue',
+        priceBdt: 250,
+        marketAvgBdt: 450,
+        reportDeliveryHours: 2,
+        reportDeliveryLabel: '2 hrs',
+        availableToday: true,
+      },
+      {
+        testCode: 'CXR',
+        testName: 'Chest X-Ray (PA View)',
+        testNameBn: 'চেস্ট এক্স-রে',
+        category: 'general-medicine',
+        priceBdt: 350,
+        marketAvgBdt: 650,
+        reportDeliveryHours: 2,
+        reportDeliveryLabel: '2 hrs',
+        availableToday: true,
+      },
+    ],
+  },
+  {
+    id: 'diag-cumilla-lab',
+    name: 'Cumilla People’s Diagnostic Lab',
+    nameBn: 'কুমিল্লা পিপলস ডায়াগনস্টিক ল্যাব',
+    type: 'Private',
+    district: 'Cumilla',
+    area: 'Kandirpar, Cumilla',
+    phone: '01700-440105',
+    distanceKm: 2.0,
+    accreditation: 'DGHS Verified Lab',
+    openingHours: '7:00 AM – 10:00 PM',
+    tests: [
+      {
+        testCode: 'NS1',
+        testName: 'Dengue NS1 Antigen',
+        testNameBn: 'ডেঙ্গু এনএস১ অ্যান্টিজেন',
+        category: 'fever-dengue',
+        priceBdt: 300,
+        marketAvgBdt: 450,
+        reportDeliveryHours: 2,
+        reportDeliveryLabel: '2 hrs',
+        availableToday: true,
+      },
+      {
+        testCode: 'HBA1C',
+        testName: 'HbA1c',
+        testNameBn: 'এইচবিএ১সি (ডায়াবেটিস)',
+        category: 'diabetes-followup',
+        priceBdt: 800,
+        marketAvgBdt: 1150,
+        reportDeliveryHours: 5,
+        reportDeliveryLabel: '5 hrs',
+        availableToday: true,
+      },
+      {
+        testCode: 'FBG',
+        testName: 'Fasting Blood Glucose',
+        testNameBn: 'ফাস্টিং ব্লাড সুগার',
+        category: 'diabetes-followup',
+        priceBdt: 150,
+        marketAvgBdt: 250,
+        reportDeliveryHours: 2,
+        reportDeliveryLabel: '2 hrs',
+        availableToday: true,
+      },
+    ],
+  },
+  {
+    id: 'diag-rangpur-lab',
+    name: 'Rangpur Janasheba Diagnostics',
+    nameBn: 'রংপুর জনসেবা ডায়াগনস্টিকস',
+    type: 'NGO / Trust',
+    district: 'Rangpur',
+    area: 'Dhap, Rangpur',
+    phone: '01700-440106',
+    distanceKm: 1.5,
+    accreditation: 'DGHS Verified Trust Lab',
+    openingHours: '7:30 AM – 9:30 PM',
+    tests: [
+      {
+        testCode: 'CBC',
+        testName: 'CBC with ESR',
+        testNameBn: 'সিবিসি এবং ইএসআর',
+        category: 'fever-dengue',
+        priceBdt: 250,
+        marketAvgBdt: 500,
+        reportDeliveryHours: 3,
+        reportDeliveryLabel: '3 hrs',
+        availableToday: true,
+      },
+      {
+        testCode: 'CXR',
+        testName: 'Chest X-Ray (PA View)',
+        testNameBn: 'চেস্ট এক্স-রে',
+        category: 'general-medicine',
+        priceBdt: 380,
+        marketAvgBdt: 650,
+        reportDeliveryHours: 2,
+        reportDeliveryLabel: '2 hrs',
+        availableToday: true,
+      },
+      {
+        testCode: 'USG-OBS',
+        testName: 'Obstetric Ultrasound',
+        testNameBn: 'প্রসূতি আল্ট্রাসাউন্ড',
+        category: 'maternal-prenatal',
+        priceBdt: 550,
+        marketAvgBdt: 1100,
+        reportDeliveryHours: 1,
+        reportDeliveryLabel: '1 hr',
+        availableToday: true,
+      },
+    ],
+  },
+];
+
+export const SUBSIDY_PROGRAMS: SubsidyProgram[] = [
+  {
+    id: 'sub-ssk',
+    name: 'Shastho Suroksha Karmasuchi (SSK) Support',
+    nameBn: 'স্বাস্থ্য সুরক্ষা কর্মসূচি (এসএসকে) সহায়তা',
+    provider: 'Health Economics Unit, Ministry of Health & Family Welfare',
+    providerType: 'Government',
+    districtsCovered: ['Dhaka', 'Savar', 'Cumilla', 'Rangpur', 'Sylhet', 'Rajshahi', 'Chattogram'],
+    coverageSummary: 'Covers essential diagnostics, OPD medicines & up to 50,000 BDT inpatient care for eligible low-income households.',
+    coverageSummaryBn: 'যোগ্য নিম্ন-আয়ের পরিবারের জন্য প্রয়োজনীয় টেস্ট, ওষুধ এবং ৫০,০০০ টাকা পর্যন্ত ভর্তি চিকিৎসা সহায়তা।',
+    estimatedBenefitBdt: 850,
+    maxIncomeTier: 'low',
+    applicableCategories: ['fever-dengue', 'maternal-prenatal', 'cardiac-checkup', 'diabetes-followup', 'general-medicine'],
+    eligibilityNotes: 'NID / Community Agent verification for ultra-low and low-income families.',
+    contactPhone: '16263 (Shastho Batayon)',
+  },
+  {
+    id: 'sub-dengue-govt',
+    name: 'DGHS Subsidized Dengue NS1 & CBC Program',
+    nameBn: 'ডিজিএইচএস ভর্তুকিযুক্ত ডেঙ্গু এনএস১ ও সিবিসি সেবা',
+    provider: 'Directorate General of Health Services (DGHS)',
+    providerType: 'Government',
+    districtsCovered: ['Dhaka', 'Savar', 'Cumilla', 'Chattogram', 'Sylhet', 'Rajshahi', 'Rangpur'],
+    coverageSummary: 'Fixed 100 BDT Dengue NS1 Antigen test and free ORS packets at public hospitals & participating urban clinics.',
+    coverageSummaryBn: 'সরকারি হাসপাতাল ও নির্ধারিত ক্লিনিকে মাত্র ১০০ টাকায় ডেঙ্গু এনএস১ টেস্ট এবং বিনামূল্যে খাবার স্যালাইন।',
+    estimatedBenefitBdt: 400,
+    maxIncomeTier: 'standard',
+    applicableCategories: ['fever-dengue'],
+    eligibilityNotes: 'Open to all citizens presenting with fever referral.',
+    contactPhone: '16263',
+  },
+  {
+    id: 'sub-brac-maternal',
+    name: 'BRAC Manoshi Maternal & Prenatal Voucher',
+    nameBn: 'ব্র্যাক মানসী মাতৃস্বাস্থ্য ও প্রসবপূর্ব ভাউচার',
+    provider: 'BRAC Health Programme',
+    providerType: 'NGO',
+    districtsCovered: ['Dhaka', 'Savar', 'Rangpur', 'Sylhet', 'Chattogram'],
+    coverageSummary: 'Subsidized antenatal checkups, iron/folic supplements, and safe delivery referral transport.',
+    coverageSummaryBn: 'ভর্তুকিযুক্ত প্রসবপূর্ব চেকআপ, আয়রন-ফলিক অ্যাসিড ও নিরাপদ প্রসব রেফারেল সহায়তা।',
+    estimatedBenefitBdt: 700,
+    maxIncomeTier: 'lower-middle',
+    applicableCategories: ['maternal-prenatal'],
+    eligibilityNotes: 'Registered expectant mothers via ShasthoSetu Community Agent or BRAC Shasthya Kormi.',
+    contactPhone: '01700-880201',
+  },
+  {
+    id: 'sub-gk-card',
+    name: 'Gonoshasthaya Sliding-Scale Health Card',
+    nameBn: 'গণস্বাস্থ্য স্বল্পমূল্যের স্বাস্থ্য কার্ড',
+    provider: 'Gonoshasthaya Kendra Trust',
+    providerType: 'Charitable',
+    districtsCovered: ['Savar', 'Dhaka'],
+    coverageSummary: '60–80% discount on consultations, diagnostics, and subsidized inpatient/ICU beds.',
+    coverageSummaryBn: 'ডাক্তার ফি, ডায়াগনস্টিক টেস্ট ও ভর্তিতে ৬০–৮০% পর্যন্ত ছাড়।',
+    estimatedBenefitBdt: 650,
+    maxIncomeTier: 'lower-middle',
+    applicableCategories: ['maternal-prenatal', 'fever-dengue', 'diabetes-followup', 'general-medicine'],
+    eligibilityNotes: 'Nominal annual registration card available at Savar & Dhanmondi desks.',
+    contactPhone: '01700-880202',
+  },
+  {
+    id: 'sub-hospital-welfare',
+    name: 'Hospital Social Welfare & Zakat Medical Fund',
+    nameBn: 'হাসপাতাল সমাজকল্যাণ ও যাকাত চিকিৎসা তহবিল',
+    provider: 'Public Medical College Social Service Office',
+    providerType: 'Hospital Welfare',
+    districtsCovered: ['Dhaka', 'Cumilla', 'Sylhet', 'Rangpur', 'Rajshahi', 'Chattogram'],
+    coverageSummary: 'Direct fee waiver for cardiac ECG/Lipid tests, emergency medicines, and free inpatient ward beds.',
+    coverageSummaryBn: 'ইসিজি, লিপিড টেস্ট, জরুরি ওষুধ এবং বিনামূল্যে ওয়ার্ড বেডের জন্য সরাসরি ফি মওকুফ।',
+    estimatedBenefitBdt: 950,
+    maxIncomeTier: 'low',
+    applicableCategories: ['cardiac-checkup', 'diabetes-followup', 'fever-dengue', 'general-medicine'],
+    eligibilityNotes: 'Requires Community Agent referral slip + basic means verification at hospital welfare desk.',
+    contactPhone: '01700-880203',
+  },
+];
+
+export const INITIAL_PATIENTS: PatientRecord[] = [
+  {
+    id: 'SS-BD-2026-4821',
+    fullName: 'Rahima Begum',
+    age: 34,
+    gender: 'Female',
+    district: 'Savar',
+    upazilaOrArea: 'Ashulia Union, Savar',
+    phoneOrGuardian: '01711-004821 (Husband: Karim Mia)',
+    emergencyContact: '01711-004821',
+    bloodGroup: 'B+',
+    knownAllergies: 'None reported',
+    chiefConcern: '7 months pregnant — routine prenatal ultrasound & iron supplementation referral',
+    needCategory: 'maternal-prenatal',
+    incomeTier: 'low',
+    informedConsentGiven: true,
+    registeredByAgentId: 'AGT-SVR-019',
+    registeredByAgentName: 'Nasrin Akter (Savar Agent)',
+    registeredAt: 'Today, 10:15 AM',
+    referralSummary: 'Booked Dr. Farzana Akter (100 BDT subsidized) + Gonoshasthaya USG',
+    hasSmartphone: false,
+  },
+  {
+    id: 'SS-BD-2026-4822',
+    fullName: 'Md. Solaiman Hossain',
+    age: 52,
+    gender: 'Male',
+    district: 'Cumilla',
+    upazilaOrArea: 'Burichang, Cumilla',
+    phoneOrGuardian: '01812-004822 (Feature phone)',
+    emergencyContact: '01812-009911',
+    bloodGroup: 'O+',
+    knownAllergies: 'Sulfa drugs',
+    chiefConcern: '3 days high fever with body ache — clinician advised Dengue NS1 + CBC screening',
+    needCategory: 'fever-dengue',
+    incomeTier: 'ultra-low',
+    informedConsentGiven: true,
+    registeredByAgentId: 'AGT-CML-042',
+    registeredByAgentName: 'Jahidul Islam (Cumilla Agent)',
+    registeredAt: 'Today, 11:40 AM',
+    referralSummary: 'Referred to Cumilla Govt Dengue Unit (100 BDT NS1) + Orsaline-N pickup',
+    hasSmartphone: false,
+  },
+  {
+    id: 'SS-BD-2026-4823',
+    fullName: 'Anowara Khatun',
+    age: 61,
+    gender: 'Female',
+    district: 'Dhaka',
+    upazilaOrArea: 'Kamrangirchar, Dhaka',
+    phoneOrGuardian: '01913-004823 (Son: Rubel)',
+    emergencyContact: '01913-004823',
+    bloodGroup: 'A+',
+    knownAllergies: 'Aspirin sensitivity',
+    chiefConcern: 'Follow-up for high blood pressure and mild chest tightness — ECG advised',
+    needCategory: 'cardiac-checkup',
+    incomeTier: 'low',
+    informedConsentGiven: true,
+    registeredByAgentId: 'AGT-DHK-007',
+    registeredByAgentName: 'Sumaiya Rahman (Dhaka Agent)',
+    registeredAt: 'Yesterday, 4:20 PM',
+    referralSummary: 'DMCH Welfare ECG (120 BDT) + Dr. Mahmudul Hasan subsidized slot',
+    hasSmartphone: false,
+  },
+];
+
+export const SURVEILLANCE_DISTRICTS: SurveillanceDistrict[] = [
+  {
+    id: 'surv-dhaka',
+    district: 'Dhaka',
+    districtBn: 'ঢাকা',
+    division: 'Dhaka Division',
+    riskLevel: 'Alert',
+    activeCluster: 'Dengue-like Acute Febrile Cluster (Mugda & Jatrabari)',
+    activeClusterBn: 'ডেঙ্গু-সদৃশ তীব্র জ্বরের ক্লাস্টার (মুগদা ও যাত্রাবাড়ী)',
+    weeklyReports: 318,
+    weekOverWeekChangePct: 46,
+    dengueSuspected: 214,
+    diarrhealCases: 58,
+    respiratoryCases: 46,
+    reportingAgents: 42,
+    recommendedAction: 'Alert DGHS Rapid Response; pre-position NS1 kits & expand Mugda/DMCH dengue ward beds.',
+    recommendedActionBn: 'ডিজিএইচএস র‍্যাপিড রেসপন্স সতর্কতা; এনএস১ কিট ও মুগদা/ঢামেক ডেঙ্গু বেড বৃদ্ধি।',
+    projectedBedDemand: '+35 Dengue/IV Beds (7-day est.)',
+    projectedSupplyNeed: '1,200 NS1 Kits & 4,500 ORS sachets',
+  },
+  {
+    id: 'surv-cumilla',
+    district: 'Cumilla',
+    districtBn: 'কুমিল্লা',
+    division: 'Chattogram Division',
+    riskLevel: 'Alert',
+    activeCluster: 'Rising Dengue-like Fever Reports (Kandirpar & Burichang)',
+    activeClusterBn: 'ডেঙ্গু-সদৃশ জ্বরের ক্রমবর্ধমান রিপোর্ট (কান্দিরপাড় ও বুড়িচং)',
+    weeklyReports: 174,
+    weekOverWeekChangePct: 38,
+    dengueSuspected: 118,
+    diarrhealCases: 34,
+    respiratoryCases: 22,
+    reportingAgents: 24,
+    recommendedAction: 'Issue community mosquito-source reduction SMS via agents; verify Cumilla MCH ICU readiness.',
+    recommendedActionBn: 'এজেন্টদের মাধ্যমে মশা নিধন সচেতনতা এসএমএস ও কুমিল্লা মেডিকেল আইসিইউ প্রস্তুতি।',
+    projectedBedDemand: '+18 General/Dengue Beds',
+    projectedSupplyNeed: '650 NS1 Kits & 2,200 ORS sachets',
+  },
+  {
+    id: 'surv-savar',
+    district: 'Savar',
+    districtBn: 'সাভার',
+    division: 'Dhaka Division',
+    riskLevel: 'Elevated',
+    activeCluster: 'Industrial Belt Febrile & Respiratory Uptick',
+    activeClusterBn: 'শিল্পাঞ্চলে জ্বর ও শ্বাসকষ্টের প্রবণতা বৃদ্ধি',
+    weeklyReports: 129,
+    weekOverWeekChangePct: 21,
+    dengueSuspected: 64,
+    diarrhealCases: 28,
+    respiratoryCases: 37,
+    reportingAgents: 19,
+    recommendedAction: 'Coordinate workplace hydration & evening clinic hours with Savar community agents.',
+    recommendedActionBn: 'সাভার কমিউনিটি এজেন্টদের মাধ্যমে কর্মক্ষেত্রে সচেতনতা ও সান্ধ্যকালীন ক্লিনিক সমন্বয়।',
+    projectedBedDemand: '+10 Observation Beds',
+    projectedSupplyNeed: '400 NS1 Kits & Nebulizer supplies',
+  },
+  {
+    id: 'surv-rangpur',
+    district: 'Rangpur',
+    districtBn: 'রংপুর',
+    division: 'Rangpur Division',
+    riskLevel: 'Elevated',
+    activeCluster: 'Acute Diarrheal & Waterborne Symptom Cluster',
+    activeClusterBn: 'তীব্র ডায়রিয়া ও পানিবাহিত রোগের ক্লাস্টার',
+    weeklyReports: 142,
+    weekOverWeekChangePct: 29,
+    dengueSuspected: 19,
+    diarrhealCases: 94,
+    respiratoryCases: 29,
+    reportingAgents: 21,
+    recommendedAction: 'Distribute ORS + Zinc packets via rural agents; notify Upazila Health Complex.',
+    recommendedActionBn: 'গ্রামীণ এজেন্টদের মাধ্যমে খাবার স্যালাইন ও জিঙ্ক বিতরণ; উপজেলা স্বাস্থ্য কমপ্লেক্সে বার্তা।',
+    projectedBedDemand: '+14 Pediatric/Diarrheal Beds',
+    projectedSupplyNeed: '6,000 ORS Sachets & IV Fluid packs',
+  },
+  {
+    id: 'surv-chattogram',
+    district: 'Chattogram',
+    districtBn: 'চট্টগ্রাম',
+    division: 'Chattogram Division',
+    riskLevel: 'Moderate',
+    activeCluster: 'Post-Monsoon Febrile & Respiratory Monitoring',
+    activeClusterBn: 'বর্ষা-পরবর্তী জ্বর ও শ্বাসতন্ত্র পর্যবেক্ষণ',
+    weeklyReports: 112,
+    weekOverWeekChangePct: 12,
+    dengueSuspected: 51,
+    diarrhealCases: 29,
+    respiratoryCases: 32,
+    reportingAgents: 26,
+    recommendedAction: 'Maintain standard surveillance threshold; verify pharmacy ORS & paracetamol buffers.',
+    recommendedActionBn: 'স্বাভাবিক পর্যবেক্ষণ অব্যাহত রাখা এবং ফার্মেসিতে স্যালাইন ও প্যারাসিটামল মজুদ যাচাই।',
+    projectedBedDemand: 'Within normal buffer',
+    projectedSupplyNeed: 'Standard weekly replenishment',
+  },
+  {
+    id: 'surv-sylhet',
+    district: 'Sylhet',
+    districtBn: 'সিলেট',
+    division: 'Sylhet Division',
+    riskLevel: 'Moderate',
+    activeCluster: 'Seasonal Viral Respiratory & Water Quality Watch',
+    activeClusterBn: 'মৌসুমি শ্বাসকষ্ট ও নিরাপদ পানি পর্যবেক্ষণ',
+    weeklyReports: 86,
+    weekOverWeekChangePct: 9,
+    dengueSuspected: 18,
+    diarrhealCases: 33,
+    respiratoryCases: 35,
+    reportingAgents: 17,
+    recommendedAction: 'Continue community safe-water advisories and weekly Upazila reporting.',
+    recommendedActionBn: 'নিরাপদ পানি সচেতনতা এবং সাপ্তাহিক উপজেলা প্রতিবেদন অব্যাহত রাখা।',
+    projectedBedDemand: 'Within normal buffer',
+    projectedSupplyNeed: '1,500 ORS Sachets buffer',
+  },
+  {
+    id: 'surv-rajshahi',
+    district: 'Rajshahi',
+    districtBn: 'রাজশাহী',
+    division: 'Rajshahi Division',
+    riskLevel: 'Low',
+    activeCluster: 'Baseline Seasonal Encounters (No Anomaly)',
+    activeClusterBn: 'স্বাভাবিক মৌসুমি স্তর (কোনো অস্বাভাবিকতা নেই)',
+    weeklyReports: 58,
+    weekOverWeekChangePct: -4,
+    dengueSuspected: 12,
+    diarrhealCases: 21,
+    respiratoryCases: 25,
+    reportingAgents: 15,
+    recommendedAction: 'Routine weekly community surveillance — no alert escalation needed.',
+    recommendedActionBn: 'নিয়মিত সাপ্তাহিক কমিউনিটি পর্যবেক্ষণ — জরুরি সতর্কতার প্রয়োজন নেই।',
+    projectedBedDemand: 'Stable (normal capacity)',
+    projectedSupplyNeed: 'Routine stock levels',
+  },
+];
+
+export const SURVEILLANCE_TRENDS: SurveillanceTrendPoint[] = [
+  { week: 'W1', weekBn: 'সপ্তাহ ১', dengueFever: 72, acuteDiarrheal: 118, respiratory: 95, baselineThreshold: 180 },
+  { week: 'W2', weekBn: 'সপ্তাহ ২', dengueFever: 84, acuteDiarrheal: 124, respiratory: 102, baselineThreshold: 180 },
+  { week: 'W3', weekBn: 'সপ্তাহ ৩', dengueFever: 105, acuteDiarrheal: 132, respiratory: 98, baselineThreshold: 180 },
+  { week: 'W4', weekBn: 'সপ্তাহ ৪', dengueFever: 136, acuteDiarrheal: 141, respiratory: 110, baselineThreshold: 180 },
+  { week: 'W5', weekBn: 'সপ্তাহ ৫', dengueFever: 168, acuteDiarrheal: 155, respiratory: 115, baselineThreshold: 180 },
+  { week: 'W6', weekBn: 'সপ্তাহ ৬', dengueFever: 224, acuteDiarrheal: 164, respiratory: 121, baselineThreshold: 180 },
+  { week: 'W7', weekBn: 'সপ্তাহ ৭', dengueFever: 298, acuteDiarrheal: 188, respiratory: 128, baselineThreshold: 180 },
+  { week: 'W8', weekBn: 'সপ্তাহ ৮', dengueFever: 386, acuteDiarrheal: 210, respiratory: 134, baselineThreshold: 180 },
+];
+
+export const SAMPLE_OCR_PRESCRIPTION = {
+  doctorName: 'Dr. Nusrat Jahan Chowdhury (MBBS, FCPS)',
+  date: 'Simulated Sample Rx — Dec 2026',
+  patientHint: 'Adult Febrile Management (Sample Only)',
+  extractedItems: [
+    {
+      rawText: 'Tab. Napa Extend 665mg — 1+1+1 (if fever > 101°F)',
+      matchedMedicine: 'Napa Extend',
+      genericName: 'Paracetamol 665mg',
+      confidence: '97% (Simulated UI Preview)',
+    },
+    {
+      rawText: 'Cap. Seclo 20mg — 1+0+1 before meal x 7 days',
+      matchedMedicine: 'Seclo 20mg',
+      genericName: 'Omeprazole 20mg',
+      confidence: '95% (Simulated UI Preview)',
+    },
+    {
+      rawText: 'Orsaline-N — Adequate oral hydration',
+      matchedMedicine: 'Orsaline-N',
+      genericName: 'Oral Rehydration Salts (WHO)',
+      confidence: '98% (Simulated UI Preview)',
+    },
+  ],
+};
+
+/* ============================================================================
+   Feature 1 — Health Risk Bar: Intelligent Patient Triage (Round 1 Static UI)
+   Deterministic clinical-protocol UI preview (ZERO backend, ZERO AI/ML,
+   ZERO arbitrary percentage risk score).
+   ============================================================================ */
+
+export const TRIAGE_SYMPTOMS: TriageSymptomOption[] = [
+  // Red-flag danger signs
+  {
+    id: 'chest_pain',
+    labelEn: 'Severe chest pain, pressure, or pain spreading to arm/jaw',
+    labelBn: 'তীব্র বুকে ব্যথা, চাপ অনুভব বা হাত/চোয়ালে ব্যথা ছড়ানো',
+    group: 'red_flag',
+    categoryHint: 'cardiac-checkup',
+    hospitalNeedHint: 'ccu',
+    ambulanceHint: 'ICU',
+  },
+  {
+    id: 'severe_breathing',
+    labelEn: 'Severe breathing difficulty, gasping, or bluish lips',
+    labelBn: 'তীব্র শ্বাসকষ্ট, হাঁপানো বা ঠোঁট নীল হয়ে যাওয়া',
+    group: 'red_flag',
+    categoryHint: 'general-medicine',
+    hospitalNeedHint: 'icu',
+    ambulanceHint: 'ICU',
+  },
+  {
+    id: 'unconscious_seizure',
+    labelEn: 'Unconsciousness, sudden confusion, fainting, or seizure',
+    labelBn: 'অজ্ঞান হওয়া, হঠাৎ বিভ্রান্তি, মূর্ছা যাওয়া বা খিঁচুনি',
+    group: 'red_flag',
+    categoryHint: 'general-medicine',
+    hospitalNeedHint: 'icu',
+    ambulanceHint: 'ICU',
+  },
+  {
+    id: 'severe_bleeding',
+    labelEn: 'Heavy uncontrolled bleeding or vomiting blood',
+    labelBn: 'অনিয়ন্ত্রিত রক্তক্ষরণ বা রক্ত বমি হওয়া',
+    group: 'red_flag',
+    categoryHint: 'fever-dengue',
+    hospitalNeedHint: 'icu',
+    ambulanceHint: 'ALS',
+  },
+  {
+    id: 'pregnancy_danger',
+    labelEn: 'Pregnancy danger sign (bleeding, severe abdominal pain, blurred vision)',
+    labelBn: 'গর্ভাবস্থার বিপদচিহ্ন (রক্তপাত, তীব্র পেটব্যথা, ঝাপসা দেখা)',
+    group: 'red_flag',
+    categoryHint: 'maternal-prenatal',
+    hospitalNeedHint: 'nicu',
+    ambulanceHint: 'ALS',
+  },
+  {
+    id: 'stroke_signs',
+    labelEn: 'Sudden face drooping, arm weakness, or slurred speech',
+    labelBn: 'হঠাৎ মুখ বেঁকে যাওয়া, হাত অবশ হওয়া বা কথা জড়িয়ে যাওয়া',
+    group: 'red_flag',
+    categoryHint: 'cardiac-checkup',
+    hospitalNeedHint: 'icu',
+    ambulanceHint: 'ICU',
+  },
+
+  // Moderate / acute warning signs
+  {
+    id: 'high_fever_dengue',
+    labelEn: 'High fever (> 101°F) with severe body ache, rash, or dengue warning',
+    labelBn: 'উচ্চ জ্বর (> ১০১°ফা) সাথে তীব্র শরীরব্যথা, র‍্যাশ বা ডেঙ্গু লক্ষণ',
+    group: 'warning',
+    categoryHint: 'fever-dengue',
+    hospitalNeedHint: 'all',
+    ambulanceHint: 'Oxygen',
+  },
+  {
+    id: 'moderate_breathing',
+    labelEn: 'Moderate wheezing or persistent cough with mild breathlessness',
+    labelBn: 'মাঝারি শ্বাসকষ্ট, সাঁই সাঁই শব্দ বা একটানা কাশি',
+    group: 'warning',
+    categoryHint: 'general-medicine',
+    hospitalNeedHint: 'oxygen',
+    ambulanceHint: 'Oxygen',
+  },
+  {
+    id: 'persistent_vomiting',
+    labelEn: 'Repeated vomiting, severe watery diarrhea, or dehydration',
+    labelBn: 'বারবার বমি, তীব্র পাতলা পায়খানা বা পানিশূন্যতার লক্ষণ',
+    group: 'warning',
+    categoryHint: 'fever-dengue',
+    hospitalNeedHint: 'all',
+    ambulanceHint: 'Basic',
+  },
+  {
+    id: 'chest_tightness_palpitations',
+    labelEn: 'Mild chest tightness, palpitations, or unexplained dizziness',
+    labelBn: 'হালকা বুক ধড়ফড়, বুকে আঁটসাঁট ভাব বা মাথা ঘোরা',
+    group: 'warning',
+    categoryHint: 'cardiac-checkup',
+    hospitalNeedHint: 'ccu',
+    ambulanceHint: 'ALS',
+  },
+
+  // General / routine symptoms
+  {
+    id: 'mild_fever_cold',
+    labelEn: 'Mild fever, runny nose, sore throat, or seasonal cold',
+    labelBn: 'হালকা জ্বর, সর্দি, গলাব্যথা বা মৌসুমি ঠান্ডা',
+    group: 'general',
+    categoryHint: 'general-medicine',
+    hospitalNeedHint: 'all',
+    ambulanceHint: 'Basic',
+  },
+  {
+    id: 'blood_sugar_check',
+    labelEn: 'Elevated blood sugar, excessive thirst, or diabetes follow-up',
+    labelBn: 'রক্তে শর্করা বৃদ্ধি, অতিরিক্ত তৃষ্ণা বা ডায়াবেটিস ফলো-আপ',
+    group: 'general',
+    categoryHint: 'diabetes-followup',
+    hospitalNeedHint: 'all',
+    ambulanceHint: 'Basic',
+  },
+  {
+    id: 'antenatal_routine',
+    labelEn: 'Routine antenatal checkup, mild nausea, or iron/vitamin query',
+    labelBn: 'নিয়মিত প্রসবপূর্ব চেকআপ, হালকা বমিভাব বা আয়রন পরামর্শ',
+    group: 'general',
+    categoryHint: 'maternal-prenatal',
+    hospitalNeedHint: 'all',
+    ambulanceHint: 'Basic',
+  },
+  {
+    id: 'headache_bodyache',
+    labelEn: 'Mild headache, gastric acidity, or general body ache',
+    labelBn: 'হালকা মাথাব্যথা, গ্যাস্ট্রিক বা সাধারণ শরীরব্যথা',
+    group: 'general',
+    categoryHint: 'general-medicine',
+    hospitalNeedHint: 'all',
+    ambulanceHint: 'Basic',
+  },
+];
+
+export const TRIAGE_DURATIONS: {
+  value: TriageDuration;
+  labelEn: string;
+  labelBn: string;
+}[] = [
+  { value: '<6h', labelEn: 'Under 6 hours (Sudden onset)', labelBn: '৬ ঘণ্টার কম (হঠাৎ শুরু)' },
+  { value: '6-24h', labelEn: '6 – 24 hours', labelBn: '৬ – ২৪ ঘণ্টা' },
+  { value: '1-3d', labelEn: '1 – 3 days', labelBn: '১ – ৩ দিন' },
+  { value: '4-7d', labelEn: '4 – 7 days', labelBn: '৪ – ৭ দিন' },
+  { value: '>1w', labelEn: 'More than 1 week', labelBn: '১ সপ্তাহের বেশি' },
+  { value: 'unknown', labelEn: 'Not sure / Unknown', labelBn: 'নিশ্চিত নয় / অজানা' },
+];
+
+export const TRIAGE_CONDITIONS: {
+  value: TriageCondition;
+  labelEn: string;
+  labelBn: string;
+}[] = [
+  { value: 'diabetes', labelEn: 'Diabetes', labelBn: 'ডায়াবেটিস' },
+  { value: 'hypertension', labelEn: 'Hypertension (High BP)', labelBn: 'উচ্চ রক্তচাপ' },
+  { value: 'asthma_copd', labelEn: 'Asthma / COPD', labelBn: 'অ্যাজমা / শ্বাসরোগ' },
+  { value: 'heart_disease', labelEn: 'Heart Disease', labelBn: 'হৃদরোগ' },
+  { value: 'pregnancy', labelEn: 'Pregnancy', labelBn: 'গর্ভাবস্থা' },
+  { value: 'immunocompromised', labelEn: 'Immunocompromised / Elderly Care', labelBn: 'রোগ প্রতিরোধ ক্ষমতা কম' },
+  { value: 'none', labelEn: 'None known', labelBn: 'জানা কোনো রোগ নেই' },
+];
+
+export const TRIAGE_PRESETS: TriagePreset[] = [
+  {
+    id: 'preset-emergency-cardiac',
+    titleEn: 'Emergency Cardiac / Hypoxia',
+    titleBn: 'জরুরি হৃদরোগ / অক্সিজেন ঘাটতি',
+    subtitleEn: 'Age 58 • Chest pain, severe breathing difficulty, SpO2 89, BP 186',
+    subtitleBn: 'বয়স ৫৮ • বুকে ব্যথা, তীব্র শ্বাসকষ্ট, অক্সিজেন ৮৯, রক্তচাপ ১৮৬',
+    expectedUrgency: 'emergency',
+    input: {
+      sourceMode: 'agent',
+      patientName: 'Md. Abdul Karim',
+      district: 'Dhaka',
+      age: 58,
+      symptoms: ['chest_pain', 'severe_breathing'],
+      symptomDuration: '<6h',
+      existingConditions: ['hypertension', 'heart_disease'],
+      previousHistory: 'Prior mild angina 2 years ago; missed BP medicine for 4 days.',
+      vitals: {
+        tempF: 98.8,
+        spo2: 89,
+        systolicBp: 186,
+        pulseBpm: 118,
+        vitalsUnavailable: false,
+      },
+    },
+  },
+  {
+    id: 'preset-urgent-dengue',
+    titleEn: 'Urgent Dengue Warning',
+    titleBn: 'আর্জেন্ট ডেঙ্গু সতর্কতা',
+    subtitleEn: 'Age 31 • High fever 103.2°F, vomiting, 2 days in Cumilla',
+    subtitleBn: 'বয়স ৩১ • উচ্চ জ্বর ১০৩.২°ফা, বমি, ২ দিন (কুমিল্লা)',
+    expectedUrgency: 'urgent',
+    input: {
+      sourceMode: 'agent',
+      patientName: 'Salma Akter',
+      district: 'Cumilla',
+      age: 31,
+      symptoms: ['high_fever_dengue', 'persistent_vomiting'],
+      symptomDuration: '1-3d',
+      existingConditions: ['none'],
+      previousHistory: 'Dengue cases reported in neighborhood this week.',
+      vitals: {
+        tempF: 103.2,
+        spo2: 96,
+        systolicBp: 108,
+        pulseBpm: 104,
+        vitalsUnavailable: false,
+      },
+    },
+  },
+  {
+    id: 'preset-routine-cold',
+    titleEn: 'Routine Mild Cold',
+    titleBn: 'সাধারণ সর্দি-জ্বর (রুটিন)',
+    subtitleEn: 'Age 24 • Mild cold/sore throat, 12 hrs, normal vitals',
+    subtitleBn: 'বয়স ২৪ • হালকা সর্দি-গলাব্যথা, ১২ ঘণ্টা, স্বাভাবিক ভাইটালস',
+    expectedUrgency: 'routine',
+    input: {
+      sourceMode: 'self',
+      patientName: 'Tanvir Rahman',
+      district: 'Savar',
+      age: 24,
+      symptoms: ['mild_fever_cold'],
+      symptomDuration: '6-24h',
+      existingConditions: ['none'],
+      previousHistory: 'No chronic illnesses.',
+      vitals: {
+        tempF: 99.4,
+        spo2: 99,
+        systolicBp: 118,
+        pulseBpm: 76,
+        vitalsUnavailable: false,
+      },
+    },
+  },
+  {
+    id: 'preset-unable-to-assess',
+    titleEn: 'Insufficient Info — Unable to Assess',
+    titleBn: 'অপর্যাপ্ত তথ্য — মূল্যায়ন অসম্ভব',
+    subtitleEn: 'No symptoms or vitals entered — demonstrates safe uncertainty handling',
+    subtitleBn: 'কোনো লক্ষণ বা ভাইটালস নেই — নিরাপদ অনিশ্চয়তা প্রদর্শন',
+    expectedUrgency: 'unable_to_assess',
+    input: {
+      sourceMode: 'agent',
+      patientName: 'Walk-in Patient (Incomplete)',
+      district: 'Dhaka',
+      age: undefined,
+      symptoms: [],
+      symptomDuration: 'unknown',
+      existingConditions: ['none'],
+      previousHistory: '',
+      vitals: {
+        vitalsUnavailable: true,
+      },
+    },
+  },
+];
+
+const SPECIALTY_BY_CATEGORY: Record<CareNeedCategory, { en: string; bn: string }> = {
+  'fever-dengue': {
+    en: 'Internal Medicine & Infectious Disease / Dengue Care',
+    bn: 'মেডিসিন ও সংক্রামক রোগ / ডেঙ্গু বিশেষজ্ঞ',
+  },
+  'maternal-prenatal': {
+    en: 'Obstetrics, Gynecology & Maternal Care',
+    bn: 'প্রসূতি, স্ত্রীরোগ ও মাতৃস্বাস্থ্য বিশেষজ্ঞ',
+  },
+  'cardiac-checkup': {
+    en: 'Cardiology & Emergency Acute Care',
+    bn: 'হৃদরোগ ও জরুরি চিকিৎসা বিশেষজ্ঞ',
+  },
+  'diabetes-followup': {
+    en: 'Endocrinology & Diabetes Care',
+    bn: 'ডায়াবেটিস ও হরমোন বিশেষজ্ঞ',
+  },
+  'general-medicine': {
+    en: 'General Medicine & Respiratory Care',
+    bn: 'সাধারণ মেডিসিন ও বক্ষব্যাধি বিশেষজ্ঞ',
+  },
+};
+
+/**
+ * Round 1 Static UI Preview evaluator for the Health Risk Bar.
+ * Uses transparent deterministic clinical protocol buckets (NO AI/ML, NO backend,
+ * NO arbitrary percentage risk score). Full clinician-validated decision rules
+ * and audit logging are scheduled for Round 3 (Dec 11–20).
+ */
+export function evaluateStaticTriagePreview(
+  input: TriageAssessmentInput
+): TriageAssessmentResult {
+  const selectedOptions = TRIAGE_SYMPTOMS.filter((s) => input.symptoms.includes(s.id));
+  const redFlags = selectedOptions.filter((s) => s.group === 'red_flag');
+  const warnings = selectedOptions.filter((s) => s.group === 'warning');
+  const conditions = input.existingConditions.filter((c) => c !== 'none');
+
+  const vitalsActive = !input.vitals.vitalsUnavailable;
+  const tempF = vitalsActive ? input.vitals.tempF : undefined;
+  const spo2 = vitalsActive ? input.vitals.spo2 : undefined;
+  const systolicBp = vitalsActive ? input.vitals.systolicBp : undefined;
+  const pulseBpm = vitalsActive ? input.vitals.pulseBpm : undefined;
+
+  const criticalVitalTriggersEn: string[] = [];
+  const criticalVitalTriggersBn: string[] = [];
+  const urgentVitalTriggersEn: string[] = [];
+  const urgentVitalTriggersBn: string[] = [];
+  const mildVitalTriggersEn: string[] = [];
+  const mildVitalTriggersBn: string[] = [];
+
+  if (spo2 !== undefined && !Number.isNaN(spo2)) {
+    if (spo2 < 92) {
+      criticalVitalTriggersEn.push(`Critical low oxygen saturation (SpO2 ${spo2})`);
+      criticalVitalTriggersBn.push(`অক্সিজেনের মাত্রা মারাত্মক কম (SpO2 ${spo2})`);
+    } else if (spo2 <= 94) {
+      urgentVitalTriggersEn.push(`Borderline low oxygen saturation (SpO2 ${spo2})`);
+      urgentVitalTriggersBn.push(`অক্সিজেনের মাত্রা কমের দিকে (SpO2 ${spo2})`);
+    }
+  }
+
+  if (systolicBp !== undefined && !Number.isNaN(systolicBp)) {
+    if (systolicBp >= 180 || systolicBp < 85) {
+      criticalVitalTriggersEn.push(`Critical systolic blood pressure (${systolicBp} mmHg)`);
+      criticalVitalTriggersBn.push(`রক্তচাপ বিপজ্জনক স্তরে (${systolicBp} mmHg)`);
+    } else if (systolicBp >= 160) {
+      urgentVitalTriggersEn.push(`Severely elevated blood pressure (${systolicBp} mmHg)`);
+      urgentVitalTriggersBn.push(`অতিরিক্ত উচ্চ রক্তচাপ (${systolicBp} mmHg)`);
+    } else if (systolicBp >= 140) {
+      mildVitalTriggersEn.push(`Elevated blood pressure (${systolicBp} mmHg)`);
+      mildVitalTriggersBn.push(`উচ্চ রক্তচাপ (${systolicBp} mmHg)`);
+    }
+  }
+
+  if (tempF !== undefined && !Number.isNaN(tempF)) {
+    if (tempF >= 104) {
+      criticalVitalTriggersEn.push(`Hyperpyrexia / dangerously high fever (${tempF}°F)`);
+      criticalVitalTriggersBn.push(`অত্যন্ত বিপজ্জনক উচ্চ জ্বর (${tempF}°ফা)`);
+    } else if (tempF >= 102) {
+      urgentVitalTriggersEn.push(`High fever (${tempF}°F)`);
+      urgentVitalTriggersBn.push(`উচ্চ জ্বর (${tempF}°ফা)`);
+    } else if (tempF >= 100.4) {
+      mildVitalTriggersEn.push(`Mild-to-moderate fever (${tempF}°F)`);
+      mildVitalTriggersBn.push(`হালকা থেকে মাঝারি জ্বর (${tempF}°ফা)`);
+    }
+  }
+
+  if (pulseBpm !== undefined && !Number.isNaN(pulseBpm)) {
+    if (pulseBpm >= 130 || pulseBpm <= 45) {
+      criticalVitalTriggersEn.push(`Critical heart rate (${pulseBpm} bpm)`);
+      criticalVitalTriggersBn.push(`হৃদস্পন্দন বিপজ্জনক স্তরে (${pulseBpm} bpm)`);
+    } else if (pulseBpm >= 110) {
+      urgentVitalTriggersEn.push(`Elevated heart rate (${pulseBpm} bpm)`);
+      urgentVitalTriggersBn.push(`দ্রুত হৃদস্পন্দন (${pulseBpm} bpm)`);
+    }
+  }
+
+  // Infer care need category for Doctor Finder / Pathway integration
+  let recommendedCareNeed: CareNeedCategory = 'general-medicine';
+  if (selectedOptions.length > 0) {
+    recommendedCareNeed = selectedOptions[0].categoryHint;
+  } else if (conditions.includes('pregnancy')) {
+    recommendedCareNeed = 'maternal-prenatal';
+  } else if (conditions.includes('heart_disease') || conditions.includes('hypertension')) {
+    recommendedCareNeed = 'cardiac-checkup';
+  } else if (conditions.includes('diabetes')) {
+    recommendedCareNeed = 'diabetes-followup';
+  }
+
+  // Infer hospital facility need & ambulance tier
+  let recommendedHospitalNeed: TriageHospitalNeed = 'all';
+  let recommendedAmbulanceType: AmbulanceType = 'Basic';
+
+  if (input.symptoms.includes('chest_pain') || (systolicBp !== undefined && systolicBp >= 180)) {
+    recommendedHospitalNeed = 'ccu';
+    recommendedAmbulanceType = 'ICU';
+  } else if (
+    input.symptoms.includes('severe_breathing') ||
+    (spo2 !== undefined && spo2 < 92)
+  ) {
+    recommendedHospitalNeed = 'icu';
+    recommendedAmbulanceType = 'ICU';
+  } else if (input.symptoms.includes('pregnancy_danger')) {
+    recommendedHospitalNeed = 'nicu';
+    recommendedAmbulanceType = 'ALS';
+  } else if (redFlags.length > 0) {
+    recommendedHospitalNeed = redFlags[0].hospitalNeedHint ?? 'icu';
+    recommendedAmbulanceType = redFlags[0].ambulanceHint ?? 'ICU';
+  } else if (
+    input.symptoms.includes('moderate_breathing') ||
+    (spo2 !== undefined && spo2 <= 94)
+  ) {
+    recommendedHospitalNeed = 'oxygen';
+    recommendedAmbulanceType = 'Oxygen';
+  } else if (input.symptoms.includes('chest_tightness_palpitations')) {
+    recommendedHospitalNeed = 'ccu';
+    recommendedAmbulanceType = 'ALS';
+  } else if (warnings.length > 0) {
+    recommendedHospitalNeed = warnings[0].hospitalNeedHint ?? 'all';
+    recommendedAmbulanceType = warnings[0].ambulanceHint ?? 'Oxygen';
+  }
+
+  const hasValidAge = input.age !== undefined && !Number.isNaN(input.age) && input.age >= 0;
+  const hasAbnormalVitals =
+    criticalVitalTriggersEn.length > 0 ||
+    urgentVitalTriggersEn.length > 0 ||
+    mildVitalTriggersEn.length > 0;
+
+  let urgency: TriageUrgencyLevel;
+  const triggersEn: string[] = [];
+  const triggersBn: string[] = [];
+
+  // 1. Immediate Emergency check (safety-first: always overrides missing fields)
+  if (redFlags.length > 0 || criticalVitalTriggersEn.length > 0) {
+    urgency = 'emergency';
+    redFlags.forEach((rf) => {
+      triggersEn.push(`Red-flag sign: ${rf.labelEn}`);
+      triggersBn.push(`বিপদচিহ্ন: ${rf.labelBn}`);
+    });
+    triggersEn.push(...criticalVitalTriggersEn);
+    triggersBn.push(...criticalVitalTriggersBn);
+  }
+  // 2. Insufficient Information -> Unable to Assess (never falsely reassure!)
+  else if (
+    (selectedOptions.length === 0 && !hasAbnormalVitals) ||
+    (!hasValidAge && input.symptomDuration === 'unknown' && warnings.length === 0 && !hasAbnormalVitals)
+  ) {
+    urgency = 'unable_to_assess';
+    if (selectedOptions.length === 0) {
+      triggersEn.push('No symptoms selected');
+      triggersBn.push('কোনো লক্ষণ নির্বাচন করা হয়নি');
+    }
+    if (!hasValidAge) {
+      triggersEn.push('Patient age not provided');
+      triggersBn.push('রোগীর বয়স প্রদান করা হয়নি');
+    }
+    if (input.vitals.vitalsUnavailable) {
+      triggersEn.push('Basic vitals marked unavailable');
+      triggersBn.push('প্রাথমিক ভাইটালস তথ্য অনুপলব্ধ');
+    }
+  }
+  // 3. Urgent (Same-Day Clinical Care)
+  else if (
+    warnings.length > 0 ||
+    urgentVitalTriggersEn.length > 0 ||
+    ((conditions.includes('heart_disease') ||
+      conditions.includes('pregnancy') ||
+      conditions.includes('immunocompromised') ||
+      conditions.includes('asthma_copd') ||
+      (hasValidAge && (input.age! <= 5 || input.age! >= 65))) &&
+      selectedOptions.length > 0 &&
+      (input.symptomDuration === '<6h' ||
+        input.symptomDuration === '6-24h' ||
+        input.symptomDuration === '1-3d'))
+  ) {
+    urgency = 'urgent';
+    warnings.forEach((w) => {
+      triggersEn.push(`Acute warning symptom: ${w.labelEn}`);
+      triggersBn.push(`সতর্কতামূলক লক্ষণ: ${w.labelBn}`);
+    });
+    triggersEn.push(...urgentVitalTriggersEn);
+    triggersBn.push(...urgentVitalTriggersBn);
+    if (conditions.length > 0 && warnings.length === 0 && urgentVitalTriggersEn.length === 0) {
+      triggersEn.push('High-risk existing condition with acute symptoms');
+      triggersBn.push('উচ্চ-ঝুঁকিপূর্ণ পূর্ববর্তী রোগসহ আকস্মিক লক্ষণ');
+    }
+    if (hasValidAge && (input.age! <= 5 || input.age! >= 65)) {
+      triggersEn.push(`Vulnerable age group (${input.age} yrs) with acute symptoms`);
+      triggersBn.push(`সংবেদনশীল বয়স (${input.age} বছর) ও আকস্মিক লক্ষণ`);
+    }
+  }
+  // 4. Soon (Doctor Within 24–48 hrs)
+  else if (
+    input.symptomDuration === '4-7d' ||
+    input.symptomDuration === '>1w' ||
+    conditions.length > 0 ||
+    mildVitalTriggersEn.length > 0
+  ) {
+    urgency = 'soon';
+    if (input.symptomDuration === '4-7d' || input.symptomDuration === '>1w') {
+      triggersEn.push('Persistent symptoms lasting 4+ days');
+      triggersBn.push('৪ দিন বা তার বেশি সময় ধরে চলমান লক্ষণ');
+    }
+    if (conditions.length > 0) {
+      triggersEn.push('Existing chronic condition requires clinician review');
+      triggersBn.push('পূর্ববর্তী দীর্ঘমেয়াদি রোগের কারণে চিকিৎসকের পরামর্শ প্রয়োজন');
+    }
+    triggersEn.push(...mildVitalTriggersEn);
+    triggersBn.push(...mildVitalTriggersBn);
+  }
+  // 5. Routine (Scheduled Care / Tele-Guidance)
+  else {
+    urgency = 'routine';
+    triggersEn.push('Mild short-duration symptoms with no red-flag danger signs');
+    triggersBn.push('স্বল্পমেয়াদি হালকা লক্ষণ এবং কোনো জরুরি বিপদচিহ্ন নেই');
+    if (vitalsActive && !hasAbnormalVitals) {
+      triggersEn.push('Provided vital signs are within typical non-urgent range');
+      triggersBn.push('প্রদত্ত ভাইটালস সাধারণ অ-জরুরি সীমার মধ্যে রয়েছে');
+    }
+  }
+
+  const copyByUrgency: Record<
+    TriageUrgencyLevel,
+    {
+      labelEn: string;
+      labelBn: string;
+      timeframeEn: string;
+      timeframeBn: string;
+      rationaleEn: string;
+      rationaleBn: string;
+      actionEn: string;
+      actionBn: string;
+    }
+  > = {
+    emergency: {
+      labelEn: 'Immediate Emergency',
+      labelBn: 'তাৎক্ষণিক জরুরি অবস্থা',
+      timeframeEn: 'Act Now — Call 999 / ER Immediately',
+      timeframeBn: 'এখনই ব্যবস্থা নিন — ৯৯৯ / জরুরি বিভাগ',
+      rationaleEn:
+        'Red-flag clinical danger signs or critical vitals detected. Under clinician-approved triage protocols, do not wait for routine outpatient booking.',
+      rationaleBn:
+        'বিপজ্জনক লক্ষণ বা মারাত্মক ভাইটালস শনাক্ত হয়েছে। ক্লিনিক্যাল ট্রায়াজ নীতিমালা অনুযায়ী সাধারণ সিরিয়ালের জন্য অপেক্ষা করবেন না।',
+      actionEn:
+        'Call 999 immediately, locate the nearest hospital with matching ICU/CCU/Oxygen capacity, and dispatch an appropriate ambulance right away.',
+      actionBn:
+        'অবিলম্বে ৯৯৯-এ কল করুন, নিকটস্থ হাসপাতালে আইসিইউ/সিসিইউ/অক্সিজেন বেড নিশ্চিত করুন এবং উপযুক্ত অ্যাম্বুলেন্স ডাকুন।',
+    },
+    urgent: {
+      labelEn: 'Urgent — Same-Day Care',
+      labelBn: 'আর্জেন্ট — আজই চিকিৎসা প্রয়োজন',
+      timeframeEn: 'See a Doctor Today (Within Hours)',
+      timeframeBn: 'আজই চিকিৎসক দেখান (কয়েক ঘণ্টার মধ্যে)',
+      rationaleEn:
+        'Acute warning symptoms, high fever/borderline oxygen, or vulnerable health factors require prompt same-day clinical evaluation to prevent deterioration.',
+      rationaleBn:
+        'সতর্কতামূলক লক্ষণ, উচ্চ জ্বর বা ঝুঁকিপূর্ণ শারীরিক অবস্থার কারণে আজই নিবন্ধিত চিকিৎসকের মূল্যায়ন প্রয়োজন।',
+      actionEn:
+        'Use the Care Pathway / Doctor Finder for a same-day slot and diagnostic screening, or check Emergency Hub if symptoms worsen at any moment.',
+      actionBn:
+        'আজই চিকিৎসকের স্লট ও প্রয়োজনীয় টেস্টের জন্য সেবা পথ ব্যবহার করুন; লক্ষণ বাড়লে অবিলম্বে জরুরি সেবা হাবে যান।',
+    },
+    soon: {
+      labelEn: 'Soon — Within 24–48 Hours',
+      labelBn: 'শীঘ্রই — ২৪–৪৮ ঘণ্টার মধ্যে',
+      timeframeEn: 'Book Doctor Within 24–48 hrs',
+      timeframeBn: '২৪–৪৮ ঘণ্টার মধ্যে চিকিৎসক দেখান',
+      rationaleEn:
+        'Symptoms have persisted several days or intersect with an existing chronic condition, warranting timely outpatient evaluation without emergency delay.',
+      rationaleBn:
+        'লক্ষণ কয়েক দিন ধরে চলমান অথবা দীর্ঘমেয়াদি রোগের সাথে সম্পর্কিত হওয়ায় দ্রুত আউটডোর চিকিৎসকের পরামর্শ নেওয়া উচিত।',
+      actionEn:
+        'Coordinate an affordable specialist consultation, diagnostic test comparison, and pharmacy pickup via the Care Pathway Coordinator.',
+      actionBn:
+        'সাশ্রয়ী স্বাস্থ্যসেবা পথ সমন্বয়কের মাধ্যমে চিকিৎসক, ডায়াগনস্টিক টেস্ট ও ওষুধের তালিকা সমন্বয় করুন।',
+    },
+    routine: {
+      labelEn: 'Routine — Scheduled Care',
+      labelBn: 'রুটিন — নিয়মিত পরামর্শ',
+      timeframeEn: 'Scheduled Outpatient / Tele-Consult',
+      timeframeBn: 'নির্ধারিত চেম্বার / টেলিমেডিসিন পরামর্শ',
+      rationaleEn:
+        'No emergency red flags or acute warning signs were reported. Routine outpatient or telemedicine review is appropriate; seek urgent care if new symptoms appear.',
+      rationaleBn:
+        'কোনো জরুরি বিপদচিহ্ন পাওয়া যায়নি। নিয়মিত চেম্বার বা টেলিমেডিসিন পরামর্শ উপযুক্ত; নতুন লক্ষণ দেখা দিলে দ্রুত চিকিৎসা নিন।',
+      actionEn:
+        'Compare affordable doctors, nearby diagnostic rates, and verified pharmacy availability via ShasthoSetu Care Pathway.',
+      actionBn:
+        'স্বাস্থ্যসেতু সেবা পথের মাধ্যমে সাশ্রয়ী চিকিৎসক, টেস্টের মূল্য ও কাছের ফার্মেসিতে ওষুধের প্রাপ্যতা দেখুন।',
+    },
+    unable_to_assess: {
+      labelEn: 'Unable to Assess',
+      labelBn: 'মূল্যায়ন অসম্ভব (অপর্যাপ্ত তথ্য)',
+      timeframeEn: 'Add Clinical Info or Consult Clinician',
+      timeframeBn: 'আরও তথ্য দিন বা চিকিৎসকের পরামর্শ নিন',
+      rationaleEn:
+        'There is not enough symptom, age, or vital-sign information to classify urgency safely. ShasthoSetu never guesses or issues a reassuring score with incomplete data.',
+      rationaleBn:
+        'নিরাপদভাবে জরুরিতার স্তর নির্ণয়ের জন্য পর্যাপ্ত লক্ষণ, বয়স বা ভাইটালস তথ্য নেই। অসম্পূর্ণ তথ্যে স্বাস্থ্যসেতু কখনোই অনুমান করে না।',
+      actionEn:
+        'Please select current symptoms and age above, speak with a licensed doctor (or Shastho Batayon 16263), or call 999 immediately if the patient feels seriously unwell.',
+      actionBn:
+        'অনুগ্রহ করে লক্ষণ ও বয়স যোগ করুন, নিবন্ধিত চিকিৎসক বা স্বাস্থ্য বাতায়ন ১৬২৬৩-এ যোগাযোগ করুন, অথবা রোগী গুরুতর অসুস্থ হলে ৯৯৯-এ কল করুন।',
+    },
+  };
+
+  const copy = copyByUrgency[urgency];
+  const spec = SPECIALTY_BY_CATEGORY[recommendedCareNeed];
+
+  return {
+    urgency,
+    labelEn: copy.labelEn,
+    labelBn: copy.labelBn,
+    timeframeEn: copy.timeframeEn,
+    timeframeBn: copy.timeframeBn,
+    protocolRationaleEn: copy.rationaleEn,
+    protocolRationaleBn: copy.rationaleBn,
+    recommendedActionEn: copy.actionEn,
+    recommendedActionBn: copy.actionBn,
+    triggersEn,
+    triggersBn,
+    recommendedCareNeed,
+    recommendedHospitalNeed,
+    recommendedAmbulanceType,
+    recommendedSpecialtyEn: spec.en,
+    recommendedSpecialtyBn: spec.bn,
+    assessedAt: 'Just now (Round 1 Static Protocol Preview)',
+    input,
+  };
+}
+
+/* ============================================================================
+   Feature 2 — Regional Voice AI Agent with Animated Visual Responses
+   Culturally respectful Bangladesh regional dialect previews (100% static UI)
+   ============================================================================ */
+
+export const REGIONAL_DIALECTS: RegionalDialectOption[] = [
+  {
+    id: 'bn-standard',
+    nameEn: 'Standard Bangla',
+    nameBn: 'প্রমিত বাংলা',
+    nativeLabel: 'প্রমিত বাংলা (ঢাকা)',
+    regionEn: 'Dhaka & Central Bangladesh',
+    regionBn: 'ঢাকা ও মধ্যাঞ্চল',
+    defaultDistrict: 'Dhaka',
+    greetingRegional:
+      'আসসালামু আলাইকুম, আমি সেতু আপা। আপনার কোথায় কষ্ট হচ্ছে তা মুখে বলুন বা ছবির শরীরের অংশে চাপ দিন।',
+    greetingStandardBn:
+      'আসসালামু আলাইকুম, আমি সেতু আপা। আপনার কোথায় কষ্ট হচ্ছে তা বলুন বা শরীরের ছবিতে স্পর্শ করুন।',
+    greetingEn:
+      'Assalamu Alaikum, I am Setu Apa. Tell me how you feel in your own words, or tap where it hurts on the body illustration.',
+    speechLocale: 'bn-BD',
+  },
+  {
+    id: 'sylheti',
+    nameEn: 'Sylheti',
+    nameBn: 'সিলেটি',
+    nativeLabel: 'সিলটি (সিলেট)',
+    regionEn: 'Sylhet Division',
+    regionBn: 'সিলেট বিভাগ',
+    defaultDistrict: 'Sylhet',
+    greetingRegional:
+      'আসসালামু আলাইকুম, আমি সেতু আপা। আপনার কিতা অসুবিধা অইছে, আরাম করি কইন বা ছবিত হাত দিয়া দেখাইন।',
+    greetingStandardBn:
+      'আসসালামু আলাইকুম, আমি সেতু আপা। আপনার কী অসুবিধা হয়েছে, ধীরে ধীরে বলুন বা ছবিতে হাত দিয়ে দেখান।',
+    greetingEn:
+      'Assalamu Alaikum, I am Setu Apa (Sylheti mode). Please tell me slowly what discomfort you feel, or point on the body map.',
+    speechLocale: 'bn-BD',
+  },
+  {
+    id: 'chittagonian',
+    nameEn: 'Chittagonian (Chatgaiya)',
+    nameBn: 'চাটগাঁইয়া (চট্টগ্রাম)',
+    nativeLabel: 'চাটগাঁইয়া (চট্টগ্রাম)',
+    regionEn: 'Chattogram Division',
+    regionBn: 'চট্টগ্রাম বিভাগ',
+    defaultDistrict: 'Chattogram',
+    greetingRegional:
+      'আসসালামু আলাইকুম, আঁই সেতু আপা। আঁরারে কন অনর কডে ব্যথা বা কষ্ট অইর, অথবা ছবিত টিপি দেখান।',
+    greetingStandardBn:
+      'আসসালামু আলাইকুম, আমি সেতু আপা। আমাকে বলুন আপনার কোথায় ব্যথা বা কষ্ট হচ্ছে, অথবা ছবিতে চাপ দিয়ে দেখান।',
+    greetingEn:
+      'Assalamu Alaikum, I am Setu Apa (Chittagonian mode). Tell me where you have pain or discomfort, or tap the body map.',
+    speechLocale: 'bn-BD',
+  },
+  {
+    id: 'rangpuri',
+    nameEn: 'Rangpuri',
+    nameBn: 'রংপুরী',
+    nativeLabel: 'রংপুরী (রংপুর)',
+    regionEn: 'Rangpur & North Bengal',
+    regionBn: 'রংপুর ও উত্তরবঙ্গ',
+    defaultDistrict: 'Rangpur',
+    greetingRegional:
+      'আসসালামু আলাইকুম, মুই সেতু আপা। তোমার কোনটে ব্যথা বা অসুখ হইছে, আস্তে করি কও বা ছবিত চাপ দাও।',
+    greetingStandardBn:
+      'আসসালামু আলাইকুম, আমি সেতু আপা। আপনার কোথায় ব্যথা বা অসুস্থতা হয়েছে, ধীরে ধীরে বলুন বা ছবিতে চাপ দিন।',
+    greetingEn:
+      'Assalamu Alaikum, I am Setu Apa (Rangpuri mode). Please share where it hurts or how you feel, or tap on the body map.',
+    speechLocale: 'bn-BD',
+  },
+  {
+    id: 'noakhailla',
+    nameEn: 'Noakhailla / Cumilla',
+    nameBn: 'নোয়াখালী ও কুমিল্লা আঞ্চলিক',
+    nativeLabel: 'নোয়াখাইল্লা / কুমিল্লা',
+    regionEn: 'Cumilla & Greater Noakhali',
+    regionBn: 'কুমিল্লা ও বৃহত্তর নোয়াখালী',
+    defaultDistrict: 'Cumilla',
+    greetingRegional:
+      'আসসালামু আলাইকুম, আঁই সেতু আপা। আঁপনের কডে কষ্ট হইতাসে খোলাখুলি কন, অথবা ছবির গায়ে টিপ দেন।',
+    greetingStandardBn:
+      'আসসালামু আলাইকুম, আমি সেতু আপা। আপনার কোথায় কষ্ট হচ্ছে খোলাখুলি বলুন, অথবা শরীরের ছবিতে চাপ দিন।',
+    greetingEn:
+      'Assalamu Alaikum, I am Setu Apa (Cumilla/Noakhali mode). Tell me openly where it hurts, or tap the body illustration.',
+    speechLocale: 'bn-BD',
+  },
+  {
+    id: 'barishali',
+    nameEn: 'Barishali',
+    nameBn: 'বরিশালী',
+    nativeLabel: 'বরিশালী (বরিশাল)',
+    regionEn: 'Barishal & Southern Delta',
+    regionBn: 'বরিশাল ও দক্ষিণাঞ্চল',
+    defaultDistrict: 'Dhaka',
+    greetingRegional:
+      'আসসালামু আলাইকুম, মুই সেতু আপা। আপনের শইলের কোনহানে ব্যথা বা জ্বর লাগতেছে, ধীরে ধীরে কন।',
+    greetingStandardBn:
+      'আসসালামু আলাইকুম, আমি সেতু আপা। আপনার শরীরের কোথায় ব্যথা বা জ্বর লাগছে, ধীরে ধীরে বলুন।',
+    greetingEn:
+      'Assalamu Alaikum, I am Setu Apa (Barishali mode). Please tell me slowly where your body hurts or if you have fever.',
+    speechLocale: 'bn-BD',
+  },
+  {
+    id: 'english',
+    nameEn: 'English',
+    nameBn: 'ইংরেজি',
+    nativeLabel: 'English (Bangladesh)',
+    regionEn: 'Nationwide / Urban & Caregivers',
+    regionBn: 'সারাদেশ / শহর ও সেবাদানকারী',
+    defaultDistrict: 'Dhaka',
+    greetingRegional:
+      'Hello, I am Setu Apa, your ShasthoSetu voice healthcare companion. Tap the microphone or touch any body area to show where you feel discomfort.',
+    greetingStandardBn:
+      'হ্যালো, আমি সেতু আপা, আপনার স্বাস্থ্যসেতু ভয়েস স্বাস্থ্য সহায়ক। মাইক্রোফোনে চাপ দিন অথবা শরীরের ছবিতে কষ্টের জায়গা দেখান।',
+    greetingEn:
+      'Hello, I am Setu Apa, your ShasthoSetu voice healthcare companion. Tap the microphone or touch any body area to show where you feel discomfort.',
+    speechLocale: 'en-US',
+  },
+];
+
+export const VOICE_SAMPLE_SCENARIOS: VoiceSampleScenario[] = [
+  {
+    id: 'voice-bn-dengue',
+    dialectId: 'bn-standard',
+    titleEn: 'High Fever & Body Ache (Dengue Warning)',
+    titleBn: 'তীব্র জ্বর ও শরীরব্যথা (ডেঙ্গু সতর্কতা)',
+    regionalUtterance:
+      'আপা, তিন দিন ধরে খুব জ্বর, গা-হাত-পা ব্যথা করছে আর দুবার বমি হয়েছে। কিছু খেতে পারছি না।',
+    standardBangla:
+      'তিন দিন ধরে তীব্র জ্বর, সারা শরীরে ব্যথা এবং দুবার বমি হয়েছে; খাওয়ায় অরুচি।',
+    clinicalEnglish:
+      '3-day high fever with generalized myalgia, headache, and 2 episodes of vomiting (oral intake reduced). Clinician screening for Dengue NS1 + CBC advised.',
+    assistantReplyRegional:
+      'আমি আপনার কথা বুঝতে পেরেছি। তিন দিনের বেশি জ্বর ও বমি হলে আজই ডাক্তার দেখানো ও ডেঙ্গু পরীক্ষা করা জরুরি। নিচের ছবি দেখে খাবার স্যালাইন খান এবং এখনই ট্রায়াজ ধাপে যান।',
+    assistantReplyBn:
+      'তিন দিনের জ্বর ও বমির জন্য আজই চিকিৎসকের পরামর্শ ও ডেঙ্গু পরীক্ষা জরুরি। পর্যাপ্ত খাবার স্যালাইন পান করুন এবং ট্রায়াজ যাচাই করুন।',
+    assistantReplyEn:
+      'I heard you clearly. Because you have 3 days of high fever with vomiting, same-day doctor evaluation and Dengue screening are recommended. Drink ORS carefully and continue to Health Risk Triage.',
+    bodyParts: [
+      { partId: 'head', severity: 'moderate' },
+      { partId: 'abdomen', severity: 'moderate' },
+    ],
+    triageSymptoms: ['high_fever_dengue', 'persistent_vomiting'],
+    suggestedDuration: '1-3d',
+    requiresEscalation: false,
+    recommendedPictorialIds: ['pic-ors', 'pic-doctor', 'pic-rest', 'pic-qr'],
+  },
+  {
+    id: 'voice-sylheti-chest',
+    dialectId: 'sylheti',
+    titleEn: 'Severe Chest Pain & Breathlessness (Red Flag)',
+    titleBn: 'তীব্র বুকে ব্যথা ও শ্বাসকষ্ট (বিপদচিহ্ন)',
+    regionalUtterance:
+      'আপা, সকাল থাকি আমার বুকোত খুব ব্যথা করের, দম নিতাম পাররাম না আর বাম হাত অবশ লাগতাছে।',
+    standardBangla:
+      'সকাল থেকে বুকে তীব্র ব্যথা হচ্ছে, শ্বাস নিতে খুব কষ্ট হচ্ছে এবং বাম হাত অবশ লাগছে।',
+    clinicalEnglish:
+      'RED FLAG: Acute onset severe chest pain since morning with marked dyspnea and left arm numbness/radiation. Immediate emergency evaluation (999 / CCU) required.',
+    assistantReplyRegional:
+      'এইটা খুবই জরুরি বিপদচিহ্ন! দয়া করি একদম দেরি করবা না। এখনই ৯৯৯-এ ফোন দিয়া বা জরুরি হাসপাতাল ও আইসিইউ অ্যাম্বুলেন্সে যোগাযোগ করইন।',
+    assistantReplyBn:
+      'এটি অত্যন্ত জরুরি বিপদচিহ্ন! দয়া করে কোনো বিলম্ব করবেন না। অবিলম্বে ৯৯৯-এ কল করুন অথবা জরুরি হাসপাতাল ও অ্যাম্বুলেন্স সহায়তা নিন।',
+    assistantReplyEn:
+      'URGENT SAFETY ALERT: Severe chest pain with breathing difficulty requires immediate emergency care. Do not wait—call 999 or open Emergency Hub for CCU/ICU beds and ambulance dispatch right now.',
+    bodyParts: [
+      { partId: 'chest', severity: 'severe' },
+      { partId: 'lungs', severity: 'severe' },
+      { partId: 'arms', severity: 'moderate' },
+    ],
+    triageSymptoms: ['chest_pain', 'severe_breathing'],
+    suggestedDuration: '<6h',
+    requiresEscalation: true,
+    recommendedPictorialIds: ['pic-999', 'pic-doctor', 'pic-qr'],
+  },
+  {
+    id: 'voice-ctg-breathing',
+    dialectId: 'chittagonian',
+    titleEn: 'Chest Tightness & Severe Breathing (Red Flag)',
+    titleBn: 'বুকে চাপ ও শ্বাসকষ্ট (জরুরি সতর্কতা)',
+    regionalUtterance:
+      'আপা, আঁর বুকত খুব চাপ লাগের, শ্বাস লইতে পারির না, মাথা ঘুরাইর দুই ঘণ্টা ধরি।',
+    standardBangla:
+      'আমার বুকে খুব চাপ লাগছে, শ্বাস নিতে পারছি না এবং দুই ঘণ্টা ধরে মাথা ঘুরছে।',
+    clinicalEnglish:
+      'RED FLAG: 2-hour acute chest tightness/pressure with severe shortness of breath and dizziness. Immediate emergency triage and oxygen/cardiac evaluation advised.',
+    assistantReplyRegional:
+      'অনর বুকে চাপ আর শ্বাসকষ্ট খুব জরুরি লক্ষণ। একদম দেরি ন করি এহনই ৯৯৯-এ কল দেন বা কাছের অক্সিজেন অ্যাম্বুলেন্স ও জরুরি বিভাগে যান।',
+    assistantReplyBn:
+      'বুকে চাপ এবং শ্বাসকষ্ট অত্যন্ত জরুরি লক্ষণ। দেরি না করে এখনই ৯৯৯-এ কল করুন অথবা জরুরি অক্সিজেন/কার্ডিয়াক সেবা নিন।',
+    assistantReplyEn:
+      'Chest pressure with breathing difficulty is a red-flag danger sign. Please escalate immediately via 999 or Emergency Hub for an Oxygen/ICU ambulance and nearest hospital.',
+    bodyParts: [
+      { partId: 'chest', severity: 'severe' },
+      { partId: 'lungs', severity: 'severe' },
+    ],
+    triageSymptoms: ['chest_pain', 'severe_breathing'],
+    suggestedDuration: '<6h',
+    requiresEscalation: true,
+    recommendedPictorialIds: ['pic-999', 'pic-doctor', 'pic-qr'],
+  },
+  {
+    id: 'voice-rangpuri-diarrhea',
+    dialectId: 'rangpuri',
+    titleEn: 'Acute Diarrhea & Weakness (ORS Guidance)',
+    titleBn: 'পাতলা পায়খানা ও দুর্বলতা (স্যালাইন নির্দেশনা)',
+    regionalUtterance:
+      'আপা, কাল রাইত থাকি প্যাটোত মোচড় দিয়া বারবার পাতলা পায়খানা আর বমি হইতেছে, খুব দুর্বল লাগতেছে।',
+    standardBangla:
+      'গতকাল রাত থেকে পেট মোচড় দিয়ে বারবার পাতলা পায়খানা ও বমি হচ্ছে, শরীরে খুব দুর্বলতা লাগছে।',
+    clinicalEnglish:
+      'Acute onset watery diarrhea with abdominal cramping, vomiting, and marked weakness since last night. Dehydration risk; prompt ORS hydration and same-day clinical assessment advised.',
+    assistantReplyRegional:
+      'একদম চিন্তা করিও না, বারবার পায়খানা হইলে শরীর শুকায়া যায়। নিচের ছবি দেইখা আধা লিটার ফুটানো পানিত এক প্যাকেট খাবার স্যালাইন গোলাইয়া আস্তে আস্তে খাও, আর আজকেই এজেন্টের মাধ্যমে ডাক্তার দেখাও।',
+    assistantReplyBn:
+      'বারবার পাতলা পায়খানায় পানিশূন্যতা হতে পারে। নিরাপদ পানিতে খাবার স্যালাইন গুলিয়ে অল্প অল্প করে পান করুন এবং আজই চিকিৎসকের পরামর্শ নিন।',
+    assistantReplyEn:
+      'Frequent diarrhea can cause dehydration quickly. Follow the ORS pictorial card—mix 1 ORS packet in 500 ml safe boiled water, sip steadily, and arrange a same-day doctor checkup.',
+    bodyParts: [{ partId: 'abdomen', severity: 'moderate' }],
+    triageSymptoms: ['persistent_vomiting'],
+    suggestedDuration: '6-24h',
+    requiresEscalation: false,
+    recommendedPictorialIds: ['pic-ors', 'pic-doctor', 'pic-rest', 'pic-qr'],
+  },
+  {
+    id: 'voice-noakhailla-dengue',
+    dialectId: 'noakhailla',
+    titleEn: 'High Fever & Eye/Body Pain (Cumilla/Noakhali)',
+    titleBn: 'উচ্চ জ্বর ও চোখ-শরীর ব্যথা (কুমিল্লা/নোয়াখালী)',
+    regionalUtterance:
+      'আপা, দুই দিন ধরি গায় খুব জ্বর, মাথায় আর চোখের পিছনে ব্যথা করতাসে, খাইতে পারতাসি না।',
+    standardBangla:
+      'দুই দিন ধরে শরীরে তীব্র জ্বর, মাথা ও চোখের পেছনে ব্যথা হচ্ছে এবং খেতে পারছি না।',
+    clinicalEnglish:
+      '2-day high fever with retro-orbital headache, malaise, and poor appetite in Cumilla/Noakhali region. Same-day Dengue NS1 + CBC testing and doctor evaluation recommended.',
+    assistantReplyRegional:
+      'দুই দিনের জ্বর আর চোখের পিছনে ব্যথা থাকলি আজই ডাক্তার দেখাইয়া ডেঙ্গু পরীক্ষা করা ভালো। প্রচুর তরল ও খাবার স্যালাইন খান, আর বিশ্রাম নেন।',
+    assistantReplyBn:
+      'দুই দিনের উচ্চ জ্বর ও চোখের পেছনে ব্যথার জন্য আজই চিকিৎসকের পরামর্শ ও ডেঙ্গু পরীক্ষা করা উচিত। পর্যাপ্ত স্যালাইন পান করুন ও বিশ্রাম নিন।',
+    assistantReplyEn:
+      'Two days of high fever with pain behind the eyes warrants same-day doctor review and Dengue screening. Stay hydrated with ORS, rest well, and proceed to Triage.',
+    bodyParts: [
+      { partId: 'head', severity: 'moderate' },
+      { partId: 'legs', severity: 'mild' },
+    ],
+    triageSymptoms: ['high_fever_dengue'],
+    suggestedDuration: '1-3d',
+    requiresEscalation: false,
+    recommendedPictorialIds: ['pic-ors', 'pic-doctor', 'pic-med-schedule', 'pic-rest'],
+  },
+  {
+    id: 'voice-barishali-maternal',
+    dialectId: 'barishali',
+    titleEn: 'Pregnancy Checkup & Mild Swelling',
+    titleBn: 'গর্ভকালীন চেকআপ ও হালকা দুর্বলতা',
+    regionalUtterance:
+      'আপা, মোর ছয় মাস চলতেছে, কয়দিন ধইরা পা ভারী লাগে আর হালকা মাথা ঘোরে। ডাক্তার দেখামু কেমনে?',
+    standardBangla:
+      'আমার গর্ভাবস্থার ছয় মাস চলছে, কয়েক দিন ধরে পা ভারী লাগছে এবং হালকা মাথা ঘুরছে। কীভাবে ডাক্তার দেখাব?',
+    clinicalEnglish:
+      '6 months pregnant (2nd trimester) reporting several days of mild leg heaviness/edema and occasional dizziness. Prompt antenatal blood pressure check and obstetric review advised.',
+    assistantReplyRegional:
+      'মা, গর্ভাবস্থায় পা ভারী লাগলে বা মাথা ঘুরলে রক্তচাপ মাপা খুব দরকার। আমি আপনাকে কমিউনিটি এজেন্টের মাধ্যমে ভর্তুকিযুক্ত প্রসূতি ডাক্তারের সিরিয়াল করে দিচ্ছি।',
+    assistantReplyBn:
+      'গর্ভাবস্থায় পা ভারী লাগা ও মাথা ঘোরার জন্য রক্তচাপ পরীক্ষা এবং প্রসূতি বিশেষজ্ঞের পরামর্শ প্রয়োজন। আমাদের এজেন্ট আপনাকে সাশ্রয়ী চেকআপে সাহায্য করবে।',
+    assistantReplyEn:
+      'During pregnancy, leg heaviness and dizziness should be checked promptly with a blood pressure check and antenatal doctor visit. We can connect you to subsidized maternal care.',
+    bodyParts: [
+      { partId: 'legs', severity: 'moderate' },
+      { partId: 'head', severity: 'mild' },
+    ],
+    triageSymptoms: ['antenatal_routine', 'headache_bodyache'],
+    suggestedDuration: '4-7d',
+    requiresEscalation: false,
+    recommendedPictorialIds: ['pic-doctor', 'pic-med-schedule', 'pic-rest', 'pic-qr'],
+  },
+  {
+    id: 'voice-english-cold',
+    dialectId: 'english',
+    titleEn: 'Mild Throat Soreness & Seasonal Cough',
+    titleBn: 'হালকা গলাব্যথা ও মৌসুমি কাশি',
+    regionalUtterance:
+      'I have had a mild sore throat, runny nose, and slight fever since yesterday evening, with no breathing trouble.',
+    standardBangla:
+      'গতকাল সন্ধ্যা থেকে হালকা গলাব্যথা, সর্দি এবং সামান্য জ্বর আছে, তবে কোনো শ্বাসকষ্ট নেই।',
+    clinicalEnglish:
+      '1-day mild sore throat, rhinorrhea, and low-grade fever without dyspnea or red-flag signs. Suitable for routine outpatient/telemedicine guidance and rest.',
+    assistantReplyRegional:
+      'Thank you for sharing clearly. Since there are no danger signs, rest, warm fluids, and a routine doctor or telemedicine consultation are recommended. Let us check your urgency tier next.',
+    assistantReplyBn:
+      'কোনো বিপদচিহ্ন না থাকায় পর্যাপ্ত বিশ্রাম, হালকা গরম তরল পান এবং নিয়মিত ডাক্তার বা টেলিমেডিসিন পরামর্শ উপযুক্ত।',
+    assistantReplyEn:
+      'Thank you for sharing clearly. Since there are no danger signs, rest, warm fluids, and a routine doctor or telemedicine consultation are recommended. Let us check your urgency tier next.',
+    bodyParts: [{ partId: 'throat', severity: 'mild' }],
+    triageSymptoms: ['mild_fever_cold'],
+    suggestedDuration: '6-24h',
+    requiresEscalation: false,
+    recommendedPictorialIds: ['pic-rest', 'pic-med-schedule', 'pic-doctor', 'pic-qr'],
+  },
+];
+
+export const BODY_PART_OPTIONS: BodyPartOption[] = [
+  {
+    id: 'head',
+    labelEn: 'Head & Eyes',
+    labelBn: 'মাথা ও চোখ',
+    regionalHint: 'মাথা ব্যথা / মাথা ঘোরা',
+    clinicalAreaEn: 'Neurological / Febrile Headache',
+    clinicalAreaBn: 'স্নায়বিক / জ্বরজনিত মাথাব্যথা',
+    triageSymptomId: 'headache_bodyache',
+    severeTriageSymptomId: 'stroke_signs',
+    isRedFlagZone: false,
+  },
+  {
+    id: 'throat',
+    labelEn: 'Throat & Neck',
+    labelBn: 'গলা ও ঘাড়',
+    regionalHint: 'গলা ব্যথা / কাশি',
+    clinicalAreaEn: 'Upper Respiratory / ENT',
+    clinicalAreaBn: 'গলা ও শ্বাসনালি',
+    triageSymptomId: 'mild_fever_cold',
+    isRedFlagZone: false,
+  },
+  {
+    id: 'chest',
+    labelEn: 'Chest & Heart',
+    labelBn: 'বুক ও হৃদযন্ত্র',
+    regionalHint: 'বুকে ব্যথা / চাপ',
+    clinicalAreaEn: 'Cardiovascular / Acute Chest',
+    clinicalAreaBn: 'হৃদরোগ / বুকে তীব্র চাপ',
+    triageSymptomId: 'chest_tightness_palpitations',
+    severeTriageSymptomId: 'chest_pain',
+    isRedFlagZone: true,
+  },
+  {
+    id: 'lungs',
+    labelEn: 'Lungs & Breathing',
+    labelBn: 'ফুসফুস ও শ্বাসপ্রশ্বাস',
+    regionalHint: 'দম নিতে কষ্ট / শ্বাসকষ্ট',
+    clinicalAreaEn: 'Respiratory / Oxygenation',
+    clinicalAreaBn: 'শ্বাসতন্ত্র ও অক্সিজেন',
+    triageSymptomId: 'moderate_breathing',
+    severeTriageSymptomId: 'severe_breathing',
+    isRedFlagZone: true,
+  },
+  {
+    id: 'abdomen',
+    labelEn: 'Stomach & Abdomen',
+    labelBn: 'পেট ও তলপেট',
+    regionalHint: 'পেট ব্যথা / বমি / পাতলা পায়খানা',
+    clinicalAreaEn: 'Gastrointestinal / Abdominal',
+    clinicalAreaBn: 'পরিপাকতন্ত্র ও পেটের সমস্যা',
+    triageSymptomId: 'persistent_vomiting',
+    severeTriageSymptomId: 'severe_bleeding',
+    isRedFlagZone: false,
+  },
+  {
+    id: 'arms',
+    labelEn: 'Arms & Shoulders',
+    labelBn: 'হাত ও কাঁধ',
+    regionalHint: 'হাত ব্যথা / অবশ ভাব',
+    clinicalAreaEn: 'Musculoskeletal / Radiating Pain',
+    clinicalAreaBn: 'হাত-কাঁধের ব্যথা বা অবশ ভাব',
+    triageSymptomId: 'headache_bodyache',
+    severeTriageSymptomId: 'stroke_signs',
+    isRedFlagZone: false,
+  },
+  {
+    id: 'legs',
+    labelEn: 'Legs & Joints',
+    labelBn: 'পা ও হাঁটু',
+    regionalHint: 'পা ফোলা / হাঁটু ব্যথা',
+    clinicalAreaEn: 'Lower Limb / Joint & Edema',
+    clinicalAreaBn: 'পা ও অস্থিসন্ধি',
+    triageSymptomId: 'headache_bodyache',
+    isRedFlagZone: false,
+  },
+];
+
+export const PICTORIAL_INSTRUCTIONS: PictorialInstruction[] = [
+  {
+    id: 'pic-ors',
+    iconKey: 'ors',
+    titleEn: 'Drink Safe ORS Hydration',
+    titleBn: 'নিরাপদ খাবার স্যালাইন পান করুন',
+    spokenScriptEn:
+      'Mix one full packet of oral saline in half a liter of clean boiled and cooled water. Take small sips frequently.',
+    spokenScriptBn:
+      'আধা লিটার ফুটানো ঠান্ডা পানিতে এক প্যাকেট খাবার স্যালাইন ভালো করে গুলে অল্প অল্প করে বারবার পান করুন।',
+    visualCueEn: '1 ORS Packet + 500 ml Clean Water → Sip Slowly',
+    visualCueBn: '১ প্যাকেট স্যালাইন + আধা লিটার নিরাপদ পানি → অল্প অল্প পান',
+  },
+  {
+    id: 'pic-med-schedule',
+    iconKey: 'medicine_schedule',
+    titleEn: 'Follow Doctor’s Sun-Moon Dose',
+    titleBn: 'ডাক্তারের সকাল-দুপুর-রাত নিয়ম মানুন',
+    spokenScriptEn:
+      'Take only medicines prescribed by a licensed doctor. Follow morning sun, afternoon, and night moon timing after food.',
+    spokenScriptBn:
+      'শুধুমাত্র নিবন্ধিত চিকিৎসকের দেওয়া ওষুধ সকাল, দুপুর ও রাতের নিয়ম অনুযায়ী খাবারের পর খান।',
+    visualCueEn: 'Morning ☀ • Noon 🌤 • Night 🌙 (Doctor Rx Only)',
+    visualCueBn: 'সকাল ☀ • দুপুর 🌤 • রাত 🌙 (শুধু ডাক্তারের প্রেসক্রিপশন)',
+  },
+  {
+    id: 'pic-rest',
+    iconKey: 'rest',
+    titleEn: 'Rest & Monitor Fever',
+    titleBn: 'বিশ্রাম নিন ও জ্বর পর্যবেক্ষণ করুন',
+    spokenScriptEn:
+      'Take full bed rest in a cool space and check body temperature regularly. Visit a doctor if symptoms worsen.',
+    spokenScriptBn:
+      'শীতল স্থানে পূর্ণ বিশ্রাম নিন এবং নিয়মিত জ্বর মাপুন। শারীরিক অবস্থা খারাপ হলে দ্রুত ডাক্তার দেখান।',
+    visualCueEn: 'Full Rest • Cool Sponge • Track Temperature',
+    visualCueBn: 'পূর্ণ বিশ্রাম • জলপট্টি • জ্বর মাপা',
+  },
+  {
+    id: 'pic-qr',
+    iconKey: 'qr_card',
+    titleEn: 'Carry Your QR Health Card',
+    titleBn: 'আপনার কিউআর হেলথ কার্ড সাথে রাখুন',
+    spokenScriptEn:
+      'Bring your printed ShasthoSetu QR card when visiting a doctor, lab, or pharmacy—no smartphone needed.',
+    spokenScriptBn:
+      'ডাক্তার, ল্যাব বা ফার্মেসিতে যাওয়ার সময় আপনার প্রিন্ট করা স্বাস্থ্যসেতু কিউআর কার্ড সাথে রাখুন—স্মার্টফোন লাগবে না।',
+    visualCueEn: 'Show Paper QR Card → Instant History with Consent',
+    visualCueBn: 'কাগজের কিউআর কার্ড দেখান → সম্মতিতে দ্রুত সেবা',
+  },
+  {
+    id: 'pic-doctor',
+    iconKey: 'doctor_visit',
+    titleEn: 'Consult a Licensed Doctor',
+    titleBn: 'নিবন্ধিত চিকিৎসকের পরামর্শ নিন',
+    spokenScriptEn:
+      'Setu Apa helps you prepare and reach care, but only a licensed doctor can diagnose and prescribe treatment.',
+    spokenScriptBn:
+      'সেতু আপা আপনাকে সঠিক সেবায় পৌঁছাতে সাহায্য করে, কিন্তু শুধুমাত্র নিবন্ধিত চিকিৎসকই রোগ নির্ণয় ও ওষুধ দিতে পারেন।',
+    visualCueEn: 'Agent-Assisted Booking or Telemedicine Visit',
+    visualCueBn: 'এজেন্টের সাহায্যে সিরিয়াল বা টেলিমেডিসিন',
+  },
+  {
+    id: 'pic-999',
+    iconKey: 'emergency_999',
+    titleEn: 'Danger Sign? Call 999 Now!',
+    titleBn: 'বিপদচিহ্ন দেখলে এখনই ৯৯৯ কল করুন!',
+    spokenScriptEn:
+      'If there is severe chest pain, trouble breathing, heavy bleeding, or fainting, call 999 or go to the nearest emergency hospital immediately.',
+    spokenScriptBn:
+      'তীব্র বুকে ব্যথা, শ্বাসকষ্ট, অতিরিক্ত রক্তপাত বা অজ্ঞান হলে এক মুহূর্ত দেরি না করে ৯৯৯-এ কল করুন অথবা জরুরি হাসপাতালে যান।',
+    visualCueEn: 'Chest Pain / Breathlessness → Dial 999 Immediately',
+    visualCueBn: 'বুকে ব্যথা / শ্বাসকষ্ট → অবিলম্বে ৯৯৯ ডায়াল করুন',
+    urgent: true,
+  },
+];
+
+/* ============================================================================
+   Feature 3 — Preliminary Healthcare Guidance Engine (Round 1 Static UI)
+   12 illustrative routing categories & 6-factor explainable institution engine.
+   Illustrative healthcare routing categories — not a complete symptom-to-
+   diagnosis protocol. ZERO backend, ZERO AI/ML, ZERO arbitrary % score.
+   ============================================================================ */
+
+export const GUIDANCE_ROUTING_CATEGORIES: GuidanceRoutingCategory[] = [
+  {
+    id: 'severe_chest_pain',
+    concernEn: 'Severe chest pain',
+    concernBn: 'তীব্র বুকে ব্যথা',
+    destinationEn: 'Emergency department with cardiac care',
+    destinationBn: 'হৃদরোগ সেবাসহ জরুরি বিভাগ (কার্ডিয়াক ইমার্জেন্সি)',
+    specialtyEn: 'Emergency Cardiology & CCU',
+    specialtyBn: 'জরুরি হৃদরোগ ও সিসিইউ',
+    requiredFacilitiesEn: ['24/7 Emergency Dept', '12-Lead ECG', 'Cardiac CCU', 'Oxygen & Defibrillator'],
+    requiredFacilitiesBn: ['২৪/৭ জরুরি বিভাগ', '১২-লিড ইসিজি', 'কার্ডিয়াক সিসিইউ', 'অক্সিজেন ও ডিফিব্রিলেটর'],
+    urgencyTier: 'emergency',
+    mappedCareNeed: 'cardiac-checkup',
+    mappedHospitalNeed: 'ccu',
+    avoidRandomVisitNoteEn:
+      'Prevents dangerous delays at general chambers or clinics without ECG/CCU — routes directly to 24/7 cardiac emergency units.',
+    avoidRandomVisitNoteBn:
+      'ইসিজি বা সিসিইউ নেই এমন সাধারণ চেম্বারে সময় নষ্ট না করে সরাসরি ২৪/৭ কার্ডিয়াক ইমার্জেন্সিতে পৌঁছাতে সাহায্য করে।',
+  },
+  {
+    id: 'stroke_warning',
+    concernEn: 'Stroke warning signs',
+    concernBn: 'স্ট্রোকের সতর্কতা লক্ষণ',
+    destinationEn: 'Emergency department with stroke treatment capabilities',
+    destinationBn: 'স্ট্রোক চিকিৎসা সুবিধাসহ জরুরি বিভাগ',
+    specialtyEn: 'Neurology & Acute Stroke Unit',
+    specialtyBn: 'নিউরোলজি ও অ্যাকিউট স্ট্রোক ইউনিট',
+    requiredFacilitiesEn: ['24/7 CT Scan', 'Neuro-ICU / Stroke Unit', 'Emergency Neurology Team'],
+    requiredFacilitiesBn: ['২৪/৭ সিটি স্ক্যান', 'নিউরো-আইসিইউ / স্ট্রোক ইউনিট', 'জরুরি নিউরোলজি টিম'],
+    urgencyTier: 'emergency',
+    mappedCareNeed: 'cardiac-checkup',
+    mappedHospitalNeed: 'icu',
+    avoidRandomVisitNoteEn:
+      'Every minute counts in acute stroke — avoids small clinics without CT imaging and routes directly to stroke-capable emergency centers.',
+    avoidRandomVisitNoteBn:
+      'স্ট্রোকে প্রতিটি মিনিট গুরুত্বপূর্ণ — সিটি স্ক্যানহীন ছোট ক্লিনিকে সময় না হারিয়ে সরাসরি স্ট্রোক ইউনিটে নির্দেশনা দেয়।',
+  },
+  {
+    id: 'bone_joint',
+    concernEn: 'Bone or joint problems',
+    concernBn: 'হাড় বা অস্থিসন্ধির সমস্যা',
+    destinationEn: 'Orthopedic department',
+    destinationBn: 'অর্থোপেডিক বিভাগ',
+    specialtyEn: 'Orthopedics & Musculoskeletal Care',
+    specialtyBn: 'অর্থোপেডিক্স ও হাড়-জোড়া বিশেষজ্ঞ',
+    requiredFacilitiesEn: ['Digital X-Ray', 'Plaster / Casting Room', 'Orthopedic OPD & Physiotherapy'],
+    requiredFacilitiesBn: ['ডিজিটাল এক্স-রে', 'প্লাস্টার রুম', 'অর্থোপেডিক আউটডোর ও ফিজিওথেরাপি'],
+    urgencyTier: 'scheduled',
+    mappedCareNeed: 'general-medicine',
+    mappedHospitalNeed: 'all',
+    avoidRandomVisitNoteEn:
+      'Eliminates multiple general-medicine visits and repeat imaging by matching patients directly to orthopedic clinics with on-site X-ray.',
+    avoidRandomVisitNoteBn:
+      'একাধিক সাধারণ চেম্বার ও পুনরাবৃত্তি এক্স-রে খরচ কমিয়ে সরাসরি এক্স-রে সুবিধাসহ অর্থোপেডিক বিভাগে যুক্ত করে।',
+  },
+  {
+    id: 'skin_problems',
+    concernEn: 'Skin problems',
+    concernBn: 'চর্মরোগ বা ত্বকের সমস্যা',
+    destinationEn: 'Dermatology department',
+    destinationBn: 'চর্মরোগ (ডার্মাটোলজি) বিভাগ',
+    specialtyEn: 'Dermatology & Skin Care',
+    specialtyBn: 'ডার্মাটোলজি ও চর্মরোগ বিশেষজ্ঞ',
+    requiredFacilitiesEn: ['Dermatology OPD', 'Skin Allergy / Fungal Lab', 'Subsidized Essential Topical Pharmacy'],
+    requiredFacilitiesBn: ['চর্মরোগ আউটডোর', 'স্কিন ও অ্যালার্জি পরীক্ষা', 'ভর্তুকিযুক্ত ওষুধ সরবরাহ'],
+    urgencyTier: 'scheduled',
+    mappedCareNeed: 'general-medicine',
+    mappedHospitalNeed: 'all',
+    avoidRandomVisitNoteEn:
+      'Prevents trial-and-error steroid creams from unverified shops by connecting patients to affordable hospital dermatology OPDs.',
+    avoidRandomVisitNoteBn:
+      'অননুমোদিত মলম ব্যবহারের ঝুঁকি এড়িয়ে সাশ্রয়ী সরকারি ও কমিউনিটি হাসপাতালের চর্মরোগ বিভাগে নিয়ে যায়।',
+  },
+  {
+    id: 'pregnancy_routine',
+    concernEn: 'Pregnancy-related routine care',
+    concernBn: 'গর্ভাবস্থার নিয়মিত যত্ন ও চেকআপ',
+    destinationEn: 'Maternal and gynecology services',
+    destinationBn: 'মাতৃস্বাস্থ্য ও গাইনোকোলজি সেবা',
+    specialtyEn: 'Obstetrics & Gynecology (Antenatal Care)',
+    specialtyBn: 'প্রসূতি ও স্ত্রীরোগ (প্রসবপূর্ব সেবা)',
+    requiredFacilitiesEn: ['Antenatal Clinic', 'Obstetric Ultrasound', 'Iron/Folic & Safe Delivery Referral'],
+    requiredFacilitiesBn: ['প্রসবপূর্ব ক্লিনিক', 'প্রসূতি আল্ট্রাসাউন্ড', 'আয়রন-ফলিক ও নিরাপদ প্রসব রেফারেল'],
+    urgencyTier: 'scheduled',
+    mappedCareNeed: 'maternal-prenatal',
+    mappedHospitalNeed: 'nicu',
+    avoidRandomVisitNoteEn:
+      'Connects expectant mothers to verified antenatal clinics and NGO/Govt vouchers instead of fragmented private visits.',
+    avoidRandomVisitNoteBn:
+      'বিচ্ছিন্ন ব্যয়বহুল ভিজিট এড়িয়ে যাচাইকৃত মাতৃস্বাস্থ্য কেন্দ্র ও সরকারি/এনজিও ভর্তুকিযুক্ত সেবায় যুক্ত করে।',
+  },
+  {
+    id: 'diabetes_management',
+    concernEn: 'Diabetes management',
+    concernBn: 'ডায়াবেটিস ব্যবস্থাপনা ও ফলো-আপ',
+    destinationEn: 'Endocrinology or diabetes care center',
+    destinationBn: 'এন্ডোক্রাইনোলজি বা ডায়াবেটিস কেয়ার সেন্টার',
+    specialtyEn: 'Endocrinology & Diabetology',
+    specialtyBn: 'এন্ডোক্রাইনোলজি ও ডায়াবেটিস বিশেষজ্ঞ',
+    requiredFacilitiesEn: ['HbA1c & Fasting Glucose Lab', 'Diabetic Foot & Nutrition Counseling', 'Insulin/Metformin Access'],
+    requiredFacilitiesBn: ['এইচবিএ১সি ও ব্লাড সুগার ল্যাব', 'পুষ্টি ও পায়ের যত্ন পরামর্শ', 'ইনসুলিন ও ওষুধ প্রাপ্যতা'],
+    urgencyTier: 'scheduled',
+    mappedCareNeed: 'diabetes-followup',
+    mappedHospitalNeed: 'all',
+    avoidRandomVisitNoteEn:
+      'Combines endocrinology consultation, HbA1c lab pricing, and long-term counseling in one coordinated center rather than ad-hoc visits.',
+    avoidRandomVisitNoteBn:
+      'একই কেন্দ্রে ডায়াবেটিস বিশেষজ্ঞ, সাশ্রয়ী এইচবিএ১সি টেস্ট ও পুষ্টি পরামর্শ সমন্বয় করে অপ্রয়োজনীয় যাতায়াত কমায়।',
+  },
+  {
+    id: 'eye_problems',
+    concernEn: 'Eye problems',
+    concernBn: 'চোখের সমস্যা ও দৃষ্টিশক্তি',
+    destinationEn: 'Ophthalmology department',
+    destinationBn: 'চক্ষু (অফথালমোলজি) বিভাগ',
+    specialtyEn: 'Ophthalmology & Vision Care',
+    specialtyBn: 'চক্ষু বিশেষজ্ঞ ও দৃষ্টিসেবা',
+    requiredFacilitiesEn: ['Slit-Lamp Eye Exam', 'Cataract & Vision Screening', 'Subsidized Eye Surgery Unit'],
+    requiredFacilitiesBn: ['স্লিট-ল্যাম্প চক্ষু পরীক্ষা', 'ছানি ও দৃষ্টি পরীক্ষা', 'ভর্তুকিযুক্ত চক্ষু অপারেশন ইউনিট'],
+    urgencyTier: 'scheduled',
+    mappedCareNeed: 'general-medicine',
+    mappedHospitalNeed: 'all',
+    avoidRandomVisitNoteEn:
+      'Routes eye symptoms directly to specialized ophthalmology centers instead of general clinics lacking slit-lamp equipment.',
+    avoidRandomVisitNoteBn:
+      'চোখের পরীক্ষার যন্ত্রপাতিহীন সাধারণ ক্লিনিক এড়িয়ে সরাসরি বিশেষায়িত চক্ষু হাসপাতালে নির্দেশনা দেয়।',
+  },
+  {
+    id: 'dental_problems',
+    concernEn: 'Dental problems',
+    concernBn: 'দাঁত ও মাড়ির সমস্যা',
+    destinationEn: 'Dental hospital or clinic',
+    destinationBn: 'ডেন্টাল হাসপাতাল বা ডেন্টাল ক্লিনিক',
+    specialtyEn: 'Dentistry & Oral Surgery',
+    specialtyBn: 'ডেন্টিস্ট্রি ও ওরাল সার্জারি',
+    requiredFacilitiesEn: ['Dental Chair & Sterilization', 'Dental X-Ray', 'Affordable Extraction / Filling OPD'],
+    requiredFacilitiesBn: ['জীবাণুমুক্ত ডেন্টাল চেয়ার', 'ডেন্টাল এক্স-রে', 'সাশ্রয়ী ফিলিং ও দাঁতের চিকিৎসা'],
+    urgencyTier: 'scheduled',
+    mappedCareNeed: 'general-medicine',
+    mappedHospitalNeed: 'all',
+    avoidRandomVisitNoteEn:
+      'Prevents infection risks at informal street practitioners by surfacing verified government dental colleges and trust clinics.',
+    avoidRandomVisitNoteBn:
+      'অননুমোদিত দন্তচিকিৎসকের ঝুঁকি এড়িয়ে যাচাইকৃত সরকারি ডেন্টাল কলেজ ও ট্রাস্ট ক্লিনিকের সন্ধান দেয়।',
+  },
+  {
+    id: 'mental_health',
+    concernEn: 'Mental health concerns',
+    concernBn: 'মানসিক স্বাস্থ্য ও উদ্বেগ',
+    destinationEn: 'Qualified mental health services',
+    destinationBn: 'নিবন্ধিত মানসিক স্বাস্থ্য ও সাইকিয়াট্রি সেবা',
+    specialtyEn: 'Psychiatry & Clinical Psychology',
+    specialtyBn: 'মানসিক স্বাস্থ্য ও সাইকিয়াট্রি বিশেষজ্ঞ',
+    requiredFacilitiesEn: ['Confidential Consultation Room', 'Licensed Psychiatrist / Counselor', 'Low-Cost Govt OPD'],
+    requiredFacilitiesBn: ['গোপনীয় পরামর্শ কক্ষ', 'নিবন্ধিত সাইকিয়াট্রিস্ট ও কাউন্সেলর', 'স্বল্পমূল্যের সরকারি আউটডোর'],
+    urgencyTier: 'scheduled',
+    mappedCareNeed: 'general-medicine',
+    mappedHospitalNeed: 'all',
+    avoidRandomVisitNoteEn:
+      'Reduces stigma and wasted physical workups by confidentially guiding patients to qualified mental health institutes and hospital OPDs.',
+    avoidRandomVisitNoteBn:
+      'গোপনীয়তা বজায় রেখে অপ্রয়োজনীয় শারীরিক পরীক্ষা কমিয়ে নিবন্ধিত মানসিক স্বাস্থ্য সেবায় সংযুক্ত করে।',
+  },
+  {
+    id: 'severe_accident_trauma',
+    concernEn: 'Severe accident or injury',
+    concernBn: 'গুরুতর দুর্ঘটনা বা আঘাত (ট্রমা)',
+    destinationEn: 'Emergency department or trauma center',
+    destinationBn: 'জরুরি বিভাগ বা ট্রমা সেন্টার',
+    specialtyEn: 'Emergency Trauma & Orthopedic Surgery',
+    specialtyBn: 'জরুরি ট্রমা ও সার্জারি বিভাগ',
+    requiredFacilitiesEn: ['24/7 Trauma Bay', 'Blood Bank & OT', 'ICU / Ventilator Backup', 'Orthopedic Imaging'],
+    requiredFacilitiesBn: ['২৪/৭ ট্রমা ইউনিট', 'ব্লাড ব্যাংক ও ওটি', 'আইসিইউ ও ভেন্টিলেটর ব্যাকআপ', 'এক্স-রে/ইমেজিং'],
+    urgencyTier: 'emergency',
+    mappedCareNeed: 'general-medicine',
+    mappedHospitalNeed: 'icu',
+    avoidRandomVisitNoteEn:
+      'Avoids fatal inter-hospital transfers by locating trauma centers equipped with 24/7 operating theaters, blood banks, and ICU backup.',
+    avoidRandomVisitNoteBn:
+      'হাসপাতাল বদলাতে গিয়ে প্রাণঘাতী বিলম্ব এড়াতে সরাসরি ২৪/৭ ওটি, ব্লাড ব্যাংক ও আইসিইউ সমৃদ্ধ ট্রমা সেন্টার দেখায়।',
+  },
+  {
+    id: 'general_non_urgent',
+    concernEn: 'General non-urgent illness',
+    concernBn: 'সাধারণ অ-জরুরি অসুস্থতা (জ্বর, সর্দি, গ্যাস্ট্রিক)',
+    destinationEn: 'Primary healthcare center or general physician',
+    destinationBn: 'প্রাথমিক স্বাস্থ্যকেন্দ্র বা জেনারেল ফিজিশিয়ান',
+    specialtyEn: 'Primary Care & General Medicine',
+    specialtyBn: 'প্রাথমিক স্বাস্থ্যসেবা ও সাধারণ মেডিসিন',
+    requiredFacilitiesEn: ['General Medicine OPD', 'Basic CBC / NS1 Lab', 'Subsidized Essential Medicines'],
+    requiredFacilitiesBn: ['সাধারণ মেডিসিন আউটডোর', 'সিবিসি ও ডেঙ্গু ল্যাব', 'ভর্তুকিযুক্ত প্রয়োজনীয় ওষুধ'],
+    urgencyTier: 'scheduled',
+    mappedCareNeed: 'general-medicine',
+    mappedHospitalNeed: 'all',
+    avoidRandomVisitNoteEn:
+      'Prevents overcrowding tertiary hospitals and high specialist fees when a nearby primary clinic or general physician is ideal.',
+    avoidRandomVisitNoteBn:
+      'সাধারণ সমস্যায় বড় হাসপাতালের ভিড় ও অতিরিক্ত বিশেষজ্ঞ ফি এড়িয়ে কাছের প্রাথমিক স্বাস্থ্যকেন্দ্রে দ্রুত সেবা নিশ্চিত করে।',
+  },
+  {
+    id: 'childhood_illness',
+    concernEn: 'Childhood illness',
+    concernBn: 'শিশুদের অসুস্থতা (জ্বর, ডায়রিয়া, শ্বাসকষ্ট)',
+    destinationEn: 'Pediatric or primary healthcare services',
+    destinationBn: 'শিশু (পেডিয়াট্রিক) বা প্রাথমিক স্বাস্থ্যসেবা',
+    specialtyEn: 'Pediatrics & Neonatal Care',
+    specialtyBn: 'শিশু রোগ ও নবজাতক বিশেষজ্ঞ',
+    requiredFacilitiesEn: ['Pediatric Emergency & OPD', 'ORS / Nebulization Corner', 'NICU / Pediatric Ward'],
+    requiredFacilitiesBn: ['শিশু জরুরি ও আউটডোর', 'স্যালাইন ও নেবুলাইজেশন কর্নার', 'এনআইসিইউ ও শিশু ওয়ার্ড'],
+    urgencyTier: 'urgent',
+    mappedCareNeed: 'fever-dengue',
+    mappedHospitalNeed: 'nicu',
+    avoidRandomVisitNoteEn:
+      'Ensures infants and children see pediatric-trained teams with child-safe dosing, nebulization, and NICU backup when needed.',
+    avoidRandomVisitNoteBn:
+      'শিশুদের জন্য নিরাপদ ডোজ, নেবুলাইজেশন এবং প্রয়োজনে এনআইসিইউ সুবিধাসহ শিশু বিশেষজ্ঞের কাছে দ্রুত পৌঁছে দেয়।',
+  },
+];
+
+export const GUIDANCE_INSTITUTIONS: GuidanceInstitution[] = [
+  {
+    id: 'inst-nicvd',
+    name: 'National Institute of Cardiovascular Diseases (NICVD)',
+    nameBn: 'জাতীয় হৃদরোগ ইনস্টিটিউট ও হাসপাতাল (এনআইসিভিডি)',
+    institutionType: 'Specialized National Institute',
+    district: 'Dhaka',
+    area: 'Sher-e-Bangla Nagar, Dhaka',
+    phone: '01700-910101',
+    distanceKm: 3.4,
+    supportedConcerns: ['severe_chest_pain'],
+    departmentsEn: ['24/7 Cardiac Emergency', 'Coronary Care Unit (CCU)', 'Interventional Cardiology'],
+    departmentsBn: ['২৪/৭ কার্ডিয়াক ইমার্জেন্সি', 'করোনারি কেয়ার ইউনিট (সিসিইউ)', 'কার্ডিওলজি'],
+    facilitiesEn: ['24/7 Emergency ECG', 'Cardiac CCU', 'Cath Lab & Thrombolysis', 'Subsidized Govt Care'],
+    facilitiesBn: ['২৪/৭ জরুরি ইসিজি', 'কার্ডিয়াক সিসিইউ', 'ক্যাথ ল্যাব', 'সরকারি ভর্তুকিযুক্ত সেবা'],
+    estimatedVisitCostBdt: 50,
+    hasFreeOrSubsidizedCare: true,
+    costSummaryEn: '10–50 BDT Govt ticket • Free/subsidized emergency cardiac beds',
+    costSummaryBn: '১০–৫০ টাকা সরকারি টিকিট • বিনামূল্যে/ভর্তুকিযুক্ত জরুরি বেড',
+    availabilitySummaryEn: '24/7 Cardiac Emergency Open • High demand, confirm CCU via desk',
+    availabilitySummaryBn: '২৪/৭ কার্ডিয়াক জরুরি বিভাগ খোলা • সিসিইউ যাচাই করে নিন',
+    emergency24x7: true,
+  },
+  {
+    id: 'inst-nins',
+    name: 'National Institute of Neurosciences & Hospital (NINS)',
+    nameBn: 'ন্যাশনাল ইনস্টিটিউট অব নিউরোসায়েন্সেস ও হাসপাতাল (নিনস)',
+    institutionType: 'Specialized National Institute',
+    district: 'Dhaka',
+    area: 'Agargaon, Dhaka',
+    phone: '01700-910102',
+    distanceKm: 3.8,
+    supportedConcerns: ['stroke_warning'],
+    departmentsEn: ['Acute Stroke Unit', 'Emergency Neurology', 'Neuro-ICU'],
+    departmentsBn: ['অ্যাকিউট স্ট্রোক ইউনিট', 'জরুরি নিউরোলজি', 'নিউরো-আইসিইউ'],
+    facilitiesEn: ['24/7 Emergency CT Scan', 'Dedicated Stroke Unit', 'Neuro-ICU & Ventilators'],
+    facilitiesBn: ['২৪/৭ জরুরি সিটি স্ক্যান', 'ডেডিকেটেড স্ট্রোক ইউনিট', 'নিউরো-আইসিইউ ও ভেন্টিলেটর'],
+    estimatedVisitCostBdt: 50,
+    hasFreeOrSubsidizedCare: true,
+    costSummaryEn: '50 BDT Govt emergency admission • Subsidized CT & stroke care',
+    costSummaryBn: '৫০ টাকা সরকারি জরুরি ভর্তি • ভর্তুকিযুক্ত সিটি স্ক্যান ও স্ট্রোক সেবা',
+    availabilitySummaryEn: '24/7 Stroke Emergency Open • Specialized triage active',
+    availabilitySummaryBn: '২৪/৭ স্ট্রোক জরুরি বিভাগ খোলা • বিশেষায়িত ট্রায়াজ সক্রিয়',
+    emergency24x7: true,
+  },
+  {
+    id: 'inst-nitor',
+    name: 'NITOR (National Orthopedic & Trauma Hospital)',
+    nameBn: 'নিটোর (জাতীয় অর্থোপেডিক ও পঙ্গু হাসপাতাল)',
+    institutionType: 'Specialized National Institute',
+    district: 'Dhaka',
+    area: 'Sher-e-Bangla Nagar, Dhaka',
+    phone: '01700-910103',
+    distanceKm: 3.6,
+    supportedConcerns: ['bone_joint', 'severe_accident_trauma'],
+    departmentsEn: ['24/7 Trauma Emergency', 'Orthopedic Surgery', 'Bone & Joint Rehabilitation'],
+    departmentsBn: ['২৪/৭ ট্রমা ইমার্জেন্সি', 'অর্থোপেডিক সার্জারি', 'হাড় ও পুনর্বাসন বিভাগ'],
+    facilitiesEn: ['24/7 Trauma OT', 'Digital X-Ray & Plaster Bay', 'Orthopedic ICU', 'Blood Bank'],
+    facilitiesBn: ['২৪/৭ ট্রমা ওটি', 'ডিজিটাল এক্স-রে ও প্লাস্টার', 'অর্থোপেডিক আইসিইউ', 'ব্লাড ব্যাংক'],
+    estimatedVisitCostBdt: 50,
+    hasFreeOrSubsidizedCare: true,
+    costSummaryEn: '10–50 BDT Govt OPD/Emergency • Free orthopedic ward beds available',
+    costSummaryBn: '১০–৫০ টাকা সরকারি টিকিট • বিনামূল্যে অর্থোপেডিক ওয়ার্ড বেড',
+    availabilitySummaryEn: '24/7 Trauma Open • OPD 8:00 AM – 2:30 PM (Sat–Thu)',
+    availabilitySummaryBn: '২৪/৭ ট্রমা খোলা • আউটডোর সকাল ৮টা – দুপুর ২:৩০',
+    emergency24x7: true,
+  },
+  {
+    id: 'inst-birdem',
+    name: 'BIRDEM General Hospital (Diabetes & Endocrinology)',
+    nameBn: 'বারডেম জেনারেল হাসপাতাল (ডায়াবেটিস ও এন্ডোক্রাইনোলজি)',
+    institutionType: 'NGO / Charitable',
+    district: 'Dhaka',
+    area: 'Shahbagh, Dhaka',
+    phone: '01700-910104',
+    distanceKm: 2.2,
+    supportedConcerns: ['diabetes_management', 'eye_problems'],
+    departmentsEn: ['Endocrinology & Diabetology', 'Diabetic Eye Clinic', 'Nutrition & Foot Care'],
+    departmentsBn: ['এন্ডোক্রাইনোলজি ও ডায়াবেটিস', 'ডায়াবেটিক চক্ষু ক্লিনিক', 'পুষ্টি ও পায়ের যত্ন'],
+    facilitiesEn: ['Comprehensive HbA1c Lab', 'Retina & Eye Screening', 'Subsidized Diabetic Registry'],
+    facilitiesBn: ['এইচবিএ১সি ল্যাব', 'রেটিনা ও চক্ষু পরীক্ষা', 'ভর্তুকিযুক্ত ডায়াবেটিক রেজিস্ট্রি'],
+    estimatedVisitCostBdt: 350,
+    hasFreeOrSubsidizedCare: true,
+    costSummaryEn: '350 BDT OPD (free/subsidized quota for registered low-income patients)',
+    costSummaryBn: '৩৫০ টাকা আউটডোর (নিম্ন-আয়ের নিবন্ধিত রোগীদের জন্য ভর্তুকি কোটা)',
+    availabilitySummaryEn: 'OPD 8:00 AM – 5:00 PM • 24/7 Endocrine Emergency',
+    availabilitySummaryBn: 'আউটডোর সকাল ৮টা – বিকাল ৫টা • ২৪/৭ জরুরি সেবা',
+    emergency24x7: true,
+  },
+  {
+    id: 'inst-nioh',
+    name: 'National Institute of Ophthalmology & Hospital (NIOH)',
+    nameBn: 'জাতীয় চক্ষুবিজ্ঞান ইনস্টিটিউট ও হাসপাতাল',
+    institutionType: 'Specialized National Institute',
+    district: 'Dhaka',
+    area: 'Sher-e-Bangla Nagar, Dhaka',
+    phone: '01700-910105',
+    distanceKm: 3.7,
+    supportedConcerns: ['eye_problems'],
+    departmentsEn: ['Ophthalmology OPD', 'Cataract & Retina Unit', 'Eye Emergency'],
+    departmentsBn: ['চক্ষু আউটডোর', 'ছানি ও রেটিনা ইউনিট', 'জরুরি চক্ষু বিভাগ'],
+    facilitiesEn: ['Slit-Lamp Diagnostics', 'Subsidized Cataract Surgery', '24/7 Eye Trauma Desk'],
+    facilitiesBn: ['স্লিট-ল্যাম্প পরীক্ষা', 'ভর্তুকিযুক্ত ছানি অপারেশন', '২৪/৭ জরুরি চক্ষু ডেস্ক'],
+    estimatedVisitCostBdt: 20,
+    hasFreeOrSubsidizedCare: true,
+    costSummaryEn: '10–20 BDT Govt OPD ticket • Free/low-cost vision & cataract care',
+    costSummaryBn: '১০–২০ টাকা সরকারি টিকিট • বিনামূল্যে/স্বল্পমূল্যে ছানি ও চক্ষু চিকিৎসা',
+    availabilitySummaryEn: 'OPD 8:00 AM – 2:30 PM • 24/7 Eye Injury Emergency',
+    availabilitySummaryBn: 'আউটডোর সকাল ৮টা – দুপুর ২:৩০ • ২৪/৭ চক্ষু জরুরি',
+    emergency24x7: true,
+  },
+  {
+    id: 'inst-ddch',
+    name: 'Dhaka Dental College & Hospital',
+    nameBn: 'ঢাকা ডেন্টাল কলেজ ও হাসপাতাল',
+    institutionType: 'Specialized National Institute',
+    district: 'Dhaka',
+    area: 'Mirpur-14, Dhaka',
+    phone: '01700-910106',
+    distanceKm: 6.2,
+    supportedConcerns: ['dental_problems'],
+    departmentsEn: ['Conservative Dentistry', 'Oral & Maxillofacial Surgery', 'Periodontology'],
+    departmentsBn: ['কনজারভেটিভ ডেন্টিস্ট্রি', 'ওরাল সার্জারি', 'মাড়ি ও দন্তরোগ বিভাগ'],
+    facilitiesEn: ['Sterilized Dental Chairs', 'Dental X-Ray', 'Low-Cost Filling & Extraction'],
+    facilitiesBn: ['জীবাণুমুক্ত ডেন্টাল চেয়ার', 'ডেন্টাল এক্স-রে', 'স্বল্পমূল্যে ফিলিং ও দাঁত তোলা'],
+    estimatedVisitCostBdt: 30,
+    hasFreeOrSubsidizedCare: true,
+    costSummaryEn: '10–30 BDT Govt dental ticket • Lowest-cost verified dental procedures',
+    costSummaryBn: '১০–৩০ টাকা সরকারি ডেন্টাল টিকিট • সর্বনিম্ন খরচে যাচাইকৃত দন্তসেবা',
+    availabilitySummaryEn: 'OPD 8:00 AM – 2:30 PM (Sat–Thu) • Same-day dental triage',
+    availabilitySummaryBn: 'আউটডোর সকাল ৮টা – দুপুর ২:৩০ (শনি–বৃহঃ)',
+    emergency24x7: false,
+  },
+  {
+    id: 'inst-nimh',
+    name: 'National Institute of Mental Health (NIMH)',
+    nameBn: 'জাতীয় মানসিক স্বাস্থ্য ইনস্টিটিউট ও হাসপাতাল',
+    institutionType: 'Specialized National Institute',
+    district: 'Dhaka',
+    area: 'Sher-e-Bangla Nagar, Dhaka',
+    phone: '01700-910107',
+    distanceKm: 3.5,
+    supportedConcerns: ['mental_health'],
+    departmentsEn: ['Adult Psychiatry', 'Child & Adolescent Mental Health', 'Clinical Psychology Counseling'],
+    departmentsBn: ['প্রাপ্তবয়স্ক সাইকিয়াট্রি', 'শিশু-কিশোর মানসিক স্বাস্থ্য', 'ক্লিনিক্যাল সাইকোলজি কাউন্সেলিং'],
+    facilitiesEn: ['Private Counseling Rooms', 'Licensed Psychiatrists', 'Subsidized Psychiatric Medicines'],
+    facilitiesBn: ['গোপনীয় কাউন্সেলিং কক্ষ', 'নিবন্ধিত সাইকিয়াট্রিস্ট', 'ভর্তুকিযুক্ত ওষুধ'],
+    estimatedVisitCostBdt: 20,
+    hasFreeOrSubsidizedCare: true,
+    costSummaryEn: '10–20 BDT Govt OPD • Confidential, stigma-free public psychiatric care',
+    costSummaryBn: '১০–২০ টাকা সরকারি টিকিট • গোপনীয় ও ভর্তুকিযুক্ত মানসিক স্বাস্থ্যসেবা',
+    availabilitySummaryEn: 'OPD 8:00 AM – 2:30 PM • Emergency psychiatric intake available',
+    availabilitySummaryBn: 'আউটডোর সকাল ৮টা – দুপুর ২:৩০ • জরুরি মানসিক সহায়তা উপলব্ধ',
+    emergency24x7: true,
+  },
+  {
+    id: 'inst-shishu',
+    name: 'Bangladesh Shishu Hospital & Institute',
+    nameBn: 'বাংলাদেশ শিশু হাসপাতাল ও ইনস্টিটিউট',
+    institutionType: 'Specialized National Institute',
+    district: 'Dhaka',
+    area: 'Sher-e-Bangla Nagar, Dhaka',
+    phone: '01700-910108',
+    distanceKm: 3.6,
+    supportedConcerns: ['childhood_illness'],
+    departmentsEn: ['Pediatric Emergency', 'General Pediatrics', 'Neonatal ICU (NICU)'],
+    departmentsBn: ['শিশু জরুরি বিভাগ', 'সাধারণ শিশুরোগ', 'নবজাতক আইসিইউ (এনআইসিইউ)'],
+    facilitiesEn: ['24/7 Pediatric ER', 'NICU & PICU', 'Nebulization & ORS Corner', 'Free Welfare Beds'],
+    facilitiesBn: ['২৪/৭ শিশু ইমার্জেন্সি', 'এনআইসিইউ ও পিআইসিইউ', 'নেবুলাইজেশন ও স্যালাইন কর্নার', 'ফ্রি ওয়ার্ড বেড'],
+    estimatedVisitCostBdt: 100,
+    hasFreeOrSubsidizedCare: true,
+    costSummaryEn: '50–100 BDT Pediatric OPD • Free & subsidized children’s beds',
+    costSummaryBn: '৫০–১০০ টাকা শিশু আউটডোর • বিনামূল্যে ও ভর্তুকিযুক্ত শিশু বেড',
+    availabilitySummaryEn: '24/7 Pediatric Emergency Open • Rapid child triage active',
+    availabilitySummaryBn: '২৪/৭ শিশু জরুরি বিভাগ খোলা • দ্রুত শিশু ট্রায়াজ সক্রিয়',
+    emergency24x7: true,
+  },
+  {
+    id: 'inst-azimpur',
+    name: 'Azimpur Maternal & Child Health Training Institute',
+    nameBn: 'আজিমপুর মাতৃসদন ও শিশু স্বাস্থ্য প্রশিক্ষণ প্রতিষ্ঠান',
+    institutionType: 'Government Medical College',
+    district: 'Dhaka',
+    area: 'Azimpur, Dhaka',
+    phone: '01700-910109',
+    distanceKm: 2.9,
+    supportedConcerns: ['pregnancy_routine', 'childhood_illness'],
+    departmentsEn: ['Antenatal Care (ANC)', 'Obstetrics & Gynecology', 'Immunization & Child Health'],
+    departmentsBn: ['প্রসবপূর্ব চেকআপ (এএনসি)', 'প্রসূতি ও স্ত্রীরোগ', 'টিকাদান ও শিশুস্বাস্থ্য'],
+    facilitiesEn: ['Obstetric Ultrasound', 'Safe Delivery Suites', 'Free Iron/Folic & Vaccines'],
+    facilitiesBn: ['প্রসূতি আল্ট্রাসাউন্ড', 'নিরাপদ প্রসব কক্ষ', 'বিনামূল্যে আয়রন-ফলিক ও টিকা'],
+    estimatedVisitCostBdt: 30,
+    hasFreeOrSubsidizedCare: true,
+    costSummaryEn: 'Free / 30 BDT Govt maternal care • Free antenatal supplements',
+    costSummaryBn: 'বিনামূল্যে / ৩০ টাকা সরকারি মাতৃসেবা • ফ্রি আয়রন-ফলিক সাপ্লিমেন্ট',
+    availabilitySummaryEn: '24/7 Maternity Open • Antenatal OPD 8:00 AM – 2:30 PM',
+    availabilitySummaryBn: '২৪/৭ মাতৃসদন খোলা • প্রসবপূর্ব আউটডোর সকাল ৮টা – ২:৩০',
+    emergency24x7: true,
+  },
+  {
+    id: 'inst-dmch',
+    name: 'Dhaka Medical College Hospital (DMCH)',
+    nameBn: 'ঢাকা মেডিকেল কলেজ হাসপাতাল (ঢামেক)',
+    institutionType: 'Government Medical College',
+    district: 'Dhaka',
+    area: 'Bakshibazar, Dhaka',
+    phone: '01700-901001',
+    distanceKm: 3.2,
+    supportedConcerns: [
+      'severe_chest_pain',
+      'stroke_warning',
+      'severe_accident_trauma',
+      'skin_problems',
+      'bone_joint',
+      'pregnancy_routine',
+      'general_non_urgent',
+      'mental_health',
+    ],
+    departmentsEn: ['Emergency Trauma & Medicine', 'Cardiology/CCU', 'Dermatology', 'Orthopedics', 'Obs & Gynae'],
+    departmentsBn: ['জরুরি ট্রমা ও মেডিসিন', 'কার্ডিওলজি/সিসিইউ', 'চর্মরোগ', 'অর্থোপেডিক্স', 'গাইনি'],
+    facilitiesEn: ['24/7 Trauma & ER', 'ICU/CCU/NICU', 'Blood Bank', 'All Major Specialty OPDs'],
+    facilitiesBn: ['২৪/৭ ট্রমা ও জরুরি', 'আইসিইউ/সিসিইউ/এনআইসিইউ', 'ব্লাড ব্যাংক', 'সকল বিশেষজ্ঞ আউটডোর'],
+    estimatedVisitCostBdt: 50,
+    hasFreeOrSubsidizedCare: true,
+    costSummaryEn: '10–50 BDT Govt ticket • Free inpatient & welfare beds',
+    costSummaryBn: '১০–৫০ টাকা সরকারি টিকিট • বিনামূল্যে ওয়ার্ড ও সমাজকল্যাণ বেড',
+    availabilitySummaryEn: '24/7 Emergency Open • Live bed counts synced via ShasthoSetu',
+    availabilitySummaryBn: '২৪/৭ জরুরি বিভাগ খোলা • স্বাস্থ্যসেতুতে লাইভ বেড সিঙ্ক যুক্ত',
+    emergency24x7: true,
+    linkedHospitalId: 'hosp-dmch',
+  },
+  {
+    id: 'inst-mugda',
+    name: 'Mugda Medical College & Hospital',
+    nameBn: 'মুগদা মেডিকেল কলেজ ও হাসপাতাল',
+    institutionType: 'Government Medical College',
+    district: 'Dhaka',
+    area: 'Mugda, Dhaka',
+    phone: '01700-901002',
+    distanceKm: 4.8,
+    supportedConcerns: ['general_non_urgent', 'childhood_illness', 'skin_problems', 'diabetes_management'],
+    departmentsEn: ['General Medicine OPD', 'Dedicated Dengue & Pediatric Unit', 'Dermatology'],
+    departmentsBn: ['সাধারণ মেডিসিন আউটডোর', 'ডেঙ্গু ও শিশু ইউনিট', 'চর্মরোগ বিভাগ'],
+    facilitiesEn: ['100 BDT Dengue NS1 Lab', 'General & Pediatric Wards', 'Oxygen & ICU Backup'],
+    facilitiesBn: ['১০০ টাকায় ডেঙ্গু এনএস১ ল্যাব', 'মেডিসিন ও শিশু ওয়ার্ড', 'অক্সিজেন ও আইসিইউ'],
+    estimatedVisitCostBdt: 50,
+    hasFreeOrSubsidizedCare: true,
+    costSummaryEn: '10–50 BDT Govt OPD • Subsidized labs & free beds',
+    costSummaryBn: '১০–৫০ টাকা সরকারি আউটডোর • ভর্তুকিযুক্ত ল্যাব ও ফ্রি বেড',
+    availabilitySummaryEn: '24/7 Emergency • Live bed counts synced via ShasthoSetu',
+    availabilitySummaryBn: '২৪/৭ জরুরি সেবা • লাইভ বেড সিঙ্ক সক্রিয়',
+    emergency24x7: true,
+    linkedHospitalId: 'hosp-mugda',
+  },
+  {
+    id: 'inst-crescent',
+    name: 'Dhaka Metro Specialized Hospital',
+    nameBn: 'ঢাকা মেট্রো স্পেশালাইজড হাসপাতাল',
+    institutionType: 'Private Specialized',
+    district: 'Dhaka',
+    area: 'Dhanmondi, Dhaka',
+    phone: '01700-901003',
+    distanceKm: 2.4,
+    supportedConcerns: ['severe_chest_pain', 'stroke_warning', 'bone_joint', 'diabetes_management'],
+    departmentsEn: ['24/7 Cardiac CCU', 'Neurology & CT Stroke Desk', 'Orthopedics', 'Endocrinology'],
+    departmentsBn: ['২৪/৭ কার্ডিয়াক সিসিইউ', 'নিউরোলজি ও সিটি স্ক্যান', 'অর্থোপেডিক্স', 'এন্ডোক্রাইনোলজি'],
+    facilitiesEn: ['Fast-Track 24/7 CT & ECG', 'ICU/CCU/Ventilator', 'Low Wait Time'],
+    facilitiesBn: ['দ্রুত ২৪/৭ সিটি স্ক্যান ও ইসিজি', 'আইসিইউ/সিসিইউ/ভেন্টিলেটর', 'কম অপেক্ষার সময়'],
+    estimatedVisitCostBdt: 1200,
+    hasFreeOrSubsidizedCare: false,
+    costSummaryEn: '1,200 BDT specialist consult • Private emergency admission ~3,500 BDT',
+    costSummaryBn: '১,২০০ টাকা বিশেষজ্ঞ পরামর্শ • প্রাইভেট জরুরি ভর্তি ~৩,৫০০ টাকা',
+    availabilitySummaryEn: '24/7 Emergency Open • Live ICU/CCU beds synced via ShasthoSetu',
+    availabilitySummaryBn: '২৪/৭ জরুরি বিভাগ খোলা • লাইভ আইসিইউ/সিসিইউ সিঙ্ক সক্রিয়',
+    emergency24x7: true,
+    linkedHospitalId: 'hosp-crescent',
+  },
+  {
+    id: 'inst-gk-savar',
+    name: 'Gonoshasthaya Samaj Vittik Medical Hospital',
+    nameBn: 'গণস্বাস্থ্য সমাজ ভিত্তিক মেডিকেল হাসপাতাল (সাভার)',
+    institutionType: 'NGO / Charitable',
+    district: 'Savar',
+    area: 'Nayarhat, Savar',
+    phone: '01700-901004',
+    distanceKm: 2.1,
+    supportedConcerns: [
+      'pregnancy_routine',
+      'general_non_urgent',
+      'childhood_illness',
+      'skin_problems',
+      'dental_problems',
+      'diabetes_management',
+      'eye_problems',
+    ],
+    departmentsEn: ['Maternal & Gynae', 'Primary Medicine', 'Pediatrics', 'Dental & Eye OPD'],
+    departmentsBn: ['মাতৃস্বাস্থ্য ও গাইনি', 'প্রাথমিক মেডিসিন', 'শিশুরোগ', 'ডেন্টাল ও চক্ষু আউটডোর'],
+    facilitiesEn: ['Sliding-Scale Health Card', 'Obstetric USG', 'Subsidized ICU & Beds', '24/7 Community ER'],
+    facilitiesBn: ['স্বল্পমূল্যের স্বাস্থ্য কার্ড', 'প্রসূতি আল্ট্রাসাউন্ড', 'ভর্তুকিযুক্ত আইসিইউ', '২৪/৭ কমিউনিটি জরুরি'],
+    estimatedVisitCostBdt: 150,
+    hasFreeOrSubsidizedCare: true,
+    costSummaryEn: '100–150 BDT subsidized OPD • Sliding-scale subsidized fees with GK Health Card',
+    costSummaryBn: '১০০–১৫০ টাকা ভর্তুকিযুক্ত আউটডোর • স্বাস্থ্য কার্ডে ব্যাপক ছাড়',
+    availabilitySummaryEn: '24/7 Community ER • Live beds synced via ShasthoSetu',
+    availabilitySummaryBn: '২৪/৭ কমিউনিটি জরুরি খোলা • লাইভ বেড সিঙ্ক সক্রিয়',
+    emergency24x7: true,
+    linkedHospitalId: 'hosp-gonoshasthaya',
+  },
+  {
+    id: 'inst-cumilla',
+    name: 'Cumilla Medical College Hospital',
+    nameBn: 'কুমিল্লা মেডিকেল কলেজ হাসপাতাল',
+    institutionType: 'Government Medical College',
+    district: 'Cumilla',
+    area: 'Kuchaitoli, Cumilla',
+    phone: '01700-901006',
+    distanceKm: 2.8,
+    supportedConcerns: [
+      'severe_chest_pain',
+      'severe_accident_trauma',
+      'pregnancy_routine',
+      'general_non_urgent',
+      'childhood_illness',
+      'eye_problems',
+      'diabetes_management',
+    ],
+    departmentsEn: ['Emergency & Trauma', 'Cardiology/CCU', 'Obstetrics', 'Pediatrics', 'Ophthalmology'],
+    departmentsBn: ['জরুরি ও ট্রমা', 'কার্ডিওলজি/সিসিইউ', 'প্রসূতি বিভাগ', 'শিশুরোগ', 'চক্ষু বিভাগ'],
+    facilitiesEn: ['24/7 Highway Trauma ER', 'ICU & CCU', 'Govt Dengue & Eye OPD'],
+    facilitiesBn: ['২৪/৭ হাইওয়ে ট্রমা জরুরি', 'আইসিইউ ও সিসিইউ', 'সরকারি ডেঙ্গু ও চক্ষু আউটডোর'],
+    estimatedVisitCostBdt: 50,
+    hasFreeOrSubsidizedCare: true,
+    costSummaryEn: '10–50 BDT Govt OPD/ER • Free & subsidized ward beds',
+    costSummaryBn: '১০–৫০ টাকা সরকারি টিকিট • বিনামূল্যে ও ভর্তুকিযুক্ত ওয়ার্ড বেড',
+    availabilitySummaryEn: '24/7 Emergency Open • Live beds synced via ShasthoSetu',
+    availabilitySummaryBn: '২৪/৭ জরুরি বিভাগ খোলা • লাইভ বেড সিঙ্ক সক্রিয়',
+    emergency24x7: true,
+    linkedHospitalId: 'hosp-cumilla',
+  },
+  {
+    id: 'inst-sylhet',
+    name: 'Sylhet MAG Osmani Medical College Hospital',
+    nameBn: 'সিলেট এমএজি ওসমানী মেডিকেল কলেজ হাসপাতাল',
+    institutionType: 'Government Medical College',
+    district: 'Sylhet',
+    area: 'Kajalshah, Sylhet',
+    phone: '01700-901007',
+    distanceKm: 3.0,
+    supportedConcerns: [
+      'severe_chest_pain',
+      'stroke_warning',
+      'bone_joint',
+      'pregnancy_routine',
+      'mental_health',
+      'general_non_urgent',
+      'childhood_illness',
+    ],
+    departmentsEn: ['Emergency & CCU', 'Neurology', 'Orthopedics', 'Maternal & NICU', 'Psychiatry OPD'],
+    departmentsBn: ['জরুরি ও সিসিইউ', 'নিউরোলজি', 'অর্থোপেডিক্স', 'মাতৃস্বাস্থ্য ও এনআইসিইউ', 'মানসিক স্বাস্থ্য'],
+    facilitiesEn: ['24/7 Tertiary ER', 'ICU/CCU/NICU', 'Orthopedic X-Ray & Psychiatry Clinic'],
+    facilitiesBn: ['২৪/৭ টারশিয়ারি জরুরি', 'আইসিইউ/সিসিইউ/এনআইসিইউ', 'অর্থোপেডিক ও মানসিক স্বাস্থ্য ক্লিনিক'],
+    estimatedVisitCostBdt: 50,
+    hasFreeOrSubsidizedCare: true,
+    costSummaryEn: '10–50 BDT Govt OPD • Free & subsidized inpatient beds',
+    costSummaryBn: '১০–৫০ টাকা সরকারি আউটডোর • বিনামূল্যে ও ভর্তুকিযুক্ত বেড',
+    availabilitySummaryEn: '24/7 Emergency Open • Live beds synced via ShasthoSetu',
+    availabilitySummaryBn: '২৪/৭ জরুরি বিভাগ খোলা • লাইভ বেড সিঙ্ক সক্রিয়',
+    emergency24x7: true,
+    linkedHospitalId: 'hosp-osmani',
+  },
+  {
+    id: 'inst-rangpur',
+    name: 'Rangpur Medical College Hospital',
+    nameBn: 'রংপুর মেডিকেল কলেজ হাসপাতাল',
+    institutionType: 'Government Medical College',
+    district: 'Rangpur',
+    area: 'Dhap, Rangpur',
+    phone: '01700-901008',
+    distanceKm: 2.6,
+    supportedConcerns: [
+      'severe_accident_trauma',
+      'childhood_illness',
+      'general_non_urgent',
+      'skin_problems',
+      'eye_problems',
+      'diabetes_management',
+      'pregnancy_routine',
+    ],
+    departmentsEn: ['Trauma & Emergency', 'Pediatrics & Diarrheal Care', 'Dermatology', 'Ophthalmology'],
+    departmentsBn: ['ট্রমা ও জরুরি', 'শিশুরোগ ও ডায়রিয়া সেবা', 'চর্মরোগ', 'চক্ষু বিভাগ'],
+    facilitiesEn: ['24/7 Regional Trauma ER', 'Pediatric & ORS Unit', 'ICU/Oxygen Support'],
+    facilitiesBn: ['২৪/৭ আঞ্চলিক ট্রমা জরুরি', 'শিশু ও স্যালাইন ইউনিট', 'আইসিইউ ও অক্সিজেন'],
+    estimatedVisitCostBdt: 50,
+    hasFreeOrSubsidizedCare: true,
+    costSummaryEn: '10–50 BDT Govt OPD • 30+ free subsidized beds in district hub',
+    costSummaryBn: '১০–৫০ টাকা সরকারি টিকিট • ৩০+ বিনামূল্যে ও ভর্তুকিযুক্ত বেড',
+    availabilitySummaryEn: '24/7 Emergency Open • Live beds synced via ShasthoSetu',
+    availabilitySummaryBn: '২৪/৭ জরুরি বিভাগ খোলা • লাইভ বেড সিঙ্ক সক্রিয়',
+    emergency24x7: true,
+    linkedHospitalId: 'hosp-rangpur',
+  },
+  {
+    id: 'inst-rajshahi',
+    name: 'Rajshahi Medical College Hospital',
+    nameBn: 'রাজশাহী মেডিকেল কলেজ হাসপাতাল',
+    institutionType: 'Government Medical College',
+    district: 'Rajshahi',
+    area: 'Laxmipur, Rajshahi',
+    phone: '01700-901009',
+    distanceKm: 2.9,
+    supportedConcerns: [
+      'severe_chest_pain',
+      'bone_joint',
+      'dental_problems',
+      'mental_health',
+      'general_non_urgent',
+      'childhood_illness',
+    ],
+    departmentsEn: ['Cardiac CCU', 'Orthopedics', 'Dental Unit', 'Psychiatry OPD', 'Pediatrics'],
+    departmentsBn: ['কার্ডিয়াক সিসিইউ', 'অর্থোপেডিক্স', 'ডেন্টাল ইউনিট', 'মানসিক স্বাস্থ্য', 'শিশুরোগ'],
+    facilitiesEn: ['24/7 Emergency & CCU', 'Dental & Mental Health OPDs', 'ICU & NICU'],
+    facilitiesBn: ['২৪/৭ জরুরি ও সিসিইউ', 'ডেন্টাল ও মানসিক স্বাস্থ্য আউটডোর', 'আইসিইউ ও এনআইসিইউ'],
+    estimatedVisitCostBdt: 50,
+    hasFreeOrSubsidizedCare: true,
+    costSummaryEn: '10–50 BDT Govt OPD • Free & subsidized regional referral care',
+    costSummaryBn: '১০–৫০ টাকা সরকারি টিকিট • বিনামূল্যে আঞ্চলিক রেফারেল সেবা',
+    availabilitySummaryEn: '24/7 Emergency Open • Live beds synced via ShasthoSetu',
+    availabilitySummaryBn: '২৪/৭ জরুরি বিভাগ খোলা • লাইভ বেড সিঙ্ক সক্রিয়',
+    emergency24x7: true,
+    linkedHospitalId: 'hosp-rajshahi',
+  },
+  {
+    id: 'inst-cmch',
+    name: 'Chattogram Medical College Hospital',
+    nameBn: 'চট্টগ্রাম মেডিকেল কলেজ হাসপাতাল',
+    institutionType: 'Government Medical College',
+    district: 'Chattogram',
+    area: 'Panchlaish, Chattogram',
+    phone: '01700-901010',
+    distanceKm: 3.4,
+    supportedConcerns: [
+      'severe_chest_pain',
+      'stroke_warning',
+      'severe_accident_trauma',
+      'skin_problems',
+      'dental_problems',
+      'eye_problems',
+      'pregnancy_routine',
+      'general_non_urgent',
+    ],
+    departmentsEn: ['24/7 Cardiac & Trauma ER', 'Neurology', 'Dermatology', 'Dental & Eye Units'],
+    departmentsBn: ['২৪/৭ কার্ডিয়াক ও ট্রমা জরুরি', 'নিউরোলজি', 'চর্মরোগ', 'ডেন্টাল ও চক্ষু ইউনিট'],
+    facilitiesEn: ['24/7 Emergency & Trauma', 'ICU/CCU/NICU', 'All Major Specialty Departments'],
+    facilitiesBn: ['২৪/৭ জরুরি ও ট্রমা', 'আইসিইউ/সিসিইউ/এনআইসিইউ', 'সকল প্রধান বিশেষজ্ঞ বিভাগ'],
+    estimatedVisitCostBdt: 50,
+    hasFreeOrSubsidizedCare: true,
+    costSummaryEn: '10–50 BDT Govt ticket • Free/subsidized emergency & specialty beds',
+    costSummaryBn: '১০–৫০ টাকা সরকারি টিকিট • বিনামূল্যে/ভর্তুকিযুক্ত জরুরি ও বিশেষায়িত বেড',
+    availabilitySummaryEn: '24/7 Emergency Open • Live beds synced via ShasthoSetu',
+    availabilitySummaryBn: '২৪/৭ জরুরি বিভাগ খোলা • লাইভ বেড সিঙ্ক সক্রিয়',
+    emergency24x7: true,
+    linkedHospitalId: 'hosp-cmch',
+  },
+];
+
+/**
+ * Pure deterministic Round 1 static evaluator for Feature 3:
+ * Preliminary Healthcare Guidance Engine.
+ * Evaluates 6 transparent factors (Specialty, Facilities, Location, Cost,
+ * Live Availability, and Clinical Urgency) and explains WHY each institution
+ * fits — never a bare ranking or arbitrary % score.
+ */
+export function evaluateHealthcareGuidance(
+  input: GuidanceEvaluationInput
+): GuidanceRecommendation[] {
+  const { concernId, district, maxBudgetBdt, triageAssessment, liveHospitals } = input;
+  const category =
+    GUIDANCE_ROUTING_CATEGORIES.find((c) => c.id === concernId) ??
+    GUIDANCE_ROUTING_CATEGORIES[0];
+
+  const matchingInstitutions = GUIDANCE_INSTITUTIONS.filter((inst) =>
+    inst.supportedConcerns.includes(concernId)
+  );
+
+  const effectiveUrgencyEmergency =
+    category.urgencyTier === 'emergency' || triageAssessment?.urgency === 'emergency';
+
+  const hospitalById = new Map<string, Hospital>();
+  liveHospitals.forEach((h) => hospitalById.set(h.id, h));
+
+  const results: GuidanceRecommendation[] = matchingInstitutions.map((inst) => {
+    const linked = inst.linkedHospitalId ? hospitalById.get(inst.linkedHospitalId) : undefined;
+    const isDistrictMatch = district === 'All' || inst.district === district;
+    const withinBudget =
+      inst.estimatedVisitCostBdt <= maxBudgetBdt || inst.hasFreeOrSubsidizedCare;
+
+    const liveVacantBeds = linked?.vacantBeds;
+    const liveFreeBeds = linked?.freeSubsidizedBeds;
+    const liveIcuBeds = linked?.icuAvailable;
+    const liveLastUpdated = linked?.lastUpdated;
+
+    const hasLiveCapacity = linked
+      ? effectiveUrgencyEmergency
+        ? linked.icuAvailable > 0 || linked.ccuAvailable > 0 || linked.vacantBeds > 0
+        : linked.vacantBeds > 0 || linked.freeSubsidizedBeds > 0
+      : true;
+
+    const urgencyMatched = effectiveUrgencyEmergency ? inst.emergency24x7 : true;
+
+    const reasons: GuidanceReasonItem[] = [
+      {
+        factor: 'specialty',
+        labelEn: 'Medical Specialty',
+        labelBn: 'চিকিৎসা বিশেষজ্ঞতা',
+        detailEn: `Dedicated ${category.specialtyEn} (${inst.departmentsEn.slice(0, 2).join(', ')})`,
+        detailBn: `নির্ধারিত ${category.specialtyBn} (${inst.departmentsBn.slice(0, 2).join(', ')})`,
+        matched: true,
+      },
+      {
+        factor: 'facilities',
+        labelEn: 'Hospital Facilities',
+        labelBn: 'হাসপাতাল সুবিধা',
+        detailEn: inst.facilitiesEn.slice(0, 3).join(' • '),
+        detailBn: inst.facilitiesBn.slice(0, 3).join(' • '),
+        matched: true,
+      },
+      {
+        factor: 'location',
+        labelEn: 'Location & Access',
+        labelBn: 'অবস্থান ও দূরত্ব',
+        detailEn: isDistrictMatch
+          ? `${inst.area}, ${inst.district} (~${inst.distanceKm} km from center)`
+          : `National/regional referral in ${inst.district} (${inst.area})`,
+        detailBn: isDistrictMatch
+          ? `${inst.area}, ${inst.district} (প্রায় ${inst.distanceKm} কিমি)`
+          : `${inst.district} রেফারেল কেন্দ্র (${inst.area})`,
+        matched: isDistrictMatch,
+      },
+      {
+        factor: 'cost',
+        labelEn: 'Cost & Subsidies',
+        labelBn: 'খরচ ও ভর্তুকি',
+        detailEn: withinBudget
+          ? `${inst.costSummaryEn}`
+          : `Estimated ~${inst.estimatedVisitCostBdt} BDT (above ${maxBudgetBdt} BDT filter)`,
+        detailBn: withinBudget
+          ? `${inst.costSummaryBn}`
+          : `আনুমানিক ~${inst.estimatedVisitCostBdt} টাকা (${maxBudgetBdt} টাকা বাজেটের বেশি)`,
+        matched: withinBudget,
+      },
+      {
+        factor: 'availability',
+        labelEn: 'Live Availability',
+        labelBn: 'লাইভ প্রাপ্যতা',
+        detailEn: linked
+          ? `Live synced (${linked.lastUpdated}): ${linked.vacantBeds} vacant, ${linked.freeSubsidizedBeds} free/subsidized, ${linked.icuAvailable} ICU`
+          : inst.availabilitySummaryEn,
+        detailBn: linked
+          ? `লাইভ সিঙ্ক (${linked.lastUpdated}): ${linked.vacantBeds} খালি, ${linked.freeSubsidizedBeds} ফ্রি/ভর্তুকি, ${linked.icuAvailable} আইসিইউ`
+          : inst.availabilitySummaryBn,
+        matched: hasLiveCapacity,
+      },
+      {
+        factor: 'urgency',
+        labelEn: 'Clinical Urgency Fit',
+        labelBn: 'জরুরিতার সামঞ্জস্য',
+        detailEn: effectiveUrgencyEmergency
+          ? inst.emergency24x7
+            ? '24/7 Emergency intake ready — matches immediate urgent/emergency routing'
+            : 'Daytime OPD only — use 24/7 Emergency unit for acute danger signs'
+          : triageAssessment
+            ? `Aligned with active Health Risk Bar tier (${triageAssessment.labelEn})`
+            : `Appropriate for ${category.urgencyTier === 'urgent' ? 'same-day urgent' : 'scheduled specialty'} care`,
+        detailBn: effectiveUrgencyEmergency
+          ? inst.emergency24x7
+            ? '২৪/৭ জরুরি বিভাগ প্রস্তুত — তাৎক্ষণিক জরুরি রাউটিংয়ের উপযুক্ত'
+            : 'শুধু দিনের আউটডোর — জরুরি বিপদচিহ্নে ২৪/৭ জরুরি বিভাগ বেছে নিন'
+          : triageAssessment
+            ? `সক্রিয় হেলথ রিস্ক বার স্তরের (${triageAssessment.labelBn}) সাথে সামঞ্জস্যপূর্ণ`
+            : `${category.urgencyTier === 'urgent' ? 'আজকের আর্জেন্ট' : 'নির্ধারিত বিশেষজ্ঞ'} সেবার উপযুক্ত`,
+        matched: urgencyMatched,
+      },
+    ];
+
+    const matchedCount = reasons.filter((r) => r.matched).length;
+    const matchTierLabelEn =
+      matchedCount === 6
+        ? 'Primary Recommended Destination'
+        : matchedCount >= 5
+          ? 'Strong Specialty Match'
+          : 'Regional Referral Alternative';
+    const matchTierLabelBn =
+      matchedCount === 6
+        ? 'প্রধান সুপারিশকৃত কেন্দ্র'
+        : matchedCount >= 5
+          ? 'উপযুক্ত বিশেষজ্ঞ কেন্দ্র'
+          : 'আঞ্চলিক রেফারেল বিকল্প';
+
+    return {
+      institution: inst,
+      liveVacantBeds,
+      liveFreeBeds,
+      liveIcuBeds,
+      liveLastUpdated,
+      reasons,
+      withinBudget,
+      matchTierLabelEn,
+      matchTierLabelBn,
+    };
+  });
+
+  // Sort deterministically by clinical & access priority (never an opaque score)
+  return results.sort((a, b) => {
+    const aDist = district === 'All' || a.institution.district === district ? 1 : 0;
+    const bDist = district === 'All' || b.institution.district === district ? 1 : 0;
+    if (aDist !== bDist) return bDist - aDist;
+
+    const aUrg = effectiveUrgencyEmergency ? (a.institution.emergency24x7 ? 1 : 0) : 1;
+    const bUrg = effectiveUrgencyEmergency ? (b.institution.emergency24x7 ? 1 : 0) : 1;
+    if (aUrg !== bUrg) return bUrg - aUrg;
+
+    const aSpec = a.institution.institutionType === 'Specialized National Institute' ? 1 : 0;
+    const bSpec = b.institution.institutionType === 'Specialized National Institute' ? 1 : 0;
+    if (aSpec !== bSpec) return bSpec - aSpec;
+
+    if (a.withinBudget !== b.withinBudget) return a.withinBudget ? -1 : 1;
+    return a.institution.distanceKm - b.institution.distanceKm;
+  });
+}
+
+
+
