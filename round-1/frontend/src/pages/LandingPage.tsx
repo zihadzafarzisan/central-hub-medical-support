@@ -56,6 +56,9 @@ const LandingPage: React.FC = () => {
     (sum, p) => sum + p.medicines.filter((m) => m.stockStatus !== 'Out of Stock').length,
     0
   );
+  const verifiedPharmaciesCount = pharmacies.filter(
+    (p) => p.verificationStatus === 'Verified'
+  ).length;
   const activeAlertDistricts = SURVEILLANCE_DISTRICTS.filter((d) => d.riskLevel === 'Alert').length;
 
   const challenges = [
@@ -224,17 +227,17 @@ const LandingPage: React.FC = () => {
     },
     {
       id: 'medicines',
-      badgeEn: 'Price & Stock Transparency',
-      badgeBn: 'দাম ও মজুত স্বচ্ছতা',
-      titleEn: 'Medicine & Diagnostic Finder',
-      titleBn: 'ওষুধ ও ডায়াগনস্টিক ফাইন্ডার',
+      badgeEn: 'Feature 5 • 9-Point Safety Screen',
+      badgeBn: 'ফিচার ৫ • ৯-ধাপ নিরাপদ যাচাই',
+      titleEn: 'Nearest Medicine Shop, Safety Screening & Diagnostics',
+      titleBn: 'নিকটস্থ ফার্মেসি, নিরাপদ ওষুধ যাচাই ও ডায়াগনস্টিক',
       descEn:
-        'Search real-time pharmacy stock, compare lab test prices across Govt & NGO centers, reserve medicines, and preview Prescription OCR.',
+        'Find nearby pharmacies sorted by stock, price, distance & DGDA verification (manual search or prescription upload), run 9-point Medication Safety Screening (Rx, allergies, age, interactions, conditions, pregnancy, generics, expiry & pharmacy verification), and compare lab prices.',
       descBn:
-        'ফার্মেসিতে ওষুধের লাইভ মজুত, ল্যাব টেস্টের মূল্য তুলনা, ওষুধ রিজার্ভ এবং প্রেসক্রিপশন ওসিআর প্রিভিউ দেখুন।',
+        'মজুত, দাম, দূরত্ব ও ডিজিডিএ যাচাইয়ের ভিত্তিতে নিকটস্থ ফার্মেসি খুঁজুন (সার্চ বা প্রেসক্রিপশন আপলোড), ৯-ধাপের নিরাপদ ওষুধ যাচাই (অ্যালার্জি, বয়স, মিথস্ক্রিয়া, গর্ভাবস্থা, মেয়াদ ও ফার্মেসি যাচাই) করুন এবং ল্যাব টেস্টের মূল্য তুলনা করুন।',
       statText: t(
-        `${totalInStockMeds} Meds Available • ${pharmacies.length} Pharmacies`,
-        `${totalInStockMeds}টি ওষুধ • ${pharmacies.length}টি ফার্মেসি`
+        `9 Safety Checks • ${verifiedPharmaciesCount}/${pharmacies.length} Verified Shops`,
+        `৯টি নিরাপত্তা যাচাই • ${verifiedPharmaciesCount}/${pharmacies.length}টি যাচাইকৃত ফার্মেসি`
       ),
       icon: Pill,
       accentClasses: 'bg-sky-50 text-sky-700 border-sky-200',

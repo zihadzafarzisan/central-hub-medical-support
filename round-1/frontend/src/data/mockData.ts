@@ -21,11 +21,17 @@ import {
   Hospital,
   IncomeTier,
   Language,
+  MedicationSafetyReference,
+  MedicationSafetyScreeningResult,
+  MedicineItem,
   PatientDiagnosticRecord,
   PatientRecord,
+  PatientScreeningProfile,
   Pharmacy,
   PictorialInstruction,
+  PrescriptionOcrSample,
   RegionalDialectOption,
+  SafetyCheckResult,
   SubsidyProgram,
   SurveillanceDistrict,
   SurveillanceTrendPoint,
@@ -720,6 +726,12 @@ export const INITIAL_PHARMACIES: Pharmacy[] = [
     distanceKm: 1.4,
     lastUpdated: '3 mins ago',
     verifiedLicense: 'DGDA-MP-1042',
+    verificationStatus: 'Verified',
+    verifiedDate: '2026-11-12',
+    verificationNoteEn:
+      'DGDA Grade-A Model Pharmacy with on-duty registered pharmacist, temperature-controlled storage, and valid retail drug license.',
+    verificationNoteBn:
+      'ডিজিডিএ গ্রেড-এ মডেল ফার্মেসি — নিবন্ধিত ফার্মাসিস্ট, তাপমাত্রা-নিয়ন্ত্রিত সংরক্ষণ ও বৈধ ড্রাগ লাইসেন্স রয়েছে।',
     medicines: [
       {
         id: 'med-dh1-napa',
@@ -734,6 +746,9 @@ export const INITIAL_PHARMACIES: Pharmacy[] = [
         stockStatus: 'In Stock',
         quantityUnits: 140,
         prescriptionRequired: false,
+        batchNumber: 'NPX-2604A',
+        expiryDate: '2028-04-30',
+        expiryStatus: 'Valid',
       },
       {
         id: 'med-dh1-ors',
@@ -748,6 +763,9 @@ export const INITIAL_PHARMACIES: Pharmacy[] = [
         stockStatus: 'In Stock',
         quantityUnits: 85,
         prescriptionRequired: false,
+        batchNumber: 'ORS-2602B',
+        expiryDate: '2028-02-28',
+        expiryStatus: 'Valid',
       },
       {
         id: 'med-dh1-seclo',
@@ -762,6 +780,9 @@ export const INITIAL_PHARMACIES: Pharmacy[] = [
         stockStatus: 'In Stock',
         quantityUnits: 92,
         prescriptionRequired: true,
+        batchNumber: 'SEC-2511C',
+        expiryDate: '2027-11-30',
+        expiryStatus: 'Valid',
       },
       {
         id: 'med-dh1-bizoran',
@@ -776,6 +797,111 @@ export const INITIAL_PHARMACIES: Pharmacy[] = [
         stockStatus: 'Low Stock',
         quantityUnits: 8,
         prescriptionRequired: true,
+        batchNumber: 'BIZ-2501-NEAR',
+        expiryDate: '2027-01-15',
+        expiryStatus: 'Expiring Soon',
+      },
+      {
+        id: 'med-dh1-moxacil',
+        name: 'Moxacil 500mg',
+        genericName: 'Amoxicillin 500mg',
+        strength: '500mg',
+        packUnit: 'Strip of 10 capsules',
+        category: 'Antibiotic (Penicillin)',
+        priceBdt: 75,
+        genericAlternativeName: 'Tycil 500mg (Beximco)',
+        genericAlternativePriceBdt: 66,
+        stockStatus: 'In Stock',
+        quantityUnits: 120,
+        prescriptionRequired: true,
+        batchNumber: 'MOX-2603D',
+        expiryDate: '2028-03-31',
+        expiryStatus: 'Valid',
+      },
+      {
+        id: 'med-dh1-ciprocin',
+        name: 'Ciprocin 500mg',
+        genericName: 'Ciprofloxacin 500mg',
+        strength: '500mg',
+        packUnit: 'Strip of 10 tablets',
+        category: 'Antibiotic (Fluoroquinolone)',
+        priceBdt: 150,
+        genericAlternativeName: 'Neofloxin 500mg (Beximco)',
+        genericAlternativePriceBdt: 130,
+        stockStatus: 'In Stock',
+        quantityUnits: 64,
+        prescriptionRequired: true,
+        batchNumber: 'CIP-2606F',
+        expiryDate: '2028-06-30',
+        expiryStatus: 'Valid',
+      },
+      {
+        id: 'med-dh1-ibuprofen',
+        name: 'Reumafen 400mg',
+        genericName: 'Ibuprofen 400mg',
+        strength: '400mg',
+        packUnit: 'Strip of 10 tablets',
+        category: 'Pain & Inflammation (NSAID)',
+        priceBdt: 35,
+        genericAlternativeName: 'Inflam 400mg (Acme)',
+        genericAlternativePriceBdt: 28,
+        stockStatus: 'In Stock',
+        quantityUnits: 96,
+        prescriptionRequired: false,
+        batchNumber: 'IBU-2510E',
+        expiryDate: '2027-10-31',
+        expiryStatus: 'Valid',
+      },
+      {
+        id: 'med-dh1-zimax',
+        name: 'Zimax 500mg',
+        genericName: 'Azithromycin 500mg',
+        strength: '500mg',
+        packUnit: 'Strip of 6 tablets',
+        category: 'Antibiotic (Macrolide)',
+        priceBdt: 210,
+        genericAlternativeName: 'Azithrocin 500mg (Beximco)',
+        genericAlternativePriceBdt: 185,
+        stockStatus: 'In Stock',
+        quantityUnits: 54,
+        prescriptionRequired: true,
+        batchNumber: 'ZMX-2605G',
+        expiryDate: '2028-05-31',
+        expiryStatus: 'Valid',
+      },
+      {
+        id: 'med-dh1-amlocard',
+        name: 'Amlocard 5mg',
+        genericName: 'Amlodipine 5mg',
+        strength: '5mg',
+        packUnit: 'Strip of 10 tablets',
+        category: 'Cardiac / Hypertension',
+        priceBdt: 50,
+        genericAlternativeName: 'Camlodin 5mg (Square)',
+        genericAlternativePriceBdt: 42,
+        stockStatus: 'In Stock',
+        quantityUnits: 105,
+        prescriptionRequired: true,
+        batchNumber: 'AML-2601H',
+        expiryDate: '2028-01-31',
+        expiryStatus: 'Valid',
+      },
+      {
+        id: 'med-dh1-sultolin',
+        name: 'Sultolin Inhaler',
+        genericName: 'Salbutamol 100mcg Inhaler',
+        strength: '100mcg/puff',
+        packUnit: '200 metered doses canister',
+        category: 'Respiratory / Asthma',
+        priceBdt: 165,
+        genericAlternativeName: 'Azmasol Inhaler (Beximco)',
+        genericAlternativePriceBdt: 145,
+        stockStatus: 'In Stock',
+        quantityUnits: 42,
+        prescriptionRequired: true,
+        batchNumber: 'SUL-2607K',
+        expiryDate: '2028-07-31',
+        expiryStatus: 'Valid',
       },
     ],
   },
@@ -792,6 +918,12 @@ export const INITIAL_PHARMACIES: Pharmacy[] = [
     distanceKm: 2.9,
     lastUpdated: '6 mins ago',
     verifiedLicense: 'DGDA-PH-3318',
+    verificationStatus: 'Verified',
+    verifiedDate: '2026-10-28',
+    verificationNoteEn:
+      'DGDA-licensed community pharmacy verified for essential medicine dispensing; batch-level expiry checks enforced.',
+    verificationNoteBn:
+      'ডিজিডিএ লাইসেন্সপ্রাপ্ত কমিউনিটি ফার্মেসি — ব্যাচ-ভিত্তিক মেয়াদ যাচাই চালু রয়েছে।',
     medicines: [
       {
         id: 'med-dh2-napa',
@@ -806,6 +938,9 @@ export const INITIAL_PHARMACIES: Pharmacy[] = [
         stockStatus: 'In Stock',
         quantityUnits: 64,
         prescriptionRequired: false,
+        batchNumber: 'NPX-2603M',
+        expiryDate: '2028-03-15',
+        expiryStatus: 'Valid',
       },
       {
         id: 'med-dh2-comet',
@@ -820,6 +955,9 @@ export const INITIAL_PHARMACIES: Pharmacy[] = [
         stockStatus: 'In Stock',
         quantityUnits: 110,
         prescriptionRequired: true,
+        batchNumber: 'CMT-2605A',
+        expiryDate: '2028-05-31',
+        expiryStatus: 'Valid',
       },
       {
         id: 'med-dh2-monas',
@@ -834,6 +972,9 @@ export const INITIAL_PHARMACIES: Pharmacy[] = [
         stockStatus: 'In Stock',
         quantityUnits: 45,
         prescriptionRequired: true,
+        batchNumber: 'MNS-2512B',
+        expiryDate: '2027-12-31',
+        expiryStatus: 'Valid',
       },
       {
         id: 'med-dh2-atova',
@@ -848,6 +989,132 @@ export const INITIAL_PHARMACIES: Pharmacy[] = [
         stockStatus: 'Out of Stock',
         quantityUnits: 0,
         prescriptionRequired: true,
+        batchNumber: 'ATV-2509C',
+        expiryDate: '2027-09-30',
+        expiryStatus: 'Valid',
+      },
+      {
+        id: 'med-dh2-ciprocin-expired',
+        name: 'Ciprocin 500mg',
+        genericName: 'Ciprofloxacin 500mg',
+        strength: '500mg',
+        packUnit: 'Strip of 10 tablets',
+        category: 'Antibiotic (Fluoroquinolone)',
+        priceBdt: 145,
+        genericAlternativeName: 'Neofloxin 500mg (Beximco)',
+        genericAlternativePriceBdt: 128,
+        stockStatus: 'In Stock',
+        quantityUnits: 18,
+        prescriptionRequired: true,
+        batchNumber: 'CIP-2409-EXP',
+        expiryDate: '2026-09-30',
+        expiryStatus: 'Expired',
+      },
+      {
+        id: 'med-dh2-naprox',
+        name: 'Naprox 500mg',
+        genericName: 'Naproxen 500mg',
+        strength: '500mg',
+        packUnit: 'Strip of 10 tablets',
+        category: 'Pain & Inflammation (NSAID)',
+        priceBdt: 110,
+        genericAlternativeName: 'Naprosyn 500mg (Radiant)',
+        genericAlternativePriceBdt: 95,
+        stockStatus: 'In Stock',
+        quantityUnits: 50,
+        prescriptionRequired: true,
+        batchNumber: 'NPR-2511D',
+        expiryDate: '2027-11-30',
+        expiryStatus: 'Valid',
+      },
+      {
+        id: 'med-dh2-folison',
+        name: 'Folison (Iron + Folic Acid)',
+        genericName: 'Ferrous Fumarate + Folic Acid',
+        strength: '200mg + 400mcg',
+        packUnit: 'Strip of 15 tablets',
+        category: 'Maternal Care',
+        priceBdt: 30,
+        genericAlternativeName: 'G-Iron Plus (GK Pharma)',
+        genericAlternativePriceBdt: 24,
+        stockStatus: 'In Stock',
+        quantityUnits: 130,
+        prescriptionRequired: false,
+        batchNumber: 'FOL-2604E',
+        expiryDate: '2028-04-30',
+        expiryStatus: 'Valid',
+      },
+    ],
+  },
+  {
+    id: 'ph-dhaka-unverified-demo',
+    name: 'Unregistered Roadside Medicine Corner (Demo Unverified)',
+    nameBn: 'অনিবন্ধিত রাস্তার পাশের ওষুধের দোকান (ডেমো অযাচাইকৃত)',
+    district: 'Dhaka',
+    area: 'Kamrangirchar Bazar Rd, Dhaka',
+    address: 'Temporary Roadside Stall #4, Kamrangirchar, Dhaka (Unregistered Demo)',
+    phone: '01700-000999 (Unverified Demo)',
+    openingHours: 'Unverified / Irregular',
+    is24Hours: false,
+    distanceKm: 0.9,
+    lastUpdated: 'Unverified self-listing',
+    verifiedLicense: 'UNVERIFIED — No DGDA License on File',
+    verificationStatus: 'Unverified',
+    verificationNoteEn:
+      'WARNING: No valid DGDA Model Pharmacy or retail drug license on file. Storage conditions and product authenticity are unverified. Dispensing/reservation via ShasthoSetu is blocked.',
+    verificationNoteBn:
+      'সতর্কতা: বৈধ ডিজিডিএ মডেল ফার্মেসি বা খুচরা ড্রাগ লাইসেন্স নথিভুক্ত নেই। সংরক্ষণ মান ও ওষুধের বিশুদ্ধতা অযাচাইকৃত। স্বাস্থ্যসেতুর মাধ্যমে রিজার্ভেশন বন্ধ রাখা হয়েছে।',
+    medicines: [
+      {
+        id: 'med-unv-napa',
+        name: 'Napa Extend',
+        genericName: 'Paracetamol 665mg',
+        strength: '665mg',
+        packUnit: 'Strip of 12 tablets',
+        category: 'Fever & Pain',
+        priceBdt: 20,
+        genericAlternativeName: 'Ace XR 665mg (Square)',
+        genericAlternativePriceBdt: 19,
+        stockStatus: 'In Stock',
+        quantityUnits: 40,
+        prescriptionRequired: false,
+        batchNumber: 'UNV-2511X',
+        expiryDate: '2027-11-30',
+        expiryStatus: 'Valid',
+      },
+      {
+        id: 'med-unv-moxacil',
+        name: 'Moxacil 500mg',
+        genericName: 'Amoxicillin 500mg',
+        strength: '500mg',
+        packUnit: 'Strip of 10 capsules',
+        category: 'Antibiotic (Penicillin)',
+        priceBdt: 68,
+        genericAlternativeName: 'Tycil 500mg (Beximco)',
+        genericAlternativePriceBdt: 62,
+        stockStatus: 'In Stock',
+        quantityUnits: 28,
+        prescriptionRequired: true,
+        batchNumber: 'UNV-2508Y',
+        expiryDate: '2027-08-15',
+        expiryStatus: 'Valid',
+      },
+      {
+        id: 'med-unv-ibuprofen-exp',
+        name: 'Reumafen 400mg',
+        genericName: 'Ibuprofen 400mg',
+        strength: '400mg',
+        packUnit: 'Strip of 10 tablets',
+        category: 'Pain & Inflammation (NSAID)',
+        priceBdt: 28,
+        genericAlternativeName: 'Inflam 400mg (Acme)',
+        genericAlternativePriceBdt: 25,
+        stockStatus: 'In Stock',
+        quantityUnits: 14,
+        prescriptionRequired: false,
+        batchNumber: 'IBU-2408-EXP',
+        expiryDate: '2026-08-31',
+        expiryStatus: 'Expired',
       },
     ],
   },
@@ -864,6 +1131,12 @@ export const INITIAL_PHARMACIES: Pharmacy[] = [
     distanceKm: 1.6,
     lastUpdated: '4 mins ago',
     verifiedLicense: 'DGDA-MP-2091',
+    verificationStatus: 'Verified',
+    verifiedDate: '2026-11-05',
+    verificationNoteEn:
+      'DGDA-verified charitable hospital pharmacy with licensed pharmacist oversight and subsidized essential medicines.',
+    verificationNoteBn:
+      'ডিজিডিএ যাচাইকৃত দাতব্য হাসপাতাল ফার্মেসি — নিবন্ধিত ফার্মাসিস্ট ও সাশ্রয়ী প্রয়োজনীয় ওষুধ সরবরাহ।',
     medicines: [
       {
         id: 'med-sv-folison',
@@ -878,6 +1151,9 @@ export const INITIAL_PHARMACIES: Pharmacy[] = [
         stockStatus: 'In Stock',
         quantityUnits: 200,
         prescriptionRequired: false,
+        batchNumber: 'FOL-2605S',
+        expiryDate: '2028-05-31',
+        expiryStatus: 'Valid',
       },
       {
         id: 'med-sv-calbo',
@@ -892,6 +1168,9 @@ export const INITIAL_PHARMACIES: Pharmacy[] = [
         stockStatus: 'In Stock',
         quantityUnits: 52,
         prescriptionRequired: false,
+        batchNumber: 'CLB-2602S',
+        expiryDate: '2028-02-28',
+        expiryStatus: 'Valid',
       },
       {
         id: 'med-sv-ors',
@@ -906,6 +1185,60 @@ export const INITIAL_PHARMACIES: Pharmacy[] = [
         stockStatus: 'In Stock',
         quantityUnits: 160,
         prescriptionRequired: false,
+        batchNumber: 'ORS-2606S',
+        expiryDate: '2028-06-30',
+        expiryStatus: 'Valid',
+      },
+      {
+        id: 'med-sv-moxacil',
+        name: 'Moxacil 500mg',
+        genericName: 'Amoxicillin 500mg',
+        strength: '500mg',
+        packUnit: 'Strip of 10 capsules',
+        category: 'Antibiotic (Penicillin)',
+        priceBdt: 70,
+        genericAlternativeName: 'G-Amox 500mg (GK Pharma)',
+        genericAlternativePriceBdt: 58,
+        stockStatus: 'In Stock',
+        quantityUnits: 88,
+        prescriptionRequired: true,
+        batchNumber: 'MOX-2601S',
+        expiryDate: '2028-01-31',
+        expiryStatus: 'Valid',
+      },
+      {
+        id: 'med-sv-ibuprofen',
+        name: 'Reumafen 400mg',
+        genericName: 'Ibuprofen 400mg',
+        strength: '400mg',
+        packUnit: 'Strip of 10 tablets',
+        category: 'Pain & Inflammation (NSAID)',
+        priceBdt: 32,
+        genericAlternativeName: 'G-Profen 400mg (GK Pharma)',
+        genericAlternativePriceBdt: 25,
+        stockStatus: 'In Stock',
+        quantityUnits: 74,
+        prescriptionRequired: false,
+        batchNumber: 'IBU-2509S',
+        expiryDate: '2027-09-30',
+        expiryStatus: 'Valid',
+      },
+      {
+        id: 'med-sv-napa',
+        name: 'Napa Extend',
+        genericName: 'Paracetamol 665mg',
+        strength: '665mg',
+        packUnit: 'Strip of 12 tablets',
+        category: 'Fever & Pain',
+        priceBdt: 23,
+        genericAlternativeName: 'G-Paracetamol XR 665mg',
+        genericAlternativePriceBdt: 19,
+        stockStatus: 'In Stock',
+        quantityUnits: 118,
+        prescriptionRequired: false,
+        batchNumber: 'NPX-2603S',
+        expiryDate: '2028-03-31',
+        expiryStatus: 'Valid',
       },
     ],
   },
@@ -922,6 +1255,12 @@ export const INITIAL_PHARMACIES: Pharmacy[] = [
     distanceKm: 1.9,
     lastUpdated: '5 mins ago',
     verifiedLicense: 'DGDA-MP-4410',
+    verificationStatus: 'Verified',
+    verifiedDate: '2026-11-01',
+    verificationNoteEn:
+      'DGDA-verified Model Pharmacy in Kandirpar with licensed pharmacist dispensing review.',
+    verificationNoteBn:
+      'কান্দিরপাড়ের ডিজিডিএ যাচাইকৃত মডেল ফার্মেসি — নিবন্ধিত ফার্মাসিস্ট তত্ত্বাবধান।',
     medicines: [
       {
         id: 'med-cm-napa',
@@ -936,6 +1275,9 @@ export const INITIAL_PHARMACIES: Pharmacy[] = [
         stockStatus: 'Low Stock',
         quantityUnits: 9,
         prescriptionRequired: false,
+        batchNumber: 'NPX-2501-NEAR',
+        expiryDate: '2027-01-12',
+        expiryStatus: 'Expiring Soon',
       },
       {
         id: 'med-cm-comet',
@@ -950,6 +1292,9 @@ export const INITIAL_PHARMACIES: Pharmacy[] = [
         stockStatus: 'In Stock',
         quantityUnits: 75,
         prescriptionRequired: true,
+        batchNumber: 'CMT-2604C',
+        expiryDate: '2028-04-30',
+        expiryStatus: 'Valid',
       },
       {
         id: 'med-cm-seclo',
@@ -964,6 +1309,60 @@ export const INITIAL_PHARMACIES: Pharmacy[] = [
         stockStatus: 'In Stock',
         quantityUnits: 88,
         prescriptionRequired: true,
+        batchNumber: 'SEC-2601C',
+        expiryDate: '2028-01-31',
+        expiryStatus: 'Valid',
+      },
+      {
+        id: 'med-cm-sultolin',
+        name: 'Sultolin Inhaler',
+        genericName: 'Salbutamol 100mcg Inhaler',
+        strength: '100mcg/puff',
+        packUnit: '200 metered doses canister',
+        category: 'Respiratory / Asthma',
+        priceBdt: 162,
+        genericAlternativeName: 'Azmasol Inhaler (Beximco)',
+        genericAlternativePriceBdt: 145,
+        stockStatus: 'In Stock',
+        quantityUnits: 29,
+        prescriptionRequired: true,
+        batchNumber: 'SUL-2605C',
+        expiryDate: '2028-05-31',
+        expiryStatus: 'Valid',
+      },
+      {
+        id: 'med-cm-ibuprofen',
+        name: 'Reumafen 400mg',
+        genericName: 'Ibuprofen 400mg',
+        strength: '400mg',
+        packUnit: 'Strip of 10 tablets',
+        category: 'Pain & Inflammation (NSAID)',
+        priceBdt: 34,
+        genericAlternativeName: 'Inflam 400mg (Acme)',
+        genericAlternativePriceBdt: 28,
+        stockStatus: 'In Stock',
+        quantityUnits: 62,
+        prescriptionRequired: false,
+        batchNumber: 'IBU-2510C',
+        expiryDate: '2027-10-31',
+        expiryStatus: 'Valid',
+      },
+      {
+        id: 'med-cm-zimax',
+        name: 'Zimax 500mg',
+        genericName: 'Azithromycin 500mg',
+        strength: '500mg',
+        packUnit: 'Strip of 6 tablets',
+        category: 'Antibiotic (Macrolide)',
+        priceBdt: 205,
+        genericAlternativeName: 'Azithrocin 500mg (Beximco)',
+        genericAlternativePriceBdt: 185,
+        stockStatus: 'In Stock',
+        quantityUnits: 37,
+        prescriptionRequired: true,
+        batchNumber: 'ZMX-2603C',
+        expiryDate: '2028-03-31',
+        expiryStatus: 'Valid',
       },
     ],
   },
@@ -980,6 +1379,12 @@ export const INITIAL_PHARMACIES: Pharmacy[] = [
     distanceKm: 1.2,
     lastUpdated: '8 mins ago',
     verifiedLicense: 'DGDA-PH-5120',
+    verificationStatus: 'Verified',
+    verifiedDate: '2026-10-19',
+    verificationNoteEn:
+      'DGDA-verified 24-hour pharmacy serving Rangpur Medical More with licensed pharmacist review.',
+    verificationNoteBn:
+      'রংপুর মেডিকেল মোড়ে ডিজিডিএ যাচাইকৃত ২৪ ঘণ্টার ফার্মেসি।',
     medicines: [
       {
         id: 'med-rp-ors',
@@ -994,6 +1399,9 @@ export const INITIAL_PHARMACIES: Pharmacy[] = [
         stockStatus: 'In Stock',
         quantityUnits: 190,
         prescriptionRequired: false,
+        batchNumber: 'ORS-2605R',
+        expiryDate: '2028-05-31',
+        expiryStatus: 'Valid',
       },
       {
         id: 'med-rp-monas',
@@ -1008,6 +1416,43 @@ export const INITIAL_PHARMACIES: Pharmacy[] = [
         stockStatus: 'In Stock',
         quantityUnits: 34,
         prescriptionRequired: true,
+        batchNumber: 'MNS-2511R',
+        expiryDate: '2027-11-30',
+        expiryStatus: 'Valid',
+      },
+      {
+        id: 'med-rp-moxacil',
+        name: 'Moxacil 500mg',
+        genericName: 'Amoxicillin 500mg',
+        strength: '500mg',
+        packUnit: 'Strip of 10 capsules',
+        category: 'Antibiotic (Penicillin)',
+        priceBdt: 72,
+        genericAlternativeName: 'Tycil 500mg (Beximco)',
+        genericAlternativePriceBdt: 64,
+        stockStatus: 'In Stock',
+        quantityUnits: 76,
+        prescriptionRequired: true,
+        batchNumber: 'MOX-2602R',
+        expiryDate: '2028-02-28',
+        expiryStatus: 'Valid',
+      },
+      {
+        id: 'med-rp-amlocard',
+        name: 'Amlocard 5mg',
+        genericName: 'Amlodipine 5mg',
+        strength: '5mg',
+        packUnit: 'Strip of 10 tablets',
+        category: 'Cardiac / Hypertension',
+        priceBdt: 48,
+        genericAlternativeName: 'Camlodin 5mg (Square)',
+        genericAlternativePriceBdt: 40,
+        stockStatus: 'In Stock',
+        quantityUnits: 84,
+        prescriptionRequired: true,
+        batchNumber: 'AML-2604R',
+        expiryDate: '2028-04-30',
+        expiryStatus: 'Valid',
       },
     ],
   },
@@ -1024,6 +1469,12 @@ export const INITIAL_PHARMACIES: Pharmacy[] = [
     distanceKm: 2.1,
     lastUpdated: '10 mins ago',
     verifiedLicense: 'DGDA-PH-6204',
+    verificationStatus: 'Verified',
+    verifiedDate: '2026-11-08',
+    verificationNoteEn:
+      'DGDA-verified pharmacy adjacent to Sylhet Osmani Medical College with registered pharmacist review.',
+    verificationNoteBn:
+      'সিলেট ওসমানী মেডিকেল কলেজ সংলগ্ন ডিজিডিএ যাচাইকৃত ফার্মেসি।',
     medicines: [
       {
         id: 'med-sy-folison',
@@ -1038,6 +1489,9 @@ export const INITIAL_PHARMACIES: Pharmacy[] = [
         stockStatus: 'In Stock',
         quantityUnits: 95,
         prescriptionRequired: false,
+        batchNumber: 'FOL-2606Y',
+        expiryDate: '2028-06-30',
+        expiryStatus: 'Valid',
       },
       {
         id: 'med-sy-napa',
@@ -1052,6 +1506,60 @@ export const INITIAL_PHARMACIES: Pharmacy[] = [
         stockStatus: 'In Stock',
         quantityUnits: 112,
         prescriptionRequired: false,
+        batchNumber: 'NPX-2605Y',
+        expiryDate: '2028-05-31',
+        expiryStatus: 'Valid',
+      },
+      {
+        id: 'med-sy-comet',
+        name: 'Comet 500mg',
+        genericName: 'Metformin Hydrochloride 500mg',
+        strength: '500mg',
+        packUnit: 'Strip of 10 tablets',
+        category: 'Diabetes',
+        priceBdt: 40,
+        genericAlternativeName: 'Metfo 500mg (Beximco)',
+        genericAlternativePriceBdt: 35,
+        stockStatus: 'In Stock',
+        quantityUnits: 90,
+        prescriptionRequired: true,
+        batchNumber: 'CMT-2603Y',
+        expiryDate: '2028-03-31',
+        expiryStatus: 'Valid',
+      },
+      {
+        id: 'med-sy-ciprocin',
+        name: 'Ciprocin 500mg',
+        genericName: 'Ciprofloxacin 500mg',
+        strength: '500mg',
+        packUnit: 'Strip of 10 tablets',
+        category: 'Antibiotic (Fluoroquinolone)',
+        priceBdt: 148,
+        genericAlternativeName: 'Neofloxin 500mg (Beximco)',
+        genericAlternativePriceBdt: 130,
+        stockStatus: 'In Stock',
+        quantityUnits: 44,
+        prescriptionRequired: true,
+        batchNumber: 'CIP-2602Y',
+        expiryDate: '2028-02-28',
+        expiryStatus: 'Valid',
+      },
+      {
+        id: 'med-sy-atova',
+        name: 'Atova 10mg',
+        genericName: 'Atorvastatin 10mg',
+        strength: '10mg',
+        packUnit: 'Strip of 10 tablets',
+        category: 'Cardiac / Cholesterol',
+        priceBdt: 118,
+        genericAlternativeName: 'Lipicon 10mg (Renata)',
+        genericAlternativePriceBdt: 102,
+        stockStatus: 'In Stock',
+        quantityUnits: 60,
+        prescriptionRequired: true,
+        batchNumber: 'ATV-2601Y',
+        expiryDate: '2028-01-31',
+        expiryStatus: 'Valid',
       },
     ],
   },
@@ -1497,7 +2005,9 @@ export const INITIAL_PATIENTS: PatientRecord[] = [
     phoneOrGuardian: '01711-004821 (Husband: Karim Mia)',
     emergencyContact: '01711-004821',
     bloodGroup: 'B+',
-    knownAllergies: 'None reported',
+    knownAllergies: 'Penicillin (skin rash)',
+    isPregnant: true,
+    pregnancyWeeks: 28,
     chiefConcern: '7 months pregnant — routine prenatal ultrasound & iron supplementation referral',
     needCategory: 'maternal-prenatal',
     incomeTier: 'low',
@@ -1515,7 +2025,7 @@ export const INITIAL_PATIENTS: PatientRecord[] = [
       'Gonoshasthaya Samaj Vittik Medical Hospital',
       'Gonoshasthaya Diagnostic Center',
     ],
-    chronicConditions: ['Mild Pregnancy-Induced Anemia (Monitored)'],
+    chronicConditions: ['Mild Pregnancy-Induced Anemia (Monitored)', 'Pregnancy (28 weeks gestation)'],
     activeMedications: [
       {
         name: 'Folison (Iron 200mg + Folic Acid 400mcg)',
@@ -1616,7 +2126,8 @@ export const INITIAL_PATIENTS: PatientRecord[] = [
     phoneOrGuardian: '01812-004822 (Feature phone)',
     emergencyContact: '01812-009911',
     bloodGroup: 'O+',
-    knownAllergies: 'Sulfa drugs',
+    knownAllergies: 'Sulfa drugs, Penicillin',
+    isPregnant: false,
     chiefConcern: '3 days high fever with body ache — clinician advised Dengue NS1 + CBC screening',
     needCategory: 'fever-dengue',
     incomeTier: 'ultra-low',
@@ -1634,7 +2145,7 @@ export const INITIAL_PATIENTS: PatientRecord[] = [
       'Cumilla People’s Diagnostic Lab',
       'Cumilla Medical College Hospital',
     ],
-    chronicConditions: ['Seasonal Asthma (Mild)'],
+    chronicConditions: ['Seasonal Asthma (Mild)', 'Acute Dengue Fever (NS1 Positive — Day 4)'],
     activeMedications: [
       {
         name: 'Napa Extend (Paracetamol 665mg)',
@@ -1721,7 +2232,8 @@ export const INITIAL_PATIENTS: PatientRecord[] = [
     phoneOrGuardian: '01913-004823 (Son: Rubel)',
     emergencyContact: '01913-004823',
     bloodGroup: 'A+',
-    knownAllergies: 'Aspirin sensitivity',
+    knownAllergies: 'Aspirin / NSAID sensitivity',
+    isPregnant: false,
     chiefConcern: 'Follow-up for high blood pressure and mild chest tightness — ECG advised',
     needCategory: 'cardiac-checkup',
     incomeTier: 'low',
@@ -1740,7 +2252,7 @@ export const INITIAL_PATIENTS: PatientRecord[] = [
       'Dhaka Medical College Hospital (DMCH)',
       'Mugda Govt Public Diagnostic Lab',
     ],
-    chronicConditions: ['Stage 2 Hypertension', 'Dyslipidemia'],
+    chronicConditions: ['Stage 2 Hypertension', 'Dyslipidemia', 'Gastric Ulcer History'],
     activeMedications: [
       {
         name: 'Bizoran 5/20 (Amlodipine 5mg + Olmesartan 20mg)',
@@ -1866,6 +2378,7 @@ export const INITIAL_PATIENTS: PatientRecord[] = [
     emergencyContact: '01718-334911',
     bloodGroup: 'AB+',
     knownAllergies: 'None reported',
+    isPregnant: false,
     chiefConcern: 'Type 2 diabetes quarterly HbA1c review & inter-district specialist referral',
     needCategory: 'diabetes-followup',
     incomeTier: 'lower-middle',
@@ -1883,7 +2396,7 @@ export const INITIAL_PATIENTS: PatientRecord[] = [
       'Mugda Medical College & Hospital',
       'Dhaka Community Trust Diagnostics',
     ],
-    chronicConditions: ['Type 2 Diabetes Mellitus (4 years)'],
+    chronicConditions: ['Type 2 Diabetes Mellitus (4 years)', 'Mild GERD / Peptic Ulcer History'],
     activeMedications: [
       {
         name: 'Comet 500mg (Metformin HCl)',
@@ -2159,6 +2672,114 @@ export const SAMPLE_OCR_PRESCRIPTION = {
     },
   ],
 };
+
+export const PRESCRIPTION_OCR_SAMPLES: PrescriptionOcrSample[] = [
+  {
+    id: 'rx-fever-infection',
+    titleEn: 'Fever & Acute Infection Rx',
+    titleBn: 'জ্বর ও সংক্রমণ প্রেসক্রিপশন',
+    doctorName: 'Dr. Nusrat Jahan Chowdhury (MBBS, FCPS)',
+    bmdcReg: 'BMDC-A-54821',
+    hospital: 'Mugda Medical College & Hospital, Dhaka',
+    date: '2026-12-03 (Simulated Sample Rx)',
+    patientHintEn: 'Adult Febrile & Respiratory Follow-up (Verify Allergies & Original Rx)',
+    patientHintBn: 'প্রাপ্তবয়স্ক জ্বর ও শ্বাসতন্ত্র ফলো-আপ (অ্যালার্জি ও মূল প্রেসক্রিপশন যাচাই করুন)',
+    items: [
+      {
+        brandName: 'Napa Extend',
+        genericName: 'Paracetamol 665mg',
+        dosageNote: 'As written by physician on original Rx (for fever > 101°F)',
+        searchQuery: 'Napa Extend',
+      },
+      {
+        brandName: 'Moxacil 500mg',
+        genericName: 'Amoxicillin 500mg',
+        dosageNote: 'Rx-only antibiotic — verify Penicillin allergy & full prescribed course',
+        searchQuery: 'Moxacil',
+      },
+      {
+        brandName: 'Orsaline-N',
+        genericName: 'Oral Rehydration Salts (WHO Formula)',
+        dosageNote: 'Oral hydration support per physician advice',
+        searchQuery: 'Orsaline',
+      },
+      {
+        brandName: 'Seclo 20mg',
+        genericName: 'Omeprazole 20mg',
+        dosageNote: 'Rx gastro-protection per original prescription',
+        searchQuery: 'Seclo',
+      },
+    ],
+  },
+  {
+    id: 'rx-maternal-prenatal',
+    titleEn: 'Maternal Antenatal Care Rx',
+    titleBn: 'মাতৃত্বকালীন ও প্রসবপূর্ব প্রেসক্রিপশন',
+    doctorName: 'Dr. Farzana Akter (MBBS, FCPS — Obs & Gynae)',
+    bmdcReg: 'BMDC-A-61209',
+    hospital: 'Gonoshasthaya Samaj Vittik Medical Hospital, Savar',
+    date: '2026-12-01 (Simulated Sample Rx)',
+    patientHintEn: '28-Week Antenatal Routine Care (Pregnancy Safety Screening Enabled)',
+    patientHintBn: '২৮ সপ্তাহের প্রসবপূর্ব নিয়মিত যত্ন (গর্ভাবস্থার নিরাপত্তা স্ক্রিনিং সক্রিয়)',
+    items: [
+      {
+        brandName: 'Folison (Iron + Folic Acid)',
+        genericName: 'Ferrous Fumarate + Folic Acid',
+        dosageNote: 'Antenatal iron-folate supplementation as prescribed',
+        searchQuery: 'Folison',
+      },
+      {
+        brandName: 'Calbo-D',
+        genericName: 'Calcium 500mg + Vitamin D3',
+        dosageNote: 'Antenatal calcium support (ask pharmacist about iron spacing)',
+        searchQuery: 'Calbo-D',
+      },
+      {
+        brandName: 'Napa Extend',
+        genericName: 'Paracetamol 665mg',
+        dosageNote: 'Only if advised by obstetrician for fever/ache — avoid NSAIDs',
+        searchQuery: 'Napa Extend',
+      },
+    ],
+  },
+  {
+    id: 'rx-diabetes-cardiac',
+    titleEn: 'Diabetes & Cardiac Follow-up Rx',
+    titleBn: 'ডায়াবেটিস ও হৃদরোগ ফলো-আপ প্রেসক্রিপশন',
+    doctorName: 'Dr. Mahmudul Hasan Bhuiyan (MBBS, MD — Cardiology)',
+    bmdcReg: 'BMDC-A-41902',
+    hospital: 'Dhaka Medical College Hospital (DMCH)',
+    date: '2026-12-02 (Simulated Sample Rx)',
+    patientHintEn: 'Chronic Hypertension, Lipid & Glycemic Refill (Check Interactions)',
+    patientHintBn: 'উচ্চ রক্তচাপ, কোলেস্টেরল ও ডায়াবেটিস রিফিল (ইন্টারঅ্যাকশন যাচাই করুন)',
+    items: [
+      {
+        brandName: 'Comet 500mg',
+        genericName: 'Metformin Hydrochloride 500mg',
+        dosageNote: 'Rx diabetes maintenance — verify renal labs with physician',
+        searchQuery: 'Comet',
+      },
+      {
+        brandName: 'Bizoran 5/20',
+        genericName: 'Amlodipine 5mg + Olmesartan 20mg',
+        dosageNote: 'Rx antihypertensive refill — check batch expiry & pregnancy caution',
+        searchQuery: 'Bizoran',
+      },
+      {
+        brandName: 'Atova 10mg',
+        genericName: 'Atorvastatin 10mg',
+        dosageNote: 'Rx lipid therapy — check stock & macrolide interaction',
+        searchQuery: 'Atova',
+      },
+      {
+        brandName: 'Amlocard 5mg',
+        genericName: 'Amlodipine 5mg',
+        dosageNote: 'Rx blood pressure therapy — pharmacist must verify against Bizoran duplicate',
+        searchQuery: 'Amlocard',
+      },
+    ],
+  },
+];
 
 /* ============================================================================
    Feature 1 — Health Risk Bar: Intelligent Patient Triage (Round 1 Static UI)
@@ -4520,6 +5141,1709 @@ export function hasActiveConsent(
       (allowedScopes === undefined || allowedScopes.includes(g.scope))
   );
 }
+
+/* ============================================================================
+   Feature 5 — Nearest Medicine Shop & Medication Safety Screening (Round 1)
+   100% Static Verified Clinical Reference Database + Pure Deterministic Engine
+   STRICT GUARDRAIL: Never independently authorizes medication use, recommends
+   dosage changes, or substitutes prescribed medicines.
+   ============================================================================ */
+
+const VERIFIED_REF_SOURCE = 'DGDA / BNF Verified Reference (Simulated Round 1)';
+
+const SCREENING_DISCLAIMER_EN =
+  'Clinical Safety Guardrail: This screening uses a static verified medication reference database (simulated Round 1) for decision support only. ShasthoSetu NEVER independently authorizes medication use, recommends dosage changes, or substitutes prescribed medicines. Always confirm with a licensed physician or pharmacist.';
+
+const SCREENING_DISCLAIMER_BN =
+  'ক্লিনিক্যাল নিরাপত্তা নীতিমালা: এই স্ক্রিনিং কেবল তথ্য-সহায়তার জন্য স্ট্যাটিক যাচাইকৃত ওষুধ রেফারেন্স ডেটাবেস (সিমুলেটেড রাউন্ড ১) ব্যবহার করে। স্বাস্থ্যসেতু কখনোই স্বতন্ত্রভাবে ওষুধ গ্রহণের অনুমোদন দেয় না, ডোজ পরিবর্তনের পরামর্শ দেয় না বা নির্ধারিত ওষুধ পরিবর্তন করে না। সর্বদা নিবন্ধিত চিকিৎসক বা ফার্মাসিস্টের সাথে নিশ্চিত হন।';
+
+export const VERIFIED_MEDICATION_SAFETY_DB: Record<string, MedicationSafetyReference> = {
+  paracetamol: {
+    genericKey: 'paracetamol',
+    displayName: 'Paracetamol 665mg (Extended Release)',
+    drugClassEn: 'Analgesic & Antipyretic (Non-NSAID)',
+    drugClassBn: 'জ্বর ও ব্যথানাশক (নন-এনএসএআইডি)',
+    allergenTags: ['paracetamol', 'acetaminophen'],
+    minAgeYears: 12,
+    geriatricCautionAge: 75,
+    ageNoteEn:
+      '665mg extended-release tablets are formulated for ages 12+ only; pediatric patients require age-appropriate formulations reviewed by a physician or pharmacist.',
+    ageNoteBn:
+      '৬৬৫ মিগ্রা এক্সটেন্ডেড-রিলিজ ট্যাবলেট ১২ বছর ও তার বেশি বয়সীদের জন্য; শিশুদের ক্ষেত্রে চিকিৎসক বা ফার্মাসিস্টের তত্ত্বাবধানে উপযুক্ত ফর্মুলেশন প্রয়োজন।',
+    interactingMedKeywords: [
+      {
+        keyword: 'paracetamol',
+        severity: 'high',
+        noteEn:
+          'Duplicate paracetamol-containing therapy detected — total daily intake must be reviewed by a pharmacist to prevent liver toxicity.',
+        noteBn:
+          'চলমান ওষুধে ইতিমধ্যে প্যারাসিটামল রয়েছে — লিভারের ক্ষতি এড়াতে ফার্মাসিস্টের মাধ্যমে দৈনিক মোট মাত্রা যাচাই জরুরি।',
+      },
+      {
+        keyword: 'napa',
+        severity: 'high',
+        noteEn:
+          'Active regimen already includes Napa (Paracetamol) — avoid duplicate dispensing without pharmacist verification.',
+        noteBn:
+          'চলমান ওষুধে ইতিমধ্যে নাপা (প্যারাসিটামল) রয়েছে — ফার্মাসিস্টের যাচাই ছাড়া দ্বৈত গ্রহণ এড়িয়ে চলুন।',
+      },
+      {
+        keyword: 'warfarin',
+        severity: 'moderate',
+        noteEn:
+          'Regular prolonged paracetamol use may enhance warfarin anticoagulant effect; physician/pharmacist review recommended.',
+        noteBn:
+          'দীর্ঘমেয়াদি প্যারাসিটামল ব্যবহারে ওয়ারফারিনের প্রভাব বাড়তে পারে; চিকিৎসক/ফার্মাসিস্টের পরামর্শ নিন।',
+      },
+    ],
+    contraindicatedConditions: [
+      {
+        keyword: 'liver',
+        severity: 'contraindicated',
+        noteEn: 'Severe hepatic impairment requires physician evaluation prior to paracetamol use.',
+        noteBn: 'গুরুতর লিভার রোগে প্যারাসিটামল গ্রহণের আগে চিকিৎসকের মূল্যায়ন আবশ্যক।',
+      },
+      {
+        keyword: 'hepatic',
+        severity: 'contraindicated',
+        noteEn: 'Documented hepatic condition requires prescriber review before dispensing.',
+        noteBn: 'লিভারের জটিলতার কারণে চিকিৎসকের পর্যালোচনা প্রয়োজন।',
+      },
+    ],
+    pregnancyCategory: 'compatible_with_review',
+    pregnancyNoteEn:
+      'Generally preferred antipyretic/analgesic reference option in pregnancy when clinically indicated; confirm with obstetrician or pharmacist.',
+    pregnancyNoteBn:
+      'গর্ভাবস্থায় প্রয়োজনে সাধারণত অগ্রাধিকারযোগ্য জ্বর ও ব্যথানাশক রেফারেন্স ওষুধ; প্রসূতি চিকিৎসক বা ফার্মাসিস্টের সাথে নিশ্চিত হন।',
+    referenceSource: VERIFIED_REF_SOURCE,
+  },
+  oral_rehydration_salts: {
+    genericKey: 'oral_rehydration_salts',
+    displayName: 'Oral Rehydration Salts (WHO Formula)',
+    drugClassEn: 'Electrolyte & Oral Rehydration Therapy',
+    drugClassBn: 'ইলেকট্রোলাইট ও ওরাল রিহাইড্রেশন স্যালাইন',
+    allergenTags: [],
+    ageNoteEn:
+      'Suitable across age groups with accurate WHO dilution in clean drinking water; confirm preparation guidance with a pharmacist.',
+    ageNoteBn:
+      'সঠিক পরিমাপে নিরাপদ পানিতে গুলে সব বয়সে ব্যবহারযোগ্য; প্রস্তুতিবিধি ফার্মাসিস্টের সাথে নিশ্চিত করুন।',
+    interactingMedKeywords: [],
+    contraindicatedConditions: [
+      {
+        keyword: 'kidney',
+        severity: 'caution',
+        noteEn:
+          'Severe renal impairment requires physician oversight regarding sodium and potassium intake.',
+        noteBn: 'গুরুতর কিডনি রোগে সোডিয়াম ও পটাশিয়াম গ্রহণের বিষয়ে চিকিৎসকের পরামর্শ প্রয়োজন।',
+      },
+      {
+        keyword: 'renal',
+        severity: 'caution',
+        noteEn: 'Renal impairment warrants clinician review of electrolyte load.',
+        noteBn: 'কিডনির সমস্যায় ইলেকট্রোলাইট গ্রহণে চিকিৎসকের পরামর্শ আবশ্যক।',
+      },
+      {
+        keyword: 'hypertension',
+        severity: 'caution',
+        noteEn:
+          'Patients with Stage 2 hypertension should verify sodium intake with a pharmacist or physician when using multiple ORS sachets.',
+        noteBn:
+          'উচ্চ রক্তচাপের রোগীদের একাধিক স্যালাইন গ্রহণের আগে সোডিয়াম মাত্রা নিয়ে চিকিৎসক বা ফার্মাসিস্টের পরামর্শ নেওয়া উচিত।',
+      },
+    ],
+    pregnancyCategory: 'compatible_with_review',
+    pregnancyNoteEn:
+      'Generally compatible for hydration support during pregnancy; confirm with antenatal clinician if hypertension or swelling is present.',
+    pregnancyNoteBn:
+      'গর্ভাবস্থায় পানিশূন্যতা রোধে সাধারণত উপযোগী; উচ্চ রক্তচাপ বা ফোলা থাকলে চিকিৎসকের সাথে পরামর্শ করুন।',
+    referenceSource: VERIFIED_REF_SOURCE,
+  },
+  omeprazole: {
+    genericKey: 'omeprazole',
+    displayName: 'Omeprazole 20mg',
+    drugClassEn: 'Proton Pump Inhibitor (Acid Reducer)',
+    drugClassBn: 'প্রোটন পাম্প ইনহিবিটর (গ্যাস্ট্রিক অ্যাসিড নিয়ন্ত্রক)',
+    allergenTags: ['omeprazole', 'ppi', 'benzimidazole'],
+    minAgeYears: 12,
+    geriatricCautionAge: 65,
+    ageNoteEn:
+      '20mg delayed-release capsule is generally for ages 12+; long-term use in older adults (65+) warrants periodic physician review.',
+    ageNoteBn:
+      '২০ মিগ্রা ক্যাপসুল সাধারণত ১২+ বছর বয়সীদের জন্য; বয়োজ্যেষ্ঠদের (৬৫+) দীর্ঘমেয়াদি ব্যবহারে চিকিৎসকের পর্যালোচনা প্রয়োজন।',
+    interactingMedKeywords: [
+      {
+        keyword: 'clopidogrel',
+        severity: 'high',
+        noteEn:
+          'Omeprazole inhibits CYP2C19 activation of clopidogrel, potentially lowering antiplatelet protection — physician review required.',
+        noteBn:
+          'ওমিপ্রাজল ক্লোপিডোগ্রেলের কার্যকারিতা কমাতে পারে — চিকিৎসকের পর্যালোচনা আবশ্যক।',
+      },
+      {
+        keyword: 'iron',
+        severity: 'moderate',
+        noteEn:
+          'Acid suppression can modestly reduce oral iron absorption; ask pharmacist for guidance aligned with prescriber plan.',
+        noteBn:
+          'পাকস্থলীর অ্যাসিড কমে যাওয়ায় আয়রন শোষণ কিছুটা কমতে পারে; ফার্মাসিস্টের পরামর্শ নিন।',
+      },
+      {
+        keyword: 'folison',
+        severity: 'moderate',
+        noteEn:
+          'Co-use with iron supplements (Folison) may reduce iron absorption — confirm timing with pharmacist.',
+        noteBn: 'আয়রন সাপ্লিমেন্টের (ফলিসন) সাথে একত্রে সেবনে শোষণ কমতে পারে — ফার্মাসিস্টের পরামর্শ নিন।',
+      },
+      {
+        keyword: 'warfarin',
+        severity: 'moderate',
+        noteEn: 'May alter warfarin clearance; clinician monitoring advised.',
+        noteBn: 'ওয়ারফারিনের বিপাক প্রভাবিত করতে পারে; চিকিৎসকের পর্যবেক্ষণ প্রয়োজন।',
+      },
+    ],
+    contraindicatedConditions: [
+      {
+        keyword: 'liver',
+        severity: 'caution',
+        noteEn: 'Moderate-to-severe hepatic impairment requires prescriber oversight.',
+        noteBn: 'লিভার রোগে চিকিৎসকের তত্ত্বাবধানে ব্যবহার করা উচিত।',
+      },
+    ],
+    pregnancyCategory: 'caution_physician_review',
+    pregnancyNoteEn:
+      'Use during pregnancy only after obstetrician review when benefits outweigh risks.',
+    pregnancyNoteBn: 'গর্ভাবস্থায় কেবল প্রসূতি চিকিৎসকের পর্যালোচনা ও নির্দেশনা অনুযায়ী গ্রহণযোগ্য।',
+    referenceSource: VERIFIED_REF_SOURCE,
+  },
+  amlodipine_olmesartan: {
+    genericKey: 'amlodipine_olmesartan',
+    displayName: 'Amlodipine 5mg + Olmesartan 20mg',
+    drugClassEn: 'Antihypertensive Combination (CCB + ARB)',
+    drugClassBn: 'উচ্চ রক্তচাপ নিয়ন্ত্রক সমন্বয় (সিসিবি + এআরবি)',
+    allergenTags: ['amlodipine', 'olmesartan', 'arb', 'dihydropyridine'],
+    minAgeYears: 18,
+    geriatricCautionAge: 70,
+    ageNoteEn:
+      'Adult fixed-dose antihypertensive (18+); monitor orthostatic blood pressure in older adults (70+) with prescribing clinician.',
+    ageNoteBn:
+      'প্রাপ্তবয়স্কদের (১৮+) উচ্চ রক্তচাপের সমন্বিত ওষুধ; ৭০+ বয়সীদের ক্ষেত্রে চিকিৎসকের তত্ত্বাবধানে রক্তচাপ পর্যবেক্ষণ প্রয়োজন।',
+    interactingMedKeywords: [
+      {
+        keyword: 'ibuprofen',
+        severity: 'high',
+        noteEn:
+          'NSAIDs (Ibuprofen) blunt Olmesartan blood-pressure control and increase acute kidney injury risk.',
+        noteBn:
+          'এনএসএআইডি (আইবুপ্রোফেন) ওলমেসার্টানের কার্যকারিতা কমায় এবং কিডনি ক্ষতির ঝুঁকি বাড়ায়।',
+      },
+      {
+        keyword: 'naproxen',
+        severity: 'high',
+        noteEn:
+          'NSAIDs (Naproxen) reduce antihypertensive effect and elevate renal injury risk with ARBs.',
+        noteBn: 'এনএসএআইডি (ন্যাপ্রোক্সেন) রক্তচাপ নিয়ন্ত্রণ ব্যাহত করে এবং কিডনির ঝুঁকি বাড়ায়।',
+      },
+      {
+        keyword: 'bizoran',
+        severity: 'moderate',
+        noteEn:
+          'Already listed in active medications — pharmacist must confirm scheduled refill and prevent duplicate dosing.',
+        noteBn:
+          'চলমান ওষুধে ইতিমধ্যে তালিকাভুক্ত — নির্ধারিত রিফিল নিশ্চিত করতে ও দ্বৈত গ্রহণ এড়াতে ফার্মাসিস্ট যাচাই করবেন।',
+      },
+      {
+        keyword: 'amlodipine',
+        severity: 'high',
+        noteEn:
+          'Active regimen already includes Amlodipine — verify against duplicate calcium-channel blocker therapy with physician.',
+        noteBn:
+          'চলমান ওষুধে ইতিমধ্যে অ্যামলোডিপিন রয়েছে — দ্বৈত ওষুধ এড়াতে চিকিৎসকের সাথে যাচাই জরুরি।',
+      },
+      {
+        keyword: 'potassium',
+        severity: 'high',
+        noteEn: 'Olmesartan with potassium supplements increases hyperkalemia risk.',
+        noteBn: 'ওলমেসার্টানের সাথে পটাশিয়াম গ্রহণে রক্তে পটাশিয়াম বৃদ্ধির ঝুঁকি থাকে।',
+      },
+    ],
+    contraindicatedConditions: [
+      {
+        keyword: 'kidney',
+        severity: 'caution',
+        noteEn: 'Renal impairment requires physician monitoring of serum creatinine and potassium.',
+        noteBn: 'কিডনি জটিলতায় ক্রিয়েটিনিন ও পটাশিয়াম পর্যবেক্ষণসহ চিকিৎসকের পরামর্শ আবশ্যক।',
+      },
+      {
+        keyword: 'renal',
+        severity: 'caution',
+        noteEn: 'ARB therapy requires physician review of renal function tests.',
+        noteBn: 'এআরবি ওষুধের ক্ষেত্রে কিডনি রিপোর্ট চিকিৎসকের পর্যালোচনা প্রয়োজন।',
+      },
+      {
+        keyword: 'hypotension',
+        severity: 'contraindicated',
+        noteEn: 'Avoid in severe hypotension — requires immediate physician evaluation.',
+        noteBn: 'অতিরিক্ত নিম্ন রক্তচাপে নিষেধাজ্ঞা — চিকিৎসকের মূল্যায়ন আবশ্যক।',
+      },
+    ],
+    pregnancyCategory: 'avoid_in_pregnancy',
+    pregnancyNoteEn:
+      'HIGH ALERT: Angiotensin receptor blockers (Olmesartan) carry serious fetal toxicity risks in pregnancy and must be avoided — immediate physician review required.',
+    pregnancyNoteBn:
+      'উচ্চ সতর্কতা: ওলমেসার্টান (এআরবি) গর্ভাবস্থায় ভ্রূণের জন্য মারাত্মক ঝুঁকিপূর্ণ এবং পরিহার করা আবশ্যক — অবিলম্বে চিকিৎসকের পরামর্শ নিন।',
+    referenceSource: VERIFIED_REF_SOURCE,
+  },
+  amlodipine: {
+    genericKey: 'amlodipine',
+    displayName: 'Amlodipine 5mg',
+    drugClassEn: 'Calcium Channel Blocker (Antihypertensive)',
+    drugClassBn: 'ক্যালসিয়াম চ্যানেল ব্লকার (উচ্চ রক্তচাপ নিয়ন্ত্রক)',
+    allergenTags: ['amlodipine', 'dihydropyridine'],
+    minAgeYears: 18,
+    geriatricCautionAge: 70,
+    ageNoteEn:
+      'Standard 5mg tablet is for adult hypertension (18+); geriatric patients (70+) require prescriber monitoring.',
+    ageNoteBn:
+      '৫ মিগ্রা ট্যাবলেট প্রাপ্তবয়স্কদের (১৮+) জন্য; ৭০+ বয়সীদের ক্ষেত্রে চিকিৎসকের পর্যবেক্ষণ প্রয়োজন।',
+    interactingMedKeywords: [
+      {
+        keyword: 'bizoran',
+        severity: 'high',
+        noteEn:
+          'Duplicate Amlodipine alert: active regimen includes Bizoran (Amlodipine + Olmesartan). Pharmacist and physician review required.',
+        noteBn:
+          'দ্বৈত অ্যামলোডিপিন সতর্কতা: চলমান ওষুধে বিজোরান (অ্যামলোডিপিন + ওলমেসার্টান) রয়েছে। চিকিৎসক ও ফার্মাসিস্টের যাচাই আবশ্যক।',
+      },
+      {
+        keyword: 'amlodipine',
+        severity: 'high',
+        noteEn: 'Duplicate Amlodipine detected in active medications — confirm with prescriber.',
+        noteBn: 'চলমান ওষুধে ইতিমধ্যে অ্যামলোডিপিন রয়েছে — চিকিৎসকের সাথে নিশ্চিত হন।',
+      },
+      {
+        keyword: 'atorvastatin',
+        severity: 'moderate',
+        noteEn:
+          'Co-administration with statins (Atorvastatin/Atova) is common under cardiology care; pharmacist should confirm prescribed regimen.',
+        noteBn:
+          'স্ট্যাটিনের (অ্যাটোরভাস্ট্যাটিন) সাথে একত্রে সেবনে কার্ডিওলজি প্রেসক্রিপশন অনুযায়ী ফার্মাসিস্টের যাচাই প্রয়োজন।',
+      },
+      {
+        keyword: 'atova',
+        severity: 'moderate',
+        noteEn: 'Active regimen includes Atova (Atorvastatin); confirm cardiology prescription details.',
+        noteBn: 'চলমান ওষুধে অ্যাটোভা রয়েছে; হৃদরোগ বিশেষজ্ঞের প্রেসক্রিপশন অনুযায়ী যাচাই করুন।',
+      },
+    ],
+    contraindicatedConditions: [
+      {
+        keyword: 'hypotension',
+        severity: 'contraindicated',
+        noteEn: 'Avoid in severe hypotension or cardiogenic shock without specialist evaluation.',
+        noteBn: 'তীব্র নিম্ন রক্তচাপে বিশেষজ্ঞের পরামর্শ ছাড়া গ্রহণ নিষিদ্ধ।',
+      },
+      {
+        keyword: 'liver',
+        severity: 'caution',
+        noteEn: 'Hepatic impairment slows Amlodipine clearance; requires physician oversight.',
+        noteBn: 'লিভার রোগে ওষুধের বিপাক ধীর হয়; চিকিৎসকের তত্ত্বাবধান প্রয়োজন।',
+      },
+    ],
+    pregnancyCategory: 'caution_physician_review',
+    pregnancyNoteEn:
+      'Antihypertensive choice in pregnancy requires obstetrician approval; do not initiate or change without physician review.',
+    pregnancyNoteBn:
+      'গর্ভাবস্থায় উচ্চ রক্তচাপের ওষুধ প্রসূতি চিকিৎসকের অনুমোদন সাপেক্ষে নির্ধারিত হয়।',
+    referenceSource: VERIFIED_REF_SOURCE,
+  },
+  metformin: {
+    genericKey: 'metformin',
+    displayName: 'Metformin Hydrochloride 500mg',
+    drugClassEn: 'Biguanide Antidiabetic',
+    drugClassBn: 'বিগুয়ানাইড ডায়াবেটিস ওষুধ',
+    allergenTags: ['metformin', 'biguanide'],
+    minAgeYears: 10,
+    geriatricCautionAge: 65,
+    ageNoteEn:
+      'Generally indicated for ages 10+ under medical supervision; older adults (65+) require periodic kidney function review by a physician.',
+    ageNoteBn:
+      'চিকিৎসকের তত্ত্বাবধানে ১০+ বয়সীদের জন্য; ৬৫+ বয়সীদের ক্ষেত্রে নিয়মিত কিডনি পরীক্ষা ও চিকিৎসকের পর্যালোচনা প্রয়োজন।',
+    interactingMedKeywords: [
+      {
+        keyword: 'ciprofloxacin',
+        severity: 'high',
+        noteEn:
+          'Fluoroquinolones (Ciprofloxacin) with Metformin can cause severe blood sugar fluctuations (hypoglycemia or hyperglycemia).',
+        noteBn:
+          'সিপ্রোফ্লক্সাসিনের সাথে মেটফরমিন সেবনে রক্তের শর্করার মারাত্মক ওঠানামা হতে পারে।',
+      },
+      {
+        keyword: 'ibuprofen',
+        severity: 'moderate',
+        noteEn:
+          'NSAIDs can reduce renal clearance and increase Metformin accumulation risk; physician/pharmacist review needed.',
+        noteBn: 'এনএসএআইডি কিডনির কার্যকারিতা কমিয়ে মেটফরমিন জমার ঝুঁকি বাড়াতে পারে।',
+      },
+      {
+        keyword: 'metformin',
+        severity: 'moderate',
+        noteEn:
+          'Already listed in active medications — pharmacist should verify refill schedule and avoid duplicate supply.',
+        noteBn:
+          'চলমান ওষুধে ইতিমধ্যে মেটফরমিন রয়েছে — নিয়মিত রিফিল নিশ্চিত করতে ফার্মাসিস্ট যাচাই করবেন।',
+      },
+      {
+        keyword: 'comet',
+        severity: 'moderate',
+        noteEn: 'Active regimen already lists Comet (Metformin); confirm scheduled refill with pharmacist.',
+        noteBn: 'চলমান ওষুধে ইতিমধ্যে কমেট রয়েছে; ফার্মাসিস্টের সাথে রিফিল নিশ্চিত করুন।',
+      },
+    ],
+    contraindicatedConditions: [
+      {
+        keyword: 'kidney',
+        severity: 'contraindicated',
+        noteEn:
+          'Significant renal impairment increases lactic acidosis risk — physician must verify recent serum creatinine/eGFR.',
+        noteBn:
+          'কিডনি জটিলতায় ল্যাকটিক অ্যাসিডোসিসের ঝুঁকি থাকে — চিকিৎসককে ক্রিয়েটিনিন রিপোর্ট যাচাই করতে হবে।',
+      },
+      {
+        keyword: 'renal',
+        severity: 'contraindicated',
+        noteEn: 'Renal impairment requires physician clearance of eGFR prior to Metformin use.',
+        noteBn: 'কিডনির সমস্যায় মেটফরমিন গ্রহণের আগে চিকিৎসকের অনুমোদন আবশ্যক।',
+      },
+      {
+        keyword: 'liver',
+        severity: 'caution',
+        noteEn: 'Hepatic impairment raises lactic acidosis risk; physician review required.',
+        noteBn: 'লিভার রোগে ল্যাকটিক অ্যাসিডোসিসের ঝুঁকি থাকায় চিকিৎসকের পর্যালোচনা প্রয়োজন।',
+      },
+    ],
+    pregnancyCategory: 'caution_physician_review',
+    pregnancyNoteEn:
+      'Use in gestational or pre-existing diabetes during pregnancy requires specialist obstetric/endocrine prescription.',
+    pregnancyNoteBn:
+      'গর্ভাবস্থায় ডায়াবেটিস নিয়ন্ত্রণে মেটফরমিন ব্যবহারে প্রসূতি ও হরমোন বিশেষজ্ঞের নির্দেশনা আবশ্যক।',
+    referenceSource: VERIFIED_REF_SOURCE,
+  },
+  montelukast: {
+    genericKey: 'montelukast',
+    displayName: 'Montelukast Sodium 10mg',
+    drugClassEn: 'Leukotriene Receptor Antagonist (Respiratory)',
+    drugClassBn: 'লিউকোট্রিন রিসেপ্টর অ্যান্টাগনিস্ট (শ্বাসতন্ত্র)',
+    allergenTags: ['montelukast'],
+    minAgeYears: 15,
+    ageNoteEn:
+      '10mg adult film-coated tablet is intended for ages 15+; younger patients require pediatric chewable/granule formulations prescribed by a physician.',
+    ageNoteBn:
+      '১০ মিগ্রা ট্যাবলেট ১৫+ বয়সীদের জন্য; ছোট শিশুদের ক্ষেত্রে চিকিৎসকের নির্ধারিত পেডিয়াট্রিক ফর্মুলেশন প্রয়োজন।',
+    interactingMedKeywords: [
+      {
+        keyword: 'phenobarbital',
+        severity: 'moderate',
+        noteEn: 'CYP enzyme inducers may lower Montelukast levels; clinician review advised.',
+        noteBn: 'ফেনোবারবিটাল মন্টেলুকাস্টের কার্যকারিতা কমাতে পারে; চিকিৎসকের পরামর্শ নিন।',
+      },
+      {
+        keyword: 'rifampicin',
+        severity: 'moderate',
+        noteEn: 'Rifampicin may reduce Montelukast efficacy; consult prescribing physician.',
+        noteBn: 'রিফামপিসিন মন্টেলুকাস্টের মাত্রা কমাতে পারে; চিকিৎসকের সাথে কথা বলুন।',
+      },
+    ],
+    contraindicatedConditions: [
+      {
+        keyword: 'depression',
+        severity: 'caution',
+        noteEn:
+          'Reference safety advisory notes mood/neuropsychiatric monitoring; discuss with prescribing physician.',
+        noteBn:
+          'মানসিক বা মুড পরিবর্তনের সতর্কতার কারণে চিকিৎসকের পর্যবেক্ষণে গ্রহণ করা উচিত।',
+      },
+    ],
+    pregnancyCategory: 'caution_physician_review',
+    pregnancyNoteEn:
+      'Continue or start during pregnancy only under physician supervision when clinically necessary for asthma control.',
+    pregnancyNoteBn:
+      'গর্ভাবস্থায় অ্যাজমা নিয়ন্ত্রণে কেবল চিকিৎসকের তত্ত্বাবধানে ব্যবহারযোগ্য।',
+    referenceSource: VERIFIED_REF_SOURCE,
+  },
+  atorvastatin: {
+    genericKey: 'atorvastatin',
+    displayName: 'Atorvastatin 10mg',
+    drugClassEn: 'HMG-CoA Reductase Inhibitor (Statin)',
+    drugClassBn: 'স্ট্যাটিন (কোলেস্টেরল নিয়ন্ত্রক)',
+    allergenTags: ['atorvastatin', 'statin'],
+    minAgeYears: 18,
+    geriatricCautionAge: 70,
+    ageNoteEn:
+      'Adult lipid-lowering therapy (18+); monitor for muscle symptoms in older adults (70+) with physician.',
+    ageNoteBn:
+      'প্রাপ্তবয়স্কদের (১৮+) কোলেস্টেরল নিয়ন্ত্রক ওষুধ; ৭০+ বয়সীদের পেশি ব্যথার লক্ষণ চিকিৎসকের সাথে পর্যালোচনা করুন।',
+    interactingMedKeywords: [
+      {
+        keyword: 'azithromycin',
+        severity: 'moderate',
+        noteEn:
+          'Macrolide antibiotics with statins warrant pharmacist/physician review for rare myopathy risk.',
+        noteBn:
+          'ম্যাক্রোলাইড অ্যান্টিবায়োটিক ও স্ট্যাটিন একত্রে গ্রহণে পেশির পার্শ্বপ্রতিক্রিয়া এড়াতে ফার্মাসিস্টের যাচাই প্রয়োজন।',
+      },
+      {
+        keyword: 'zimax',
+        severity: 'moderate',
+        noteEn: 'Co-use with Zimax (Azithromycin) warrants pharmacist and prescriber review.',
+        noteBn: 'জিম্যাক্সের সাথে একত্রে সেবনে চিকিৎসক ও ফার্মাসিস্টের পর্যালোচনা প্রয়োজন।',
+      },
+      {
+        keyword: 'atova',
+        severity: 'moderate',
+        noteEn: 'Already active in patient regimen — confirm routine refill and avoid duplicate supply.',
+        noteBn: 'চলমান ওষুধে ইতিমধ্যে অ্যাটোভা রয়েছে — নিয়মিত রিফিল নিশ্চিত করুন।',
+      },
+    ],
+    contraindicatedConditions: [
+      {
+        keyword: 'liver',
+        severity: 'contraindicated',
+        noteEn: 'Active hepatic disease is a contraindication to statin therapy; physician evaluation required.',
+        noteBn: 'সক্রিয় লিভার রোগে স্ট্যাটিন নিষিদ্ধ; চিকিৎসকের মূল্যায়ন আবশ্যক।',
+      },
+    ],
+    pregnancyCategory: 'avoid_in_pregnancy',
+    pregnancyNoteEn:
+      'HIGH ALERT: Statins (Atorvastatin) are generally avoided during pregnancy — immediate physician review required.',
+    pregnancyNoteBn:
+      'উচ্চ সতর্কতা: গর্ভাবস্থায় স্ট্যাটিন (অ্যাটোরভাস্ট্যাটিন) পরিহার করা হয় — চিকিৎসকের পরামর্শ আবশ্যক।',
+    referenceSource: VERIFIED_REF_SOURCE,
+  },
+  iron_folic_acid: {
+    genericKey: 'iron_folic_acid',
+    displayName: 'Ferrous Fumarate + Folic Acid',
+    drugClassEn: 'Hematinic / Maternal Micronutrient Supplement',
+    drugClassBn: 'আয়রন ও ফলিক অ্যাসিড সাপ্লিমেন্ট',
+    allergenTags: ['iron', 'folic acid'],
+    minAgeYears: 12,
+    ageNoteEn:
+      'Adult/adolescent prenatal tablet (12+); keep iron tablets strictly out of reach of young children.',
+    ageNoteBn:
+      '১২+ বয়সীদের জন্য প্রসবপূর্ব ও রক্তস্বল্পতার ট্যাবলেট; ছোট শিশুদের নাগালের বাইরে রাখুন।',
+    interactingMedKeywords: [
+      {
+        keyword: 'ciprofloxacin',
+        severity: 'high',
+        noteEn:
+          'Oral iron strongly reduces Ciprofloxacin absorption via chelation — pharmacist guidance on separation required.',
+        noteBn:
+          'আয়রন সিপ্রোফ্লক্সাসিনের শোষণ মারাত্মকভাবে কমিয়ে দেয় — ফার্মাসিস্টের পরামর্শ আবশ্যক।',
+      },
+      {
+        keyword: 'calbo',
+        severity: 'moderate',
+        noteEn:
+          'Calcium supplements (Calbo-D) taken at the exact same time can reduce iron uptake; ask pharmacist about mealtime spacing per physician plan.',
+        noteBn:
+          'ক্যালসিয়ামের (ক্যালবো-ডি) সাথে ঠিক একসাথে খেলে আয়রন শোষণ কমতে পারে; ফার্মাসিস্টের কাছ থেকে সময়ের ব্যবধান জেনে নিন।',
+      },
+      {
+        keyword: 'calcium',
+        severity: 'moderate',
+        noteEn: 'Calcium may decrease iron absorption if taken simultaneously; confirm spacing with pharmacist.',
+        noteBn: 'একসাথে সেবনে ক্যালসিয়াম আয়রন শোষণ কমাতে পারে; ফার্মাসিস্টের পরামর্শ নিন।',
+      },
+    ],
+    contraindicatedConditions: [
+      {
+        keyword: 'thalassemia',
+        severity: 'contraindicated',
+        noteEn: 'Iron-overload / thalassemia conditions require hematologist evaluation before iron supplements.',
+        noteBn: 'থ্যালাসেমিয়া বা আয়রন আধিক্যে বিশেষজ্ঞ চিকিৎসকের অনুমোদন ছাড়া আয়রন নেওয়া যাবে না।',
+      },
+    ],
+    pregnancyCategory: 'compatible_with_review',
+    pregnancyNoteEn:
+      'Standard antenatal micronutrient reference category; confirm ongoing schedule with obstetrician or midwife.',
+    pregnancyNoteBn:
+      'প্রসবপূর্ব যত্নের নিয়মিত রেফারেন্স সাপ্লিমেন্ট; প্রসূতি চিকিৎসকের নির্ধারিত সূচি অনুযায়ী গ্রহণ করুন।',
+    referenceSource: VERIFIED_REF_SOURCE,
+  },
+  calcium_vitamin_d: {
+    genericKey: 'calcium_vitamin_d',
+    displayName: 'Calcium 500mg + Vitamin D3',
+    drugClassEn: 'Mineral & Vitamin Supplement',
+    drugClassBn: 'ক্যালসিয়াম ও ভিটামিন ডি৩ সাপ্লিমেন্ট',
+    allergenTags: ['calcium', 'vitamin d'],
+    minAgeYears: 12,
+    ageNoteEn: 'Standard 500mg tablet for ages 12+ with pharmacist or clinician review.',
+    ageNoteBn: '১২+ বয়সীদের জন্য ৫০০ মিগ্রা ট্যাবলেট; চিকিৎসক বা ফার্মাসিস্টের পরামর্শে গ্রহণ করুন।',
+    interactingMedKeywords: [
+      {
+        keyword: 'ciprofloxacin',
+        severity: 'high',
+        noteEn:
+          'Calcium chelates fluoroquinolones (Ciprofloxacin) and significantly lowers antibiotic absorption.',
+        noteBn: 'ক্যালসিয়াম সিপ্রোফ্লক্সাসিনের শোষণ উল্লেখযোগ্যভাবে কমিয়ে দেয়।',
+      },
+      {
+        keyword: 'folison',
+        severity: 'moderate',
+        noteEn:
+          'Active regimen includes Folison (Iron); ask pharmacist about spacing calcium and iron tablets.',
+        noteBn:
+          'চলমান ওষুধে ফলিসন (আয়রন) রয়েছে; ক্যালসিয়াম ও আয়রন সেবনের সময়ের ব্যবধান ফার্মাসিস্টের সাথে নিশ্চিত করুন।',
+      },
+    ],
+    contraindicatedConditions: [
+      {
+        keyword: 'kidney stone',
+        severity: 'caution',
+        noteEn: 'History of kidney stones or hypercalcemia warrants physician review.',
+        noteBn: 'কিডনিতে পাথর বা হাইপারক্যালসেমিয়ার ইতিহাস থাকলে চিকিৎসকের পরামর্শ নিন।',
+      },
+      {
+        keyword: 'renal',
+        severity: 'caution',
+        noteEn: 'Renal impairment requires physician oversight of calcium and vitamin D intake.',
+        noteBn: 'কিডনি জটিলতায় ক্যালসিয়াম ও ভিটামিন ডি গ্রহণে চিকিৎসকের পর্যবেক্ষণ প্রয়োজন।',
+      },
+    ],
+    pregnancyCategory: 'compatible_with_review',
+    pregnancyNoteEn:
+      'Commonly recommended antenatal supplement; confirm timing alongside iron tablets with clinician or pharmacist.',
+    pregnancyNoteBn:
+      'প্রসবপূর্ব যত্নে প্রচলিত সাপ্লিমেন্ট; আয়রন ট্যাবলেটের সাথে সময়ের সমন্বয় চিকিৎসক বা ফার্মাসিস্টের কাছ থেকে জেনে নিন।',
+    referenceSource: VERIFIED_REF_SOURCE,
+  },
+  amoxicillin: {
+    genericKey: 'amoxicillin',
+    displayName: 'Amoxicillin 500mg',
+    drugClassEn: 'Beta-Lactam Antibiotic (Penicillin Class)',
+    drugClassBn: 'বিটা-ল্যাকটাম অ্যান্টিবায়োটিক (পেনিসিলিন গ্রুপ)',
+    allergenTags: ['penicillin', 'amoxicillin', 'beta-lactam', 'ampicillin'],
+    minAgeYears: 12,
+    geriatricCautionAge: 75,
+    ageNoteEn:
+      '500mg adult capsule is intended for ages 12+; younger children require weight-based pediatric suspension prescribed by a physician.',
+    ageNoteBn:
+      '৫০০ মিগ্রা ক্যাপসুল ১২+ বয়সীদের জন্য; শিশুদের জন্য চিকিৎসকের নির্ধারিত ওজন-ভিত্তিক সাসপেনশন প্রয়োজন।',
+    interactingMedKeywords: [
+      {
+        keyword: 'warfarin',
+        severity: 'high',
+        noteEn: 'May elevate INR / bleeding risk with warfarin; physician monitoring required.',
+        noteBn: 'ওয়ারফারিনের সাথে রক্তপাতের ঝুঁকি বাড়াতে পারে; চিকিৎসকের পর্যবেক্ষণ আবশ্যক।',
+      },
+      {
+        keyword: 'methotrexate',
+        severity: 'high',
+        noteEn: 'Penicillins may reduce methotrexate clearance; specialist review required.',
+        noteBn: 'মেথোট্রেক্সেটের নিষ্কাশন কমিয়ে বিষক্রিয়ার ঝুঁকি বাড়াতে পারে।',
+      },
+    ],
+    contraindicatedConditions: [
+      {
+        keyword: 'kidney',
+        severity: 'caution',
+        noteEn: 'Severe renal impairment requires physician evaluation of antibiotic plan.',
+        noteBn: 'গুরুতর কিডনি জটিলতায় চিকিৎসকের পর্যালোচনা আবশ্যক।',
+      },
+    ],
+    pregnancyCategory: 'compatible_with_review',
+    pregnancyNoteEn:
+      'Often prescribed when clinically necessary in pregnancy, ONLY after confirming no Penicillin allergy and under physician prescription.',
+    pregnancyNoteBn:
+      'পেনিসিলিন অ্যালার্জি না থাকলে চিকিৎসকের প্রেসক্রিপশন অনুযায়ী গর্ভাবস্থায় ব্যবহৃত হতে পারে।',
+    referenceSource: VERIFIED_REF_SOURCE,
+  },
+  ibuprofen: {
+    genericKey: 'ibuprofen',
+    displayName: 'Ibuprofen 400mg',
+    drugClassEn: 'NSAID (Non-Steroidal Anti-Inflammatory Drug)',
+    drugClassBn: 'এনএসএআইডি (প্রদাহ ও ব্যথানাশক)',
+    allergenTags: ['nsaid', 'ibuprofen', 'aspirin', 'naproxen', 'diclofenac'],
+    minAgeYears: 12,
+    geriatricCautionAge: 60,
+    ageNoteEn:
+      '400mg adult tablet is for ages 12+; adults aged 60+ carry elevated GI bleeding, blood pressure, and kidney risks with NSAIDs — physician/pharmacist review essential.',
+    ageNoteBn:
+      '৪০০ মিগ্রা ট্যাবলেট ১২+ বয়সীদের জন্য; ৬০+ বয়সীদের ক্ষেত্রে এনএসএআইডি থেকে পাকস্থলীর রক্তক্ষরণ, উচ্চ রক্তচাপ ও কিডনির ঝুঁকি বেশি — চিকিৎসক/ফার্মাসিস্টের পর্যালোচনা জরুরি।',
+    interactingMedKeywords: [
+      {
+        keyword: 'aspirin',
+        severity: 'high',
+        noteEn: 'Increases GI bleeding risk and may interfere with low-dose aspirin cardioprotection.',
+        noteBn: 'পাকস্থলীতে রক্তক্ষরণের ঝুঁকি বাড়ায় এবং অ্যাসপিরিনের কার্যকারিতা ব্যাহত করতে পারে।',
+      },
+      {
+        keyword: 'bizoran',
+        severity: 'high',
+        noteEn:
+          'Co-use with Bizoran (Amlodipine + Olmesartan) blunts BP control and significantly elevates acute kidney injury risk.',
+        noteBn:
+          'বিজোরানের (অ্যামলোডিপিন + ওলমেসার্টান) সাথে সেবনে রক্তচাপ নিয়ন্ত্রণ ব্যাহত হয় এবং তীব্র কিডনি ক্ষতির ঝুঁকি বাড়ে।',
+      },
+      {
+        keyword: 'olmesartan',
+        severity: 'high',
+        noteEn: 'NSAIDs with ARBs (Olmesartan) raise nephrotoxicity risk and reduce BP control.',
+        noteBn: 'এআরবি ওষুধের সাথে এনএসএআইডি কিডনির ঝুঁকি বাড়ায় ও রক্তচাপ নিয়ন্ত্রণে বিঘ্ন ঘটায়।',
+      },
+      {
+        keyword: 'amlodipine',
+        severity: 'moderate',
+        noteEn: 'NSAIDs may blunt blood-pressure-lowering effect of Amlodipine.',
+        noteBn: 'এনএসএআইডি অ্যামলোডিপিনের রক্তচাপ কমানোর প্রভাব হ্রাস করতে পারে।',
+      },
+      {
+        keyword: 'metformin',
+        severity: 'moderate',
+        noteEn:
+          'NSAID-associated renal strain can affect Metformin safety; confirm with physician/pharmacist.',
+        noteBn: 'এনএসএআইডি-জনিত কিডনির চাপ মেটফরমিনের নিরাপত্তায় প্রভাব ফেলতে পারে।',
+      },
+      {
+        keyword: 'comet',
+        severity: 'moderate',
+        noteEn: 'Active regimen includes Comet (Metformin); review kidney safety before NSAID use.',
+        noteBn: 'চলমান ওষুধে কমেট রয়েছে; এনএসএআইডি গ্রহণের আগে কিডনির নিরাপত্তা যাচাই জরুরি।',
+      },
+      {
+        keyword: 'warfarin',
+        severity: 'high',
+        noteEn: 'Major gastrointestinal bleeding risk when combined with anticoagulants.',
+        noteBn: 'রক্ত পাতলা করার ওষুধের সাথে সেবনে গুরুতর রক্তক্ষরণের ঝুঁকি।',
+      },
+    ],
+    contraindicatedConditions: [
+      {
+        keyword: 'dengue',
+        severity: 'contraindicated',
+        noteEn:
+          'CRITICAL: NSAIDs (Ibuprofen) are strictly contraindicated in suspected or confirmed Dengue fever due to severe platelet/hemorrhage risk.',
+        noteBn:
+          'জরুরি সতর্কতা: সন্দেহভাজন বা নিশ্চিত ডেঙ্গু জ্বরে আইবুপ্রোফেন (এনএসএআইডি) সম্পূর্ণ নিষিদ্ধ — মারাত্মক রক্তক্ষরণের ঝুঁকি রয়েছে।',
+      },
+      {
+        keyword: 'ulcer',
+        severity: 'contraindicated',
+        noteEn: 'History of gastric/peptic ulcer carries high risk of severe GI bleeding with NSAIDs.',
+        noteBn: 'গ্যাস্ট্রিক বা পেপটিক আলসারের ইতিহাসে এনএসএআইডি থেকে তীব্র রক্তক্ষরণের উচ্চ ঝুঁকি রয়েছে।',
+      },
+      {
+        keyword: 'asthma',
+        severity: 'contraindicated',
+        noteEn: 'NSAIDs can trigger severe bronchospasm (NSAID-exacerbated respiratory disease) in asthma patients.',
+        noteBn: 'অ্যাজমা রোগীদের ক্ষেত্রে এনএসএআইডি তীব্র শ্বাসকষ্ট সৃষ্টি করতে পারে।',
+      },
+      {
+        keyword: 'hypertension',
+        severity: 'caution',
+        noteEn: 'NSAIDs promote fluid retention and can worsen Stage 2 hypertension.',
+        noteBn: 'এনএসএআইডি রক্তচাপ বাড়াতে এবং উচ্চ রক্তচাপের নিয়ন্ত্রণ নষ্ট করতে পারে।',
+      },
+      {
+        keyword: 'kidney',
+        severity: 'contraindicated',
+        noteEn: 'NSAIDs risk acute kidney injury in chronic kidney disease.',
+        noteBn: 'কিডনি রোগে এনএসএআইডি কিডনির মারাত্মক ক্ষতি করতে পারে।',
+      },
+    ],
+    pregnancyCategory: 'avoid_in_pregnancy',
+    pregnancyNoteEn:
+      'HIGH ALERT: NSAIDs (Ibuprofen) must be avoided in pregnancy (especially >= 20 weeks / 3rd trimester) due to fetal renal and ductus arteriosus risks — physician review required.',
+    pregnancyNoteBn:
+      'উচ্চ সতর্কতা: গর্ভাবস্থায় (বিশেষত ২০ সপ্তাহের পর) আইবুপ্রোফেন ভ্রূণের কিডনি ও হৃদপিণ্ডের জন্য ঝুঁকিপূর্ণ এবং পরিহার করা আবশ্যক।',
+    referenceSource: VERIFIED_REF_SOURCE,
+  },
+  naproxen: {
+    genericKey: 'naproxen',
+    displayName: 'Naproxen 500mg',
+    drugClassEn: 'NSAID (Non-Steroidal Anti-Inflammatory Drug)',
+    drugClassBn: 'এনএসএআইডি (প্রদাহ ও ব্যথানাশক)',
+    allergenTags: ['nsaid', 'naproxen', 'aspirin', 'ibuprofen'],
+    minAgeYears: 18,
+    geriatricCautionAge: 60,
+    ageNoteEn:
+      '500mg prescription NSAID for adults (18+); heightened GI, renal, and cardiovascular risk in patients aged 60+.',
+    ageNoteBn:
+      'প্রাপ্তবয়স্কদের (১৮+) প্রেসক্রিপশন এনএসএআইডি; ৬০+ বয়সীদের ক্ষেত্রে পাকস্থলী, কিডনি ও হৃদরোগের ঝুঁকি বেশি।',
+    interactingMedKeywords: [
+      {
+        keyword: 'bizoran',
+        severity: 'high',
+        noteEn:
+          'Co-use with Bizoran (Amlodipine + Olmesartan) blunts BP control and elevates acute kidney injury risk.',
+        noteBn: 'বিজোরানের সাথে সেবনে রক্তচাপ নিয়ন্ত্রণ ব্যাহত হয় এবং কিডনি ক্ষতির ঝুঁকি বাড়ে।',
+      },
+      {
+        keyword: 'aspirin',
+        severity: 'high',
+        noteEn: 'Elevated gastrointestinal hemorrhage risk when combined with aspirin.',
+        noteBn: 'অ্যাসপিরিনের সাথে সেবনে পাকস্থলীতে রক্তক্ষরণের ঝুঁকি বেড়ে যায়।',
+      },
+      {
+        keyword: 'metformin',
+        severity: 'moderate',
+        noteEn: 'Potential renal impairment risk affecting Metformin clearance; clinician review needed.',
+        noteBn: 'কিডনির ওপর প্রভাবের কারণে মেটফরমিনের সাথে সতর্কতা ও চিকিৎসকের পর্যালোচনা প্রয়োজন।',
+      },
+      {
+        keyword: 'comet',
+        severity: 'moderate',
+        noteEn: 'Active Comet (Metformin) regimen warrants renal safety check before NSAID use.',
+        noteBn: 'কমেট চলাকালীন এনএসএআইডি গ্রহণের আগে কিডনির নিরাপত্তা যাচাই করুন।',
+      },
+    ],
+    contraindicatedConditions: [
+      {
+        keyword: 'dengue',
+        severity: 'contraindicated',
+        noteEn: 'CRITICAL: Strictly contraindicated in suspected or confirmed Dengue fever due to bleeding risk.',
+        noteBn: 'জরুরি সতর্কতা: ডেঙ্গু জ্বরে ন্যাপ্রোক্সেন সম্পূর্ণ নিষিদ্ধ — রক্তক্ষরণের মারাত্মক ঝুঁকি।',
+      },
+      {
+        keyword: 'ulcer',
+        severity: 'contraindicated',
+        noteEn: 'High risk of peptic/gastric ulcer bleeding — physician review required.',
+        noteBn: 'আলসারের ইতিহাসে তীব্র রক্তক্ষরণের ঝুঁকি — চিকিৎসকের পর্যালোচনা আবশ্যক।',
+      },
+      {
+        keyword: 'asthma',
+        severity: 'contraindicated',
+        noteEn: 'Risk of NSAID-induced bronchospasm in asthma patients.',
+        noteBn: 'অ্যাজমা রোগীদের শ্বাসকষ্ট তীব্র করার ঝুঁকি রয়েছে।',
+      },
+      {
+        keyword: 'hypertension',
+        severity: 'caution',
+        noteEn: 'May elevate blood pressure and counteract antihypertensive therapy.',
+        noteBn: 'উচ্চ রক্তচাপ বাড়িয়ে দিতে পারে এবং রক্তচাপের ওষুধের কার্যকারিতা কমাতে পারে।',
+      },
+    ],
+    pregnancyCategory: 'avoid_in_pregnancy',
+    pregnancyNoteEn:
+      'HIGH ALERT: Avoid Naproxen during pregnancy (especially after 20 weeks) due to fetal renal and cardiovascular toxicity risks.',
+    pregnancyNoteBn:
+      'উচ্চ সতর্কতা: গর্ভাবস্থায় (বিশেষত ২০ সপ্তাহের পর) ভ্রূণের ঝুঁকির কারণে ন্যাপ্রোক্সেন পরিহার করা আবশ্যক।',
+    referenceSource: VERIFIED_REF_SOURCE,
+  },
+  ciprofloxacin: {
+    genericKey: 'ciprofloxacin',
+    displayName: 'Ciprofloxacin 500mg',
+    drugClassEn: 'Fluoroquinolone Antibiotic',
+    drugClassBn: 'ফ্লুরোকুইনোলোন অ্যান্টিবায়োটিক',
+    allergenTags: ['ciprofloxacin', 'fluoroquinolone', 'quinolone', 'levofloxacin'],
+    minAgeYears: 18,
+    geriatricCautionAge: 60,
+    ageNoteEn:
+      'Generally avoided in patients under 18 due to pediatric cartilage/joint concerns; adults aged 60+ carry elevated tendonitis/tendon rupture risk — physician review mandatory.',
+    ageNoteBn:
+      '১৮ বছরের কম বয়সীদের অস্থিসন্ধির ঝুঁকির কারণে সাধারণত পরিহারযোগ্য; ৬০+ বয়সীদের টেন্ডন ক্ষতির ঝুঁকি থাকায় চিকিৎসকের পর্যালোচনা আবশ্যক।',
+    interactingMedKeywords: [
+      {
+        keyword: 'metformin',
+        severity: 'high',
+        noteEn:
+          'Fluoroquinolones with antidiabetic agents (Metformin) can trigger severe dysglycemia (hypoglycemia or hyperglycemia).',
+        noteBn:
+          'মেটফরমিনের সাথে সিপ্রোফ্লক্সাসিন সেবনে রক্তের শর্করা হঠাৎ কমে বা বেড়ে যাওয়ার ঝুঁকি থাকে।',
+      },
+      {
+        keyword: 'comet',
+        severity: 'high',
+        noteEn:
+          'Active Comet (Metformin) therapy detected — fluoroquinolones carry dysglycemia warning requiring physician review.',
+        noteBn:
+          'চলমান কমেট (মেটফরমিন) চিকিৎসার সাথে ডিসগ্লাইসেমিয়ার সতর্কতা — চিকিৎসকের পর্যালোচনা প্রয়োজন।',
+      },
+      {
+        keyword: 'folison',
+        severity: 'high',
+        noteEn:
+          'Iron supplements (Folison) chelate Ciprofloxacin and drastically reduce antibiotic absorption — pharmacist review required.',
+        noteBn: 'আয়রন সাপ্লিমেন্ট সিপ্রোফ্লক্সাসিনের শোষণ মারাত্মকভাবে কমিয়ে দেয়।',
+      },
+      {
+        keyword: 'calbo',
+        severity: 'high',
+        noteEn:
+          'Calcium supplements (Calbo-D) strongly impair Ciprofloxacin absorption — pharmacist counseling required.',
+        noteBn: 'ক্যালসিয়াম সাপ্লিমেন্ট সিপ্রোফ্লক্সাসিনের কার্যকারিতা কমিয়ে দেয়।',
+      },
+      {
+        keyword: 'ibuprofen',
+        severity: 'high',
+        noteEn: 'Co-administration with NSAIDs increases CNS stimulation and seizure risk.',
+        noteBn: 'এনএসএআইডি-এর সাথে একত্রে সেবনে স্নায়ুতন্ত্রের ঝুঁকি ও খিঁচুনির আশঙ্কা বাড়ে।',
+      },
+    ],
+    contraindicatedConditions: [
+      {
+        keyword: 'diabetes',
+        severity: 'caution',
+        noteEn: 'Fluoroquinolones require careful blood glucose monitoring in diabetes patients.',
+        noteBn: 'ডায়াবেটিস রোগীদের ক্ষেত্রে রক্তের শর্করা নিবিড়ভাবে পর্যবেক্ষণ করা আবশ্যক।',
+      },
+      {
+        keyword: 'epilepsy',
+        severity: 'contraindicated',
+        noteEn: 'History of seizures/epilepsy increases CNS adverse event risk.',
+        noteBn: 'খিঁচুনি বা মৃগী রোগের ইতিহাসে স্নায়বিক পার্শ্বপ্রতিক্রিয়ার ঝুঁকি বাড়ে।',
+      },
+      {
+        keyword: 'kidney',
+        severity: 'caution',
+        noteEn: 'Renal impairment requires physician evaluation of antibiotic selection.',
+        noteBn: 'কিডনি জটিলতায় চিকিৎসকের পর্যালোচনা আবশ্যক।',
+      },
+    ],
+    pregnancyCategory: 'avoid_in_pregnancy',
+    pregnancyNoteEn:
+      'HIGH ALERT: Fluoroquinolones (Ciprofloxacin) are generally avoided during pregnancy due to fetal arthropathy/cartilage concerns — physician review required.',
+    pregnancyNoteBn:
+      'উচ্চ সতর্কতা: ভ্রূণের অস্থিসন্ধির ঝুঁকির কারণে গর্ভাবস্থায় সিপ্রোফ্লক্সাসিন সাধারণত পরিহার করা হয় — চিকিৎসকের পরামর্শ নিন।',
+    referenceSource: VERIFIED_REF_SOURCE,
+  },
+  azithromycin: {
+    genericKey: 'azithromycin',
+    displayName: 'Azithromycin 500mg',
+    drugClassEn: 'Macrolide Antibiotic',
+    drugClassBn: 'ম্যাক্রোলাইড অ্যান্টিবায়োটিক',
+    allergenTags: ['azithromycin', 'macrolide', 'erythromycin', 'clarithromycin'],
+    minAgeYears: 12,
+    geriatricCautionAge: 65,
+    ageNoteEn:
+      '500mg adult tablet is for ages 12+; older adults (65+) with cardiac history require physician QT-interval review.',
+    ageNoteBn:
+      '৫০০ মিগ্রা ট্যাবলেট ১২+ বয়সীদের জন্য; ৬৫+ বয়সী হৃদরোগীদের ক্ষেত্রে চিকিৎসকের পর্যালোচনা প্রয়োজন।',
+    interactingMedKeywords: [
+      {
+        keyword: 'atova',
+        severity: 'moderate',
+        noteEn:
+          'Active regimen includes Atova (Atorvastatin) — macrolides with statins require pharmacist/prescriber monitoring for muscle symptoms.',
+        noteBn:
+          'চলমান ওষুধে অ্যাটোভা (অ্যাটোরভাস্ট্যাটিন) রয়েছে — ম্যাক্রোলাইড ও স্ট্যাটিন একত্রে সেবনে ফার্মাসিস্টের যাচাই প্রয়োজন।',
+      },
+      {
+        keyword: 'atorvastatin',
+        severity: 'moderate',
+        noteEn: 'Potential statin interaction risk; review with pharmacist or prescribing physician.',
+        noteBn: 'স্ট্যাটিনের সাথে সম্ভাব্য ইন্টারঅ্যাকশন — চিকিৎসক বা ফার্মাসিস্টের সাথে যাচাই করুন।',
+      },
+      {
+        keyword: 'warfarin',
+        severity: 'high',
+        noteEn: 'May increase INR and bleeding risk with warfarin.',
+        noteBn: 'ওয়ারফারিনের সাথে রক্তপাতের ঝুঁকি বাড়াতে পারে।',
+      },
+    ],
+    contraindicatedConditions: [
+      {
+        keyword: 'arrhythmia',
+        severity: 'caution',
+        noteEn: 'Macrolides carry QT-prolongation caution in cardiac rhythm disorders.',
+        noteBn: 'হৃদস্পন্দনের অনিয়মে ম্যাক্রোলাইড কিউটি-প্রোলঙ্গেশন ঝুঁকি সৃষ্টি করতে পারে।',
+      },
+      {
+        keyword: 'hypertension',
+        severity: 'caution',
+        noteEn: 'Cardiovascular history warrants physician confirmation before macrolide dispensing.',
+        noteBn: 'উচ্চ রক্তচাপ ও হৃদরোগের ইতিহাসে চিকিৎসকের নিশ্চিতকরণ প্রয়োজন।',
+      },
+      {
+        keyword: 'liver',
+        severity: 'caution',
+        noteEn: 'Hepatic impairment requires clinician oversight.',
+        noteBn: 'লিভার জটিলতায় চিকিৎসকের তত্ত্বাবধান আবশ্যক।',
+      },
+    ],
+    pregnancyCategory: 'caution_physician_review',
+    pregnancyNoteEn:
+      'Use during pregnancy only when clearly prescribed by a physician after clinical assessment.',
+    pregnancyNoteBn: 'গর্ভাবস্থায় কেবল চিকিৎসকের স্পষ্ট প্রেসক্রিপশন ও মূল্যায়ন সাপেক্ষে ব্যবহারযোগ্য।',
+    referenceSource: VERIFIED_REF_SOURCE,
+  },
+  salbutamol: {
+    genericKey: 'salbutamol',
+    displayName: 'Salbutamol 100mcg Inhaler',
+    drugClassEn: 'Short-Acting Beta-2 Agonist (Bronchodilator)',
+    drugClassBn: 'শ্বাসনালী প্রসারক ইনহেলার (ব্রঙ্কোডাইলেটর)',
+    allergenTags: ['salbutamol', 'albuterol'],
+    minAgeYears: 4,
+    geriatricCautionAge: 70,
+    ageNoteEn:
+      'Metered-dose inhaler generally used for ages 4+ (with spacer for children); pharmacist should verify inhaler technique.',
+    ageNoteBn:
+      '৪+ বয়সীদের জন্য ইনহেলার (শিশুদের ক্ষেত্রে স্পেসারসহ); ফার্মাসিস্ট ব্যবহারবিধি নিশ্চিত করবেন।',
+    interactingMedKeywords: [
+      {
+        keyword: 'propranolol',
+        severity: 'high',
+        noteEn: 'Non-selective beta-blockers antagonize bronchodilation and can worsen bronchospasm.',
+        noteBn: 'বিটা-ব্লকার ইনহেলারের কার্যকারিতা কমিয়ে শ্বাসকষ্ট বাড়াতে পারে।',
+      },
+      {
+        keyword: 'atenolol',
+        severity: 'moderate',
+        noteEn: 'Beta-blockers may oppose bronchodilator effect; confirm with physician.',
+        noteBn: 'বিটা-ব্লকার ব্রঙ্কোডাইলেটরের প্রভাব কমাতে পারে; চিকিৎসকের সাথে যাচাই করুন।',
+      },
+    ],
+    contraindicatedConditions: [
+      {
+        keyword: 'hypertension',
+        severity: 'caution',
+        noteEn: 'Beta-2 agonists may transiently raise heart rate or blood pressure; physician review advised.',
+        noteBn: 'বিটা-২ অ্যাগনিস্ট সাময়িকভাবে হৃদস্পন্দন বা রক্তচাপ বাড়াতে পারে; চিকিৎসকের পরামর্শ নিন।',
+      },
+      {
+        keyword: 'diabetes',
+        severity: 'caution',
+        noteEn: 'Frequent high-dose use can modestly elevate blood glucose; inform physician.',
+        noteBn: 'অতিরিক্ত ব্যবহারে রক্তের শর্করা কিছুটা বাড়তে পারে; চিকিৎসককে অবহিত করুন।',
+      },
+    ],
+    pregnancyCategory: 'compatible_with_review',
+    pregnancyNoteEn:
+      'Inhaled bronchodilators are widely used when prescribed for asthma control in pregnancy; confirm with obstetrician/pulmonologist.',
+    pregnancyNoteBn:
+      'গর্ভাবস্থায় অ্যাজমা নিয়ন্ত্রণে চিকিৎসকের নির্দেশে ব্যবহৃত হয়; প্রসূতি বা বক্ষব্যাধি বিশেষজ্ঞের সাথে নিশ্চিত হন।',
+    referenceSource: VERIFIED_REF_SOURCE,
+  },
+};
+
+const FALLBACK_SAFETY_REF: MedicationSafetyReference = {
+  genericKey: 'general_reference',
+  displayName: 'General Verified Reference Entry',
+  drugClassEn: 'Verified Pharmacy Formulary Item',
+  drugClassBn: 'যাচাইকৃত ফার্মেসি তালিকাভুক্ত ওষুধ',
+  allergenTags: [],
+  ageNoteEn: 'Confirm age suitability with a licensed pharmacist or prescribing physician.',
+  ageNoteBn: 'বয়স-উপযোগিতা নিবন্ধিত ফার্মাসিস্ট বা চিকিৎসকের সাথে নিশ্চিত করুন।',
+  interactingMedKeywords: [],
+  contraindicatedConditions: [],
+  pregnancyCategory: 'caution_physician_review',
+  pregnancyNoteEn: 'Pregnancy safety must be verified by an obstetrician or licensed pharmacist.',
+  pregnancyNoteBn: 'গর্ভাবস্থায় নিরাপত্তা প্রসূতি চিকিৎসক বা নিবন্ধিত ফার্মাসিস্ট দ্বারা যাচাই আবশ্যক।',
+  referenceSource: VERIFIED_REF_SOURCE,
+};
+
+/** Resolves a MedicineItem genericName (with strengths/salts) to its verified static reference entry. */
+export function resolveMedicationSafetyReference(genericName: string): MedicationSafetyReference {
+  const g = genericName.toLowerCase();
+  if (g.includes('amlodipine') && g.includes('olmesartan')) {
+    return VERIFIED_MEDICATION_SAFETY_DB.amlodipine_olmesartan;
+  }
+  if (g.includes('paracetamol') || g.includes('acetaminophen')) {
+    return VERIFIED_MEDICATION_SAFETY_DB.paracetamol;
+  }
+  if (g.includes('oral rehydration') || g.includes('ors')) {
+    return VERIFIED_MEDICATION_SAFETY_DB.oral_rehydration_salts;
+  }
+  if (g.includes('omeprazole')) {
+    return VERIFIED_MEDICATION_SAFETY_DB.omeprazole;
+  }
+  if (g.includes('amlodipine')) {
+    return VERIFIED_MEDICATION_SAFETY_DB.amlodipine;
+  }
+  if (g.includes('metformin')) {
+    return VERIFIED_MEDICATION_SAFETY_DB.metformin;
+  }
+  if (g.includes('montelukast')) {
+    return VERIFIED_MEDICATION_SAFETY_DB.montelukast;
+  }
+  if (g.includes('atorvastatin')) {
+    return VERIFIED_MEDICATION_SAFETY_DB.atorvastatin;
+  }
+  if (g.includes('ferrous') || g.includes('folic acid')) {
+    return VERIFIED_MEDICATION_SAFETY_DB.iron_folic_acid;
+  }
+  if (g.includes('calcium')) {
+    return VERIFIED_MEDICATION_SAFETY_DB.calcium_vitamin_d;
+  }
+  if (g.includes('amoxicillin')) {
+    return VERIFIED_MEDICATION_SAFETY_DB.amoxicillin;
+  }
+  if (g.includes('ibuprofen')) {
+    return VERIFIED_MEDICATION_SAFETY_DB.ibuprofen;
+  }
+  if (g.includes('naproxen')) {
+    return VERIFIED_MEDICATION_SAFETY_DB.naproxen;
+  }
+  if (g.includes('ciprofloxacin')) {
+    return VERIFIED_MEDICATION_SAFETY_DB.ciprofloxacin;
+  }
+  if (g.includes('azithromycin')) {
+    return VERIFIED_MEDICATION_SAFETY_DB.azithromycin;
+  }
+  if (g.includes('salbutamol') || g.includes('albuterol')) {
+    return VERIFIED_MEDICATION_SAFETY_DB.salbutamol;
+  }
+  return {
+    ...FALLBACK_SAFETY_REF,
+    displayName: genericName,
+  };
+}
+
+/** Pure helper converting a Shastho ID PatientRecord into a PatientScreeningProfile for Feature 5. */
+export function buildScreeningProfileFromPatient(
+  patient: PatientRecord,
+  hasValidPrescription: boolean
+): PatientScreeningProfile {
+  const rawAllergies = patient.knownAllergies.trim();
+  const knownAllergies =
+    !rawAllergies || /^none(\s+reported|\s+known)?$/i.test(rawAllergies)
+      ? []
+      : rawAllergies
+          .split(/[,;]/)
+          .map((item) => item.trim())
+          .filter((item) => item.length > 0 && !/^none(\s+reported|\s+known)?$/i.test(item));
+
+  const activeMedications = patient.activeMedications
+    .filter((med) => med.status === 'Active')
+    .map((med) => med.name);
+
+  return {
+    source: 'shastho_id',
+    patientId: patient.id,
+    displayName: patient.fullName,
+    age: patient.age,
+    isPregnant: Boolean(patient.isPregnant),
+    knownAllergies,
+    activeMedications,
+    existingConditions: [...patient.chronicConditions],
+    hasValidPrescription,
+  };
+}
+
+/**
+ * Pure deterministic 9-point Medication Safety Screening engine (Round 1 Static UI).
+ * Always returns all 9 SafetyCheckResult items in exact canonical order.
+ * Never independently authorizes medication use, dosage changes, or substitution.
+ */
+export function evaluateMedicationSafetyScreening(
+  medicine: MedicineItem,
+  pharmacy: Pharmacy,
+  profile: PatientScreeningProfile
+): MedicationSafetyScreeningResult {
+  const ref = resolveMedicationSafetyReference(medicine.genericName);
+  const checks: SafetyCheckResult[] = [];
+
+  // 1. Prescription Requirement
+  if (medicine.prescriptionRequired) {
+    if (profile.hasValidPrescription) {
+      checks.push({
+        id: 'prescription_requirement',
+        titleEn: 'Prescription Requirement',
+        titleBn: 'প্রেসক্রিপশনের প্রয়োজনীয়তা',
+        purposeEn:
+          'Verifies whether a licensed physician’s prescription is required before pharmacy dispensing.',
+        purposeBn:
+          'ফার্মেসি থেকে ওষুধ নেওয়ার আগে নিবন্ধিত চিকিৎসকের বৈধ প্রেসক্রিপশন প্রয়োজন কি না তা যাচাই করে।',
+        status: 'review_required',
+        summaryEn:
+          'Rx-only medicine — valid prescription declared; licensed pharmacist must inspect original Rx.',
+        summaryBn:
+          'প্রেসক্রিপশন-আবশ্যক ওষুধ — বৈধ প্রেসক্রিপশন ঘোষণা করা হয়েছে; নিবন্ধিত ফার্মাসিস্ট মূল প্রেসক্রিপশন যাচাই করবেন।',
+        detailEn: `${medicine.name} (${medicine.genericName}) is a prescription-only medicine (${ref.drugClassEn}). ShasthoSetu does not validate or authorize prescriptions — present the original BMDC-registered physician prescription at the pharmacy counter.`,
+        detailBn: `${medicine.name} (${medicine.genericName}) একটি প্রেসক্রিপশন-আবশ্যক ওষুধ (${ref.drugClassBn})। স্বাস্থ্যসেতু প্রেসক্রিপশন অনুমোদন করে না — ফার্মেসি কাউন্টারে বিএমডিসি-নিবন্ধিত চিকিৎসকের মূল প্রেসক্রিপশন দেখান।`,
+      });
+    } else {
+      checks.push({
+        id: 'prescription_requirement',
+        titleEn: 'Prescription Requirement',
+        titleBn: 'প্রেসক্রিপশনের প্রয়োজনীয়তা',
+        purposeEn:
+          'Verifies whether a licensed physician’s prescription is required before pharmacy dispensing.',
+        purposeBn:
+          'ফার্মেসি থেকে ওষুধ নেওয়ার আগে নিবন্ধিত চিকিৎসকের বৈধ প্রেসক্রিপশন প্রয়োজন কি না তা যাচাই করে।',
+        status: 'high_alert',
+        summaryEn:
+          'Rx-only medicine — valid physician prescription NOT yet confirmed.',
+        summaryBn:
+          'প্রেসক্রিপশন-আবশ্যক ওষুধ — বৈধ চিকিৎসকের প্রেসক্রিপশন এখনো নিশ্চিত করা হয়নি।',
+        detailEn: `${medicine.name} (${medicine.genericName}) cannot be dispensed without a valid prescription from a registered physician. Consult a doctor first and bring the signed Rx for licensed pharmacist review.`,
+        detailBn: `নিবন্ধিত চিকিৎসকের বৈধ প্রেসক্রিপশন ছাড়া ${medicine.name} (${medicine.genericName}) নেওয়া যাবে না। প্রথমে চিকিৎসকের পরামর্শ নিন এবং স্বাক্ষরিত প্রেসক্রিপশন নিয়ে ফার্মাসিস্টের সাথে যাচাই করুন।`,
+      });
+    }
+  } else {
+    checks.push({
+      id: 'prescription_requirement',
+      titleEn: 'Prescription Requirement',
+      titleBn: 'প্রেসক্রিপশনের প্রয়োজনীয়তা',
+      purposeEn:
+        'Verifies whether a licensed physician’s prescription is required before pharmacy dispensing.',
+      purposeBn:
+        'ফার্মেসি থেকে ওষুধ নেওয়ার আগে নিবন্ধিত চিকিৎসকের বৈধ প্রেসক্রিপশন প্রয়োজন কি না তা যাচাই করে।',
+      status: 'no_flag',
+      summaryEn: 'Listed as non-prescription (OTC) — pharmacist verification still recommended.',
+      summaryBn: 'ওটিসি (প্রেসক্রিপশনবিহীন) তালিকাভুক্ত — তবুও ফার্মাসিস্টের সাথে যাচাই করা উচিত।',
+      detailEn: `${medicine.name} (${medicine.genericName}) does not carry an Rx-only tag in this reference catalog, but a licensed pharmacist should still review your symptoms, allergies, and concurrent medicines before use.`,
+      detailBn: `${medicine.name} (${medicine.genericName}) ওটিসি তালিকাভুক্ত হলেও গ্রহণের আগে নিবন্ধিত ফার্মাসিস্টের সাথে আপনার উপসর্গ, অ্যালার্জি ও চলমান ওষুধ যাচাই করে নিন।`,
+    });
+  }
+
+  // 2. Known Allergies
+  const matchedAllergies: string[] = [];
+  const medSearchText = `${medicine.name} ${medicine.genericName}`.toLowerCase();
+  for (const allergy of profile.knownAllergies) {
+    const allergyLower = allergy.toLowerCase();
+    const tagMatch = ref.allergenTags.some(
+      (tag) => allergyLower.includes(tag) || tag.includes(allergyLower)
+    );
+    const directMatch =
+      allergyLower.length >= 4 &&
+      (medSearchText.includes(allergyLower) ||
+        allergyLower
+          .split(/[\s/(),-]+/)
+          .filter((tok) => tok.length >= 4)
+          .some((tok) => ref.allergenTags.includes(tok) || medSearchText.includes(tok)));
+    if (tagMatch || directMatch) {
+      matchedAllergies.push(allergy);
+    }
+  }
+
+  if (matchedAllergies.length > 0) {
+    checks.push({
+      id: 'known_allergies',
+      titleEn: 'Known Allergies',
+      titleBn: 'পরিচিত অ্যালার্জি যাচাই',
+      purposeEn:
+        'Screens documented drug allergies against the medication’s verified allergen class.',
+      purposeBn:
+        'রোগীর নথিভুক্ত ওষুধের অ্যালার্জি ও সংশ্লিষ্ট ওষুধের গ্রুপের সাথে মিলিয়ে দেখে।',
+      status: 'high_alert',
+      summaryEn: `ALLERGY ALERT: Matches documented allergy (${matchedAllergies.join(', ')}).`,
+      summaryBn: `অ্যালার্জি সতর্কতা: নথিভুক্ত অ্যালার্জির (${matchedAllergies.join(', ')}) সাথে মিলে গেছে।`,
+      detailEn: `${medicine.name} (${ref.drugClassEn}) matches the patient’s documented allergy record (${matchedAllergies.join(', ')}). Do NOT take or dispense without immediate physician review — never self-substitute.`,
+      detailBn: `${medicine.name} (${ref.drugClassBn}) রোগীর নথিভুক্ত অ্যালার্জির (${matchedAllergies.join(', ')}) সাথে মিলেছে। অবিলম্বে চিকিৎসকের পর্যালোচনা ছাড়া গ্রহণ বা বিতরণ করবেন না এবং নিজে ওষুধ বদলাবেন না।`,
+    });
+  } else if (profile.knownAllergies.length === 0) {
+    checks.push({
+      id: 'known_allergies',
+      titleEn: 'Known Allergies',
+      titleBn: 'পরিচিত অ্যালার্জি যাচাই',
+      purposeEn:
+        'Screens documented drug allergies against the medication’s verified allergen class.',
+      purposeBn:
+        'রোগীর নথিভুক্ত ওষুধের অ্যালার্জি ও সংশ্লিষ্ট ওষুধের গ্রুপের সাথে মিলিয়ে দেখে।',
+      status: 'info',
+      summaryEn: 'No drug allergies recorded in profile — confirm verbally with pharmacist.',
+      summaryBn: 'প্রোফাইলে কোনো ওষুধের অ্যালার্জি নথিভুক্ত নেই — ফার্মাসিস্টের সাথে মৌখিকভাবে নিশ্চিত হন।',
+      detailEn: `No allergies are entered for ${profile.displayName}. Always inform the pharmacist of any past rash, swelling, or breathing reaction to medicines before pickup.`,
+      detailBn: `${profile.displayName}-এর প্রোফাইলে কোনো অ্যালার্জি উল্লেখ নেই। ওষুধ নেওয়ার আগে পূর্বের কোনো অ্যালার্জি প্রতিক্রিয়া থাকলে অবশ্যই ফার্মাসিস্টকে জানান।`,
+    });
+  } else {
+    checks.push({
+      id: 'known_allergies',
+      titleEn: 'Known Allergies',
+      titleBn: 'পরিচিত অ্যালার্জি যাচাই',
+      purposeEn:
+        'Screens documented drug allergies against the medication’s verified allergen class.',
+      purposeBn:
+        'রোগীর নথিভুক্ত ওষুধের অ্যালার্জি ও সংশ্লিষ্ট ওষুধের গ্রুপের সাথে মিলিয়ে দেখে।',
+      status: 'no_flag',
+      summaryEn: `No direct class match against documented allergies (${profile.knownAllergies.join(', ')}).`,
+      summaryBn: `নথিভুক্ত অ্যালার্জির (${profile.knownAllergies.join(', ')}) সাথে সরাসরি মিল পাওয়া যায়নি।`,
+      detailEn: `Reference database shows no direct allergen-class overlap between ${medicine.genericName} and (${profile.knownAllergies.join(', ')}). Licensed pharmacist verification is still required.`,
+      detailBn: `রেফারেন্স ডেটাবেস অনুযায়ী ${medicine.genericName}-এর সাথে (${profile.knownAllergies.join(', ')})-এর সরাসরি মিল নেই। তবুও নিবন্ধিত ফার্মাসিস্টের যাচাই আবশ্যক।`,
+    });
+  }
+
+  // 3. Age Restrictions
+  if (ref.minAgeYears !== undefined && profile.age < ref.minAgeYears) {
+    checks.push({
+      id: 'age_restrictions',
+      titleEn: 'Age Restrictions',
+      titleBn: 'বয়স-ভিত্তিক সতর্কতা',
+      purposeEn:
+        'Checks pediatric minimum-age thresholds and geriatric caution ages from verified reference data.',
+      purposeBn:
+        'যাচাইকৃত রেফারেন্স ডেটা অনুযায়ী শিশুদের সর্বনিম্ন বয়সসীমা এবং বয়োজ্যেষ্ঠদের সতর্কতা যাচাই করে।',
+      status: 'high_alert',
+      summaryEn: `AGE ALERT: Patient age (${profile.age} yrs) is below reference minimum (${ref.minAgeYears}+ yrs) for this formulation.`,
+      summaryBn: `বয়স সতর্কতা: রোগীর বয়স (${profile.age} বছর) এই ওষুধের রেফারেন্স সর্বনিম্ন বয়সের (${ref.minAgeYears}+ বছর) নিচে।`,
+      detailEn: `${ref.ageNoteEn} Do NOT split tablets or modify dosage independently — consult a physician or licensed pharmacist.`,
+      detailBn: `${ref.ageNoteBn} নিজে থেকে ট্যাবলেট ভেঙে বা ডোজ পরিবর্তন করে খাওয়াবেন না — চিকিৎসক বা নিবন্ধিত ফার্মাসিস্টের পরামর্শ নিন।`,
+    });
+  } else if (ref.geriatricCautionAge !== undefined && profile.age >= ref.geriatricCautionAge) {
+    checks.push({
+      id: 'age_restrictions',
+      titleEn: 'Age Restrictions',
+      titleBn: 'বয়স-ভিত্তিক সতর্কতা',
+      purposeEn:
+        'Checks pediatric minimum-age thresholds and geriatric caution ages from verified reference data.',
+      purposeBn:
+        'যাচাইকৃত রেফারেন্স ডেটা অনুযায়ী শিশুদের সর্বনিম্ন বয়সসীমা এবং বয়োজ্যেষ্ঠদের সতর্কতা যাচাই করে।',
+      status: 'review_required',
+      summaryEn: `Older adult caution (${profile.age} yrs ≥ ${ref.geriatricCautionAge} yrs threshold) — physician/pharmacist review recommended.`,
+      summaryBn: `বয়োজ্যেষ্ঠ সতর্কতা (বয়স ${profile.age} বছর ≥ ${ref.geriatricCautionAge} বছর) — চিকিৎসক/ফার্মাসিস্টের পর্যালোচনা প্রয়োজন।`,
+      detailEn: `${ref.ageNoteEn} Do not adjust dosage without clinician guidance.`,
+      detailBn: `${ref.ageNoteBn} চিকিৎসকের নির্দেশনা ছাড়া ডোজ পরিবর্তন করবেন না।`,
+    });
+  } else {
+    checks.push({
+      id: 'age_restrictions',
+      titleEn: 'Age Restrictions',
+      titleBn: 'বয়স-ভিত্তিক সতর্কতা',
+      purposeEn:
+        'Checks pediatric minimum-age thresholds and geriatric caution ages from verified reference data.',
+      purposeBn:
+        'যাচাইকৃত রেফারেন্স ডেটা অনুযায়ী শিশুদের সর্বনিম্ন বয়সসীমা এবং বয়োজ্যেষ্ঠদের সতর্কতা যাচাই করে।',
+      status: 'no_flag',
+      summaryEn: `Patient age (${profile.age} yrs) falls within standard reference age range.`,
+      summaryBn: `রোগীর বয়স (${profile.age} বছর) সাধারণ রেফারেন্স বয়সসীমার মধ্যে রয়েছে।`,
+      detailEn: ref.ageNoteEn,
+      detailBn: ref.ageNoteBn,
+    });
+  }
+
+  // 4. Drug Interactions
+  const matchedInteractions: {
+    medName: string;
+    severity: 'moderate' | 'high';
+    noteEn: string;
+    noteBn: string;
+  }[] = [];
+
+  for (const activeMed of profile.activeMedications) {
+    const activeLower = activeMed.toLowerCase();
+    for (const rule of ref.interactingMedKeywords) {
+      if (activeLower.includes(rule.keyword)) {
+        const alreadyLogged = matchedInteractions.some(
+          (m) => m.medName === activeMed && m.noteEn === rule.noteEn
+        );
+        if (!alreadyLogged) {
+          matchedInteractions.push({
+            medName: activeMed,
+            severity: rule.severity,
+            noteEn: rule.noteEn,
+            noteBn: rule.noteBn,
+          });
+        }
+      }
+    }
+  }
+
+  const hasHighInteraction = matchedInteractions.some((i) => i.severity === 'high');
+  if (matchedInteractions.length > 0) {
+    const matchedMedNames = Array.from(new Set(matchedInteractions.map((i) => i.medName)));
+    checks.push({
+      id: 'drug_interactions',
+      titleEn: 'Drug Interactions',
+      titleBn: 'ওষুধের পারস্পরিক ক্রিয়া (ইন্টারঅ্যাকশন)',
+      purposeEn:
+        'Screens patient’s active medications for known drug-drug interactions or duplicate therapy.',
+      purposeBn:
+        'রোগীর চলমান ওষুধের সাথে সম্ভাব্য ইন্টারঅ্যাকশন বা দ্বৈত ওষুধের ঝুঁকি পরীক্ষা করে।',
+      status: hasHighInteraction ? 'high_alert' : 'review_required',
+      summaryEn: `${hasHighInteraction ? 'HIGH-PRIORITY' : 'Moderate'} interaction/overlap flagged with: ${matchedMedNames.join('; ')}.`,
+      summaryBn: `${hasHighInteraction ? 'উচ্চ সতর্কতা' : 'মাঝারি সতর্কতা'}: চলমান ওষুধের (${matchedMedNames.join('; ')}) সাথে ইন্টারঅ্যাকশন/দ্বৈত ঝুঁকি শনাক্ত।`,
+      detailEn: `${matchedInteractions.map((i) => `• ${i.medName}: ${i.noteEn}`).join(' ')} Review with a licensed pharmacist or physician — never stop or change prescribed doses on your own.`,
+      detailBn: `${matchedInteractions.map((i) => `• ${i.medName}: ${i.noteBn}`).join(' ')} নিবন্ধিত চিকিৎসক বা ফার্মাসিস্টের সাথে যাচাই করুন — নিজে কোনো নির্ধারিত ওষুধ বন্ধ বা পরিবর্তন করবেন না।`,
+    });
+  } else if (profile.activeMedications.length === 0) {
+    checks.push({
+      id: 'drug_interactions',
+      titleEn: 'Drug Interactions',
+      titleBn: 'ওষুধের পারস্পরিক ক্রিয়া (ইন্টারঅ্যাকশন)',
+      purposeEn:
+        'Screens patient’s active medications for known drug-drug interactions or duplicate therapy.',
+      purposeBn:
+        'রোগীর চলমান ওষুধের সাথে সম্ভাব্য ইন্টারঅ্যাকশন বা দ্বৈত ওষুধের ঝুঁকি পরীক্ষা করে।',
+      status: 'info',
+      summaryEn: 'No active medications listed — inform pharmacist of any OTC or herbal medicines.',
+      summaryBn: 'কোনো চলমান ওষুধ তালিকাভুক্ত নেই — অন্য কোনো ওষুধ বা ভেষজ সেবন করলে ফার্মাসিস্টকে জানান।',
+      detailEn:
+        'Interaction screening could not compare against concurrent therapies because none are entered in the current profile. Confirm all current medicines with your pharmacist.',
+      detailBn:
+        'বর্তমান প্রোফাইলে কোনো চলমান ওষুধ না থাকায় তুলনা করা সম্ভব হয়নি। ফার্মেসি কাউন্টারে আপনার সব বর্তমান ওষুধের কথা জানান।',
+    });
+  } else {
+    checks.push({
+      id: 'drug_interactions',
+      titleEn: 'Drug Interactions',
+      titleBn: 'ওষুধের পারস্পরিক ক্রিয়া (ইন্টারঅ্যাকশন)',
+      purposeEn:
+        'Screens patient’s active medications for known drug-drug interactions or duplicate therapy.',
+      purposeBn:
+        'রোগীর চলমান ওষুধের সাথে সম্ভাব্য ইন্টারঅ্যাকশন বা দ্বৈত ওষুধের ঝুঁকি পরীক্ষা করে।',
+      status: 'no_flag',
+      summaryEn: `No listed interaction found with ${profile.activeMedications.length} active medication(s) in static reference DB.`,
+      summaryBn: `রেফারেন্স ডেটাবেস অনুযায়ী চলমান ${profile.activeMedications.length}টি ওষুধের সাথে কোনো ইন্টারঅ্যাকশন পাওয়া যায়নি।`,
+      detailEn: `Checked against active regimen (${profile.activeMedications.join(', ')}). A licensed pharmacist must still confirm full medication reconciliation.`,
+      detailBn: `চলমান ওষুধের (${profile.activeMedications.join(', ')}) সাথে যাচাই করা হয়েছে। তবুও নিবন্ধিত ফার্মাসিস্টের চূড়ান্ত যাচাই আবশ্যক।`,
+    });
+  }
+
+  // 5. Existing Conditions
+  const matchedConditions: {
+    condition: string;
+    severity: 'caution' | 'contraindicated';
+    noteEn: string;
+    noteBn: string;
+  }[] = [];
+
+  for (const cond of profile.existingConditions) {
+    const condLower = cond.toLowerCase();
+    for (const rule of ref.contraindicatedConditions) {
+      if (condLower.includes(rule.keyword)) {
+        const alreadyLogged = matchedConditions.some(
+          (c) => c.condition === cond && c.noteEn === rule.noteEn
+        );
+        if (!alreadyLogged) {
+          matchedConditions.push({
+            condition: cond,
+            severity: rule.severity,
+            noteEn: rule.noteEn,
+            noteBn: rule.noteBn,
+          });
+        }
+      }
+    }
+  }
+
+  const hasContraindication = matchedConditions.some((c) => c.severity === 'contraindicated');
+  if (matchedConditions.length > 0) {
+    const condLabels = Array.from(new Set(matchedConditions.map((c) => c.condition)));
+    checks.push({
+      id: 'existing_conditions',
+      titleEn: 'Existing Conditions',
+      titleBn: 'বিদ্যমান শারীরিক অবস্থা',
+      purposeEn:
+        'Screens documented chronic or acute medical conditions for contraindications or cautions.',
+      purposeBn:
+        'রোগীর বিদ্যমান দীর্ঘমেয়াদি বা তীব্র রোগের ক্ষেত্রে নিষেধাজ্ঞা বা সতর্কতা যাচাই করে।',
+      status: hasContraindication ? 'high_alert' : 'review_required',
+      summaryEn: `${hasContraindication ? 'CONTRAINDICATION ALERT' : 'Clinical caution'} for documented condition(s): ${condLabels.join('; ')}.`,
+      summaryBn: `${hasContraindication ? 'নিষেধাজ্ঞা সতর্কতা' : 'ক্লিনিক্যাল সতর্কতা'}: বিদ্যমান অবস্থা (${condLabels.join('; ')})-এর জন্য পর্যালোচনা আবশ্যক।`,
+      detailEn: `${matchedConditions.map((c) => `• ${c.condition}: ${c.noteEn}`).join(' ')} Physician approval is required before use.`,
+      detailBn: `${matchedConditions.map((c) => `• ${c.condition}: ${c.noteBn}`).join(' ')} গ্রহণের আগে চিকিৎসকের অনুমোদন আবশ্যক।`,
+    });
+  } else if (profile.existingConditions.length === 0) {
+    checks.push({
+      id: 'existing_conditions',
+      titleEn: 'Existing Conditions',
+      titleBn: 'বিদ্যমান শারীরিক অবস্থা',
+      purposeEn:
+        'Screens documented chronic or acute medical conditions for contraindications or cautions.',
+      purposeBn:
+        'রোগীর বিদ্যমান দীর্ঘমেয়াদি বা তীব্র রোগের ক্ষেত্রে নিষেধাজ্ঞা বা সতর্কতা যাচাই করে।',
+      status: 'info',
+      summaryEn: 'No medical conditions entered — disclose chronic illnesses to the pharmacist.',
+      summaryBn: 'কোনো বিদ্যমান রোগ উল্লেখ নেই — দীর্ঘমেয়াদি কোনো অসুস্থতা থাকলে ফার্মাসিস্টকে জানান।',
+      detailEn:
+        'No existing conditions are listed in this screening profile. Inform your doctor or pharmacist of kidney, liver, heart, ulcer, asthma, or febrile conditions.',
+      detailBn:
+        'বর্তমান প্রোফাইলে কোনো রোগ উল্লেখ নেই। কিডনি, লিভার, হৃদরোগ, আলসার, অ্যাজমা বা জ্বরের ইতিহাস থাকলে অবশ্যই ফার্মাসিস্টকে জানান।',
+    });
+  } else {
+    checks.push({
+      id: 'existing_conditions',
+      titleEn: 'Existing Conditions',
+      titleBn: 'বিদ্যমান শারীরিক অবস্থা',
+      purposeEn:
+        'Screens documented chronic or acute medical conditions for contraindications or cautions.',
+      purposeBn:
+        'রোগীর বিদ্যমান দীর্ঘমেয়াদি বা তীব্র রোগের ক্ষেত্রে নিষেধাজ্ঞা বা সতর্কতা যাচাই করে।',
+      status: 'no_flag',
+      summaryEn: `No listed contraindication for documented condition(s) (${profile.existingConditions.join(', ')}).`,
+      summaryBn: `নথিভুক্ত শারীরিক অবস্থার (${profile.existingConditions.join(', ')}) জন্য কোনো নিষেধাজ্ঞা পাওয়া যায়নি।`,
+      detailEn:
+        'No direct disease contraindication flagged in the static reference table. Confirm complete clinical history with your physician or pharmacist.',
+      detailBn:
+        'স্ট্যাটিক রেফারেন্স তালিকায় সরাসরি কোনো রোগজনিত নিষেধাজ্ঞা পাওয়া যায়নি। তবুও চিকিৎসক বা ফার্মাসিস্টের সাথে পূর্ণ ইতিহাস যাচাই করুন।',
+    });
+  }
+
+  // 6. Pregnancy Considerations
+  if (!profile.isPregnant) {
+    checks.push({
+      id: 'pregnancy_considerations',
+      titleEn: 'Pregnancy Considerations',
+      titleBn: 'গর্ভাবস্থাকালীন সতর্কতা',
+      purposeEn:
+        'Evaluates pregnancy safety classification when the patient profile indicates pregnancy.',
+      purposeBn:
+        'রোগী গর্ভবতী হলে ওষুধটির গর্ভাবস্থাকালীন নিরাপত্তার শ্রেণিবিন্যাস যাচাই করে।',
+      status: 'no_flag',
+      summaryEn: 'Not flagged as pregnant in active screening profile.',
+      summaryBn: 'বর্তমান স্ক্রিনিং প্রোফাইলে গর্ভাবস্থা চিহ্নিত নয়।',
+      detailEn: `Reference pregnancy note (if applicable or breastfeeding): ${ref.pregnancyNoteEn}`,
+      detailBn: `প্রযোজ্য ক্ষেত্রে বা স্তন্যদানকালীন রেফারেন্স নোট: ${ref.pregnancyNoteBn}`,
+    });
+  } else if (ref.pregnancyCategory === 'avoid_in_pregnancy') {
+    checks.push({
+      id: 'pregnancy_considerations',
+      titleEn: 'Pregnancy Considerations',
+      titleBn: 'গর্ভাবস্থাকালীন সতর্কতা',
+      purposeEn:
+        'Evaluates pregnancy safety classification when the patient profile indicates pregnancy.',
+      purposeBn:
+        'রোগী গর্ভবতী হলে ওষুধটির গর্ভাবস্থাকালীন নিরাপত্তার শ্রেণিবিন্যাস যাচাই করে।',
+      status: 'high_alert',
+      summaryEn: `PREGNANCY HIGH ALERT: ${medicine.genericName} is classified as AVOID in pregnancy.`,
+      summaryBn: `গর্ভাবস্থার উচ্চ সতর্কতা: ${medicine.genericName} গর্ভাবস্থায় পরিহারযোগ্য হিসেবে শ্রেণিবদ্ধ।`,
+      detailEn: ref.pregnancyNoteEn,
+      detailBn: ref.pregnancyNoteBn,
+    });
+  } else if (ref.pregnancyCategory === 'caution_physician_review') {
+    checks.push({
+      id: 'pregnancy_considerations',
+      titleEn: 'Pregnancy Considerations',
+      titleBn: 'গর্ভাবস্থাকালীন সতর্কতা',
+      purposeEn:
+        'Evaluates pregnancy safety classification when the patient profile indicates pregnancy.',
+      purposeBn:
+        'রোগী গর্ভবতী হলে ওষুধটির গর্ভাবস্থাকালীন নিরাপত্তার শ্রেণিবিন্যাস যাচাই করে।',
+      status: 'review_required',
+      summaryEn: `Pregnancy caution: ${medicine.genericName} requires explicit obstetrician review.`,
+      summaryBn: `গর্ভাবস্থার সতর্কতা: ${medicine.genericName} গ্রহণে প্রসূতি চিকিৎসকের স্পষ্ট পর্যালোচনা আবশ্যক।`,
+      detailEn: ref.pregnancyNoteEn,
+      detailBn: ref.pregnancyNoteBn,
+    });
+  } else {
+    checks.push({
+      id: 'pregnancy_considerations',
+      titleEn: 'Pregnancy Considerations',
+      titleBn: 'গর্ভাবস্থাকালীন সতর্কতা',
+      purposeEn:
+        'Evaluates pregnancy safety classification when the patient profile indicates pregnancy.',
+      purposeBn:
+        'রোগী গর্ভবতী হলে ওষুধটির গর্ভাবস্থাকালীন নিরাপত্তার শ্রেণিবিন্যাস যাচাই করে।',
+      status: 'info',
+      summaryEn:
+        'Reference category generally compatible in pregnancy — confirm with obstetrician/pharmacist.',
+      summaryBn:
+        'রেফারেন্স অনুযায়ী গর্ভাবস্থায় সাধারণত উপযোগী — তবুও প্রসূতি চিকিৎসক বা ফার্মাসিস্টের সাথে নিশ্চিত হন।',
+      detailEn: ref.pregnancyNoteEn,
+      detailBn: ref.pregnancyNoteBn,
+    });
+  }
+
+  // 7. Generic Alternatives (Informational Only — NEVER Auto-Substitutes)
+  if (medicine.genericAlternativeName && medicine.genericAlternativePriceBdt !== undefined) {
+    const savingsBdt = Math.max(0, medicine.priceBdt - medicine.genericAlternativePriceBdt);
+    checks.push({
+      id: 'generic_alternatives',
+      titleEn: 'Generic Alternatives (Reference Info)',
+      titleBn: 'জেনেরিক বিকল্প (তথ্যসূত্র)',
+      purposeEn:
+        'Shows lower-cost generic equivalent information for discussion with a physician or pharmacist — never auto-substitutes.',
+      purposeBn:
+        'সাশ্রয়ী জেনেরিক বিকল্পের তথ্য দেখায়, যা কেবল চিকিৎসক বা ফার্মাসিস্টের পরামর্শে বিবেচনাযোগ্য — স্বয়ংক্রিয় পরিবর্তন নয়।',
+      status: 'info',
+      summaryEn: `Reference equivalent: ${medicine.genericAlternativeName} (৳${medicine.genericAlternativePriceBdt} vs ৳${medicine.priceBdt}${savingsBdt > 0 ? `, est. ৳${savingsBdt} lower` : ''}) — ask doctor/pharmacist.`,
+      summaryBn: `সমতুল্য রেফারেন্স: ${medicine.genericAlternativeName} (৳${medicine.genericAlternativePriceBdt} বনাম ৳${medicine.priceBdt}${savingsBdt > 0 ? `, আনুমানিক ৳${savingsBdt} সাশ্রয়` : ''}) — চিকিৎসক/ফার্মাসিস্টকে জিজ্ঞাসা করুন।`,
+      detailEn: `Same generic ingredient (${medicine.genericName}). Informational reference only: ShasthoSetu NEVER substitutes prescribed brands — only your prescribing physician or licensed pharmacist may approve a generic equivalent.`,
+      detailBn: `একই জেনেরিক উপাদান (${medicine.genericName})। এটি কেবল তথ্যসূত্র: স্বাস্থ্যসেতু কখনোই নির্ধারিত ওষুধ পরিবর্তন করে না — কেবল আপনার চিকিৎসক বা নিবন্ধিত ফার্মাসিস্ট জেনেরিক বিকল্প অনুমোদন করতে পারেন।`,
+    });
+  } else {
+    checks.push({
+      id: 'generic_alternatives',
+      titleEn: 'Generic Alternatives (Reference Info)',
+      titleBn: 'জেনেরিক বিকল্প (তথ্যসূত্র)',
+      purposeEn:
+        'Shows lower-cost generic equivalent information for discussion with a physician or pharmacist — never auto-substitutes.',
+      purposeBn:
+        'সাশ্রয়ী জেনেরিক বিকল্পের তথ্য দেখায়, যা কেবল চিকিৎসক বা ফার্মাসিস্টের পরামর্শে বিবেচনাযোগ্য — স্বয়ংক্রিয় পরিবর্তন নয়।',
+      status: 'info',
+      summaryEn: `Generic molecule: ${medicine.genericName} — ask your physician or pharmacist about DGDA-approved equivalents.`,
+      summaryBn: `জেনেরিক উপাদান: ${medicine.genericName} — ডিজিডিএ অনুমোদিত বিকল্প সম্পর্কে চিকিৎসক বা ফার্মাসিস্টকে জিজ্ঞাসা করুন।`,
+      detailEn:
+        'ShasthoSetu never recommends or performs automatic prescription substitution. Discuss affordability options directly with your licensed pharmacist or doctor.',
+      detailBn:
+        'স্বাস্থ্যসেতু কখনোই স্বয়ংক্রিয়ভাবে ওষুধ পরিবর্তন করে না। সাশ্রয়ী বিকল্পের বিষয়ে সরাসরি চিকিৎসক বা ফার্মাসিস্টের সাথে কথা বলুন।',
+    });
+  }
+
+  // 8. Expiry Date & Batch Verification
+  if (medicine.expiryStatus === 'Expired') {
+    checks.push({
+      id: 'expiry_date',
+      titleEn: 'Expiry Date & Batch Verification',
+      titleBn: 'মেয়াদ উত্তীর্ণ ও ব্যাচ যাচাই',
+      purposeEn:
+        'Prevents distribution of expired batches and flags soon-expiring stock before pickup.',
+      purposeBn:
+        'মেয়াদোত্তীর্ণ ওষুধ বিতরণ প্রতিরোধ করে এবং শীঘ্রই মেয়াদ শেষ হতে চলা ব্যাচ সম্পর্কে সতর্ক করে।',
+      status: 'blocked',
+      summaryEn: `BLOCKED — EXPIRED BATCH (${medicine.batchNumber}, Expired: ${medicine.expiryDate}).`,
+      summaryBn: `ব্লকড — মেয়াদোত্তীর্ণ ব্যাচ (${medicine.batchNumber}, মেয়াদ শেষ: ${medicine.expiryDate})।`,
+      detailEn: `This pharmacy batch (${medicine.batchNumber}) expired on ${medicine.expiryDate}. Reservation and dispensing are strictly blocked to prevent distribution of expired medication. Select a verified pharmacy with a valid batch.`,
+      detailBn: `এই ফার্মেসির ব্যাচটি (${medicine.batchNumber}) ${medicine.expiryDate} তারিখে মেয়াদোত্তীর্ণ হয়েছে। মেয়াদোত্তীর্ণ ওষুধ বিতরণ রোধে রিজার্ভেশন সম্পূর্ণ বন্ধ রাখা হয়েছে। বৈধ ব্যাচসহ অন্য যাচাইকৃত ফার্মেসি নির্বাচন করুন।`,
+    });
+  } else if (medicine.expiryStatus === 'Expiring Soon') {
+    checks.push({
+      id: 'expiry_date',
+      titleEn: 'Expiry Date & Batch Verification',
+      titleBn: 'মেয়াদ উত্তীর্ণ ও ব্যাচ যাচাই',
+      purposeEn:
+        'Prevents distribution of expired batches and flags soon-expiring stock before pickup.',
+      purposeBn:
+        'মেয়াদোত্তীর্ণ ওষুধ বিতরণ প্রতিরোধ করে এবং শীঘ্রই মেয়াদ শেষ হতে চলা ব্যাচ সম্পর্কে সতর্ক করে।',
+      status: 'review_required',
+      summaryEn: `Expiring soon — Batch ${medicine.batchNumber} expires ${medicine.expiryDate}.`,
+      summaryBn: `শীঘ্রই মেয়াদ শেষ — ব্যাচ ${medicine.batchNumber}-এর মেয়াদ ${medicine.expiryDate} পর্যন্ত।`,
+      detailEn: `Batch ${medicine.batchNumber} is approaching expiry (${medicine.expiryDate}). Confirm with the pharmacist that your full prescribed course finishes well before the expiry date, or request a newer batch.`,
+      detailBn: `ব্যাচ ${medicine.batchNumber}-এর মেয়াদ শীঘ্রই শেষ হবে (${medicine.expiryDate})। আপনার সম্পূর্ণ কোর্স মেয়াদ শেষের আগেই সম্পন্ন হবে কি না তা ফার্মাসিস্টের সাথে যাচাই করুন অথবা নতুন ব্যাচ চান।`,
+    });
+  } else {
+    checks.push({
+      id: 'expiry_date',
+      titleEn: 'Expiry Date & Batch Verification',
+      titleBn: 'মেয়াদ উত্তীর্ণ ও ব্যাচ যাচাই',
+      purposeEn:
+        'Prevents distribution of expired batches and flags soon-expiring stock before pickup.',
+      purposeBn:
+        'মেয়াদোত্তীর্ণ ওষুধ বিতরণ প্রতিরোধ করে এবং শীঘ্রই মেয়াদ শেষ হতে চলা ব্যাচ সম্পর্কে সতর্ক করে।',
+      status: 'no_flag',
+      summaryEn: `Valid batch (${medicine.batchNumber}, Exp: ${medicine.expiryDate}).`,
+      summaryBn: `বৈধ ব্যাচ (${medicine.batchNumber}, মেয়াদ: ${medicine.expiryDate})।`,
+      detailEn: `Reported batch ${medicine.batchNumber} has a valid expiry date (${medicine.expiryDate}). Always physically inspect the printed expiry date and seal on the strip at pickup.`,
+      detailBn: `নথিভুক্ত ব্যাচ ${medicine.batchNumber}-এর মেয়াদ বৈধ (${medicine.expiryDate})। ওষুধ নেওয়ার সময় সর্বদা পাতার গায়ে মুদ্রিত মেয়াদ ও সিল চোখে দেখে নিশ্চিত হন।`,
+    });
+  }
+
+  // 9. Pharmacy Verification
+  if (pharmacy.verificationStatus === 'Unverified') {
+    checks.push({
+      id: 'pharmacy_verification',
+      titleEn: 'Pharmacy Verification',
+      titleBn: 'ফার্মেসি লাইসেন্স যাচাই',
+      purposeEn:
+        'Verifies DGDA pharmacy registration status and warns against unauthorized medicine sellers.',
+      purposeBn:
+        'ডিজিডিএ নিবন্ধিত ফার্মেসি যাচাই করে এবং অননুমোদিত বিক্রেতাদের বিরুদ্ধে সতর্ক করে।',
+      status: 'blocked',
+      summaryEn: `BLOCKED — UNVERIFIED SELLER (${pharmacy.verifiedLicense}).`,
+      summaryBn: `ব্লকড — অযাচাইকৃত বিক্রেতা (${pharmacy.verifiedLicense})।`,
+      detailEn:
+        pharmacy.verificationNoteEn ??
+        'This seller has no verified DGDA retail drug license on file. To protect against counterfeit or improperly stored medicines, reservation through ShasthoSetu is blocked.',
+      detailBn:
+        pharmacy.verificationNoteBn ??
+        'এই বিক্রেতার বৈধ ডিজিডিএ ড্রাগ লাইসেন্স নথিভুক্ত নেই। নকল বা মানহীন ওষুধ থেকে সুরক্ষার জন্য স্বাস্থ্যসেতুতে রিজার্ভেশন বন্ধ রাখা হয়েছে।',
+    });
+  } else {
+    checks.push({
+      id: 'pharmacy_verification',
+      titleEn: 'Pharmacy Verification',
+      titleBn: 'ফার্মেসি লাইসেন্স যাচাই',
+      purposeEn:
+        'Verifies DGDA pharmacy registration status and warns against unauthorized medicine sellers.',
+      purposeBn:
+        'ডিজিডিএ নিবন্ধিত ফার্মেসি যাচাই করে এবং অননুমোদিত বিক্রেতাদের বিরুদ্ধে সতর্ক করে।',
+      status: 'no_flag',
+      summaryEn: `DGDA-Verified Pharmacy (${pharmacy.verifiedLicense}${pharmacy.verifiedDate ? ` • Verified ${pharmacy.verifiedDate}` : ''}).`,
+      summaryBn: `ডিজিডিএ যাচাইকৃত ফার্মেসি (${pharmacy.verifiedLicense}${pharmacy.verifiedDate ? ` • যাচাই: ${pharmacy.verifiedDate}` : ''})।`,
+      detailEn:
+        pharmacy.verificationNoteEn ??
+        `Registered pharmacy with license ${pharmacy.verifiedLicense} and licensed pharmacist dispensing review.`,
+      detailBn:
+        pharmacy.verificationNoteBn ??
+        `লাইসেন্স নম্বর ${pharmacy.verifiedLicense} সহ নিবন্ধিত ফার্মেসি ও ফার্মাসিস্ট তত্ত্বাবধান।`,
+    });
+  }
+
+  // Compute blocking rules & overall summary
+  const blockedReasonsEn: string[] = [];
+  const blockedReasonsBn: string[] = [];
+
+  if (medicine.expiryStatus === 'Expired') {
+    blockedReasonsEn.push(
+      `Expired batch (${medicine.batchNumber}, expired ${medicine.expiryDate}) — distribution blocked.`
+    );
+    blockedReasonsBn.push(
+      `মেয়াদোত্তীর্ণ ব্যাচ (${medicine.batchNumber}, মেয়াদ শেষ ${medicine.expiryDate}) — বিতরণ নিষিদ্ধ।`
+    );
+  }
+  if (pharmacy.verificationStatus === 'Unverified') {
+    blockedReasonsEn.push(
+      `Unverified seller (${pharmacy.name}) lacks a valid DGDA pharmacy license.`
+    );
+    blockedReasonsBn.push(
+      `অযাচাইকৃত বিক্রেতা (${pharmacy.nameBn})-এর বৈধ ডিজিডিএ ফার্মেসি লাইসেন্স নেই।`
+    );
+  }
+  if (medicine.stockStatus === 'Out of Stock') {
+    blockedReasonsEn.push(`Currently out of stock at ${pharmacy.name}.`);
+    blockedReasonsBn.push(`${pharmacy.nameBn}-এ বর্তমানে স্টক শেষ।`);
+  }
+
+  const canReserveForPharmacistPickup = blockedReasonsEn.length === 0;
+  const flaggedCount = checks.filter(
+    (c) =>
+      c.status === 'review_required' || c.status === 'high_alert' || c.status === 'blocked'
+  ).length;
+
+  const hasBlocked = !canReserveForPharmacistPickup || checks.some((c) => c.status === 'blocked');
+  const hasHighAlert = checks.some((c) => c.status === 'high_alert');
+  const hasReviewRequired = checks.some((c) => c.status === 'review_required');
+
+  let overallStatus: MedicationSafetyScreeningResult['overallStatus'];
+  let overallHeadlineEn: string;
+  let overallHeadlineBn: string;
+  let overallGuidanceEn: string;
+  let overallGuidanceBn: string;
+
+  if (hasBlocked) {
+    overallStatus = 'blocked_dispense';
+    overallHeadlineEn = 'Dispensing / Pickup Reservation Blocked';
+    overallHeadlineBn = 'ওষুধ সংগ্রহ / রিজার্ভেশন ব্লক করা হয়েছে';
+    overallGuidanceEn =
+      'One or more critical safety gates failed (expired stock, unverified seller, or out of stock). Choose a DGDA-verified pharmacy with valid in-stock inventory and review with a licensed pharmacist.';
+    overallGuidanceBn =
+      'গুরুত্বপূর্ণ নিরাপত্তা যাচাই ব্যর্থ হয়েছে (মেয়াদোত্তীর্ণ ব্যাচ, অযাচাইকৃত বিক্রেতা বা স্টক নেই)। বৈধ স্টকসহ ডিজিডিএ-যাচাইকৃত ফার্মেসি বেছে নিন এবং নিবন্ধিত ফার্মাসিস্টের সাথে যাচাই করুন।';
+  } else if (hasHighAlert) {
+    overallStatus = 'high_alert_review';
+    overallHeadlineEn = 'High-Alert Safety Flag — Mandatory Physician & Pharmacist Review';
+    overallHeadlineBn = 'উচ্চ নিরাপত্তা সতর্কতা — চিকিৎসক ও ফার্মাসিস্টের পর্যালোচনা বাধ্যতামূলক';
+    overallGuidanceEn =
+      'Critical patient-specific flags were detected (allergy, pregnancy, condition contraindication, age limit, interaction, or missing Rx). Do NOT consume this medicine until a licensed physician and pharmacist explicitly review these flags.';
+    overallGuidanceBn =
+      'রোগী-নির্দিষ্ট গুরুতর সতর্কতা (অ্যালার্জি, গর্ভাবস্থা, রোগজনিত নিষেধাজ্ঞা, বয়সসীমা, ইন্টারঅ্যাকশন বা প্রেসক্রিপশন ঘাটতি) শনাক্ত হয়েছে। নিবন্ধিত চিকিৎসক ও ফার্মাসিস্টের স্পষ্ট পর্যালোচনা ছাড়া এই ওষুধ গ্রহণ করবেন না।';
+  } else if (hasReviewRequired) {
+    overallStatus = 'review_required';
+    overallHeadlineEn = 'Pharmacist / Physician Review Required Before Pickup';
+    overallHeadlineBn = 'ওষুধ নেওয়ার আগে ফার্মাসিস্ট / চিকিৎসকের পর্যালোচনা প্রয়োজন';
+    overallGuidanceEn =
+      'Moderate cautions or prescription verification requirements apply. Present your original prescription and screening checklist to the licensed pharmacist at pickup — never alter dosages independently.';
+    overallGuidanceBn =
+      'মাঝারি সতর্কতা বা প্রেসক্রিপশন যাচাই প্রয়োজন। ফার্মেসি কাউন্টারে আপনার মূল প্রেসক্রিপশন ও এই স্ক্রিনিং তালিকা নিবন্ধিত ফার্মাসিস্টকে দেখান — নিজে ডোজ পরিবর্তন করবেন না।';
+  } else {
+    overallStatus = 'pharmacist_review_clear';
+    overallHeadlineEn = 'No Reference Flags Detected — Licensed Pharmacist Verification Required';
+    overallHeadlineBn = 'রেফারেন্সে কোনো সতর্কতা নেই — নিবন্ধিত ফার্মাসিস্টের যাচাই আবশ্যক';
+    overallGuidanceEn =
+      'No automated flags were triggered against the entered profile in our static reference database. A licensed pharmacist must still verify suitability, original Rx (if any), and physical strip expiry before dispensing.';
+    overallGuidanceBn =
+      'প্রদত্ত তথ্যের বিপরীতে স্ট্যাটিক রেফারেন্স ডেটাবেসে কোনো সতর্কতা পাওয়া যায়নি। তবুও ওষুধ নেওয়ার আগে নিবন্ধিত ফার্মাসিস্টের সাথে উপযোগিতা ও পাতার মেয়াদ নিশ্চিত করুন।';
+  }
+
+  return {
+    medicineName: medicine.name,
+    genericName: medicine.genericName,
+    pharmacyName: pharmacy.name,
+    overallStatus,
+    overallHeadlineEn,
+    overallHeadlineBn,
+    overallGuidanceEn,
+    overallGuidanceBn,
+    canReserveForPharmacistPickup,
+    flaggedCount,
+    blockedReasonsEn,
+    blockedReasonsBn,
+    checks,
+    referenceSource: ref.referenceSource,
+    disclaimerEn: SCREENING_DISCLAIMER_EN,
+    disclaimerBn: SCREENING_DISCLAIMER_BN,
+  };
+}
+
 
 
 

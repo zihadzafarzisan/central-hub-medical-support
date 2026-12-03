@@ -36,6 +36,10 @@ export type AmbulanceStatus = 'Available' | 'On Dispatch';
 
 export type MedicineStockStatus = 'In Stock' | 'Low Stock' | 'Out of Stock';
 
+export type PharmacyVerificationStatus = 'Verified' | 'Unverified';
+
+export type MedicineExpiryStatus = 'Valid' | 'Expiring Soon' | 'Expired';
+
 export type RiskLevel = 'Low' | 'Moderate' | 'Elevated' | 'Alert';
 
 export interface Hospital {
@@ -133,6 +137,9 @@ export interface MedicineItem {
   stockStatus: MedicineStockStatus;
   quantityUnits: number;
   prescriptionRequired: boolean;
+  batchNumber: string;
+  expiryDate: string;
+  expiryStatus: MedicineExpiryStatus;
 }
 
 export interface Pharmacy {
@@ -148,6 +155,10 @@ export interface Pharmacy {
   distanceKm: number;
   lastUpdated: string;
   verifiedLicense: string;
+  verificationStatus: PharmacyVerificationStatus;
+  verifiedDate?: string;
+  verificationNoteEn?: string;
+  verificationNoteBn?: string;
   medicines: MedicineItem[];
 }
 
@@ -262,6 +273,8 @@ export interface PatientRecord {
   emergencyContact: string;
   bloodGroup: string;
   knownAllergies: string;
+  isPregnant?: boolean;
+  pregnancyWeeks?: number;
   chiefConcern: string;
   needCategory: CareNeedCategory;
   incomeTier: IncomeTier;
@@ -775,6 +788,131 @@ export type NewReferralInput = Omit<PatientReferral, 'id' | 'createdAt' | 'statu
 export type NewClinicalFollowUpInput = Omit<ClinicalEncounter, 'id' | 'date'> & {
   date?: string;
 };
+
+/* ============================================================================
+   Feature 5 — Nearest Medicine Shop & Medication Safety Screening (Round 1)
+   100% Static Verified Reference DB + Deterministic Client-Side Screening
+   GUARDRAIL: Never independently authorizes medication use, dosage changes,
+   or prescription substitution; always requires physician/pharmacist review.
+   ============================================================================ */
+
+export type MedicineSortOption = 'best_match' | 'nearest' | 'lowest_price' | 'availability';
+
+export type SafetyCheckId =
+  | 'prescription_requirement'
+  | 'known_allergies'
+  | 'age_restrictions'
+  | 'drug_interactions'
+  | 'existing_conditions'
+  | 'pregnancy_considerations'
+  | 'generic_alternatives'
+  | 'expiry_date'
+  | 'pharmacy_verification';
+
+export type SafetyCheckStatus =
+  | 'no_flag'
+  | 'info'
+  | 'review_required'
+  | 'high_alert'
+  | 'blocked';
+
+export interface SafetyCheckResult {
+  id: SafetyCheckId;
+  titleEn: string;
+  titleBn: string;
+  purposeEn: string;
+  purposeBn: string;
+  status: SafetyCheckStatus;
+  summaryEn: string;
+  summaryBn: string;
+  detailEn: string;
+  detailBn: string;
+}
+
+export interface MedicationSafetyReference {
+  genericKey: string;
+  displayName: string;
+  drugClassEn: string;
+  drugClassBn: string;
+  allergenTags: string[];
+  minAgeYears?: number;
+  geriatricCautionAge?: number;
+  ageNoteEn: string;
+  ageNoteBn: string;
+  interactingMedKeywords: {
+    keyword: string;
+    severity: 'moderate' | 'high';
+    noteEn: string;
+    noteBn: string;
+  }[];
+  contraindicatedConditions: {
+    keyword: string;
+    severity: 'caution' | 'contraindicated';
+    noteEn: string;
+    noteBn: string;
+  }[];
+  pregnancyCategory:
+    | 'compatible_with_review'
+    | 'caution_physician_review'
+    | 'avoid_in_pregnancy';
+  pregnancyNoteEn: string;
+  pregnancyNoteBn: string;
+  referenceSource: string;
+}
+
+export interface PatientScreeningProfile {
+  source: 'shastho_id' | 'custom';
+  patientId?: string;
+  displayName: string;
+  age: number;
+  isPregnant: boolean;
+  knownAllergies: string[];
+  activeMedications: string[];
+  existingConditions: string[];
+  hasValidPrescription: boolean;
+}
+
+export interface MedicationSafetyScreeningResult {
+  medicineName: string;
+  genericName: string;
+  pharmacyName: string;
+  overallStatus:
+    | 'pharmacist_review_clear'
+    | 'review_required'
+    | 'high_alert_review'
+    | 'blocked_dispense';
+  overallHeadlineEn: string;
+  overallHeadlineBn: string;
+  overallGuidanceEn: string;
+  overallGuidanceBn: string;
+  canReserveForPharmacistPickup: boolean;
+  flaggedCount: number;
+  blockedReasonsEn: string[];
+  blockedReasonsBn: string[];
+  checks: SafetyCheckResult[];
+  referenceSource: string;
+  disclaimerEn: string;
+  disclaimerBn: string;
+}
+
+export interface PrescriptionOcrSample {
+  id: string;
+  titleEn: string;
+  titleBn: string;
+  doctorName: string;
+  bmdcReg: string;
+  hospital: string;
+  date: string;
+  patientHintEn: string;
+  patientHintBn: string;
+  items: {
+    brandName: string;
+    genericName: string;
+    dosageNote: string;
+    searchQuery: string;
+  }[];
+}
+
 
 
 

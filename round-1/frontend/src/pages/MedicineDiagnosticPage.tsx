@@ -1,38 +1,54 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
-  AlertCircle,
+  AlertTriangle,
+  ArrowUpDown,
   Award,
-  BadgeCheck,
-  BookmarkCheck,
   Building,
   CheckCircle2,
   Clock,
   FileScan,
   FlaskConical,
-  Info,
   MapPin,
   Phone,
   Pill,
   Search,
+  ShieldAlert,
+  ShieldCheck,
   ShoppingBag,
   SlidersHorizontal,
-  Sparkles,
   TrendingDown,
-  Upload,
   X,
 } from 'lucide-react';
+import MedicationSafetyScreener from '../components/medicines/MedicationSafetyScreener';
+import NearestPharmacyCard from '../components/medicines/NearestPharmacyCard';
+import PrescriptionUploadModal from '../components/medicines/PrescriptionUploadModal';
 import { useApp } from '../context/AppContext';
-import { DIAGNOSTIC_CENTERS, DISTRICTS, SAMPLE_OCR_PRESCRIPTION } from '../data/mockData';
-import { DistrictName, MedicineStockStatus } from '../types/healthcare';
+import { DIAGNOSTIC_CENTERS, DISTRICTS } from '../data/mockData';
+import {
+  DistrictName,
+  MedicineItem,
+  MedicineSortOption,
+  Pharmacy,
+} from '../types/healthcare';
 
-type ActiveTab = 'medicines' | 'diagnostics';
+type ActiveTab = 'shop' | 'screening' | 'diagnostics';
 
 const formatBdt = (amount: number) => `৳${amount.toLocaleString('en-BD')}`;
 
-const STOCK_BADGE_STYLES: Record<MedicineStockStatus, string> = {
-  'In Stock': 'bg-emerald-50 text-emerald-800 border-emerald-200',
-  'Low Stock': 'bg-amber-50 text-amber-800 border-amber-200',
-  'Out of Stock': 'bg-red-50 text-red-700 border-red-200',
+const QUICK_MEDICINE_CHIPS = [
+  'Napa',
+  'Moxacil',
+  'Reumafen',
+  'Ciprocin',
+  'Comet',
+  'Folison',
+  'Bizoran',
+];
+
+const STOCK_RANK: Record<MedicineItem['stockStatus'], number> = {
+  'In Stock': 0,
+  'Low Stock': 1,
+  'Out of Stock': 2,
 };
 
 export default function MedicineDiagnosticPage() {
@@ -40,23 +56,42 @@ export default function MedicineDiagnosticPage() {
     lang,
     t,
     pharmacies,
+    patients,
+    selectedPatientId,
     reservedMedicineIds,
     toggleReserveMedicine,
     setActivePage,
   } = useApp();
 
-  const [activeTab, setActiveTab] = useState<ActiveTab>('medicines');
+  const linkedShasthoPatient = useMemo(
+    () => (selectedPatientId ? patients.find((p) => p.id === selectedPatientId) ?? null : null),
+    [patients, selectedPatientId]
+  );
 
-  // Tab 1: Medicine Network state
+  const [activeTab, setActiveTab] = useState<ActiveTab>('shop');
+  const screenerAnchorRef = useRef<HTMLDivElement | null>(null);
+
+  // Component A: Nearest Medicine Shop state
   const [medSearch, setMedSearch] = useState('');
   const [medDistrict, setMedDistrict] = useState<'All' | DistrictName>('All');
+  const [sortBy, setSortBy] = useState<MedicineSortOption>('best_match');
   const [inStockOnly, setInStockOnly] = useState(false);
+  const [open24Only, setOpen24Only] = useState(false);
+  const [verifiedOnly, setVerifiedOnly] = useState(false);
 
-  // OCR Modal state
+  // Component B: Medication Safety Screening state
+  const [screeningPharmacyId, setScreeningPharmacyId] = useState<string>(
+    pharmacies[0]?.id ?? 'ph-dhaka-model'
+  );
+  const [screeningMedicineId, setScreeningMedicineId] = useState<string>(
+    pharmacies[0]?.medicines[4]?.id ?? pharmacies[0]?.medicines[0]?.id ?? 'med-dh1-moxacil'
+  );
+  const [hasValidPrescription, setHasValidPrescription] = useState<boolean>(false);
+
+  // Prescription Upload / OCR Preview Modal state
   const [ocrModalOpen, setOcrModalOpen] = useState(false);
-  const [sampleOcrLoaded, setSampleOcrLoaded] = useState(false);
 
-  // Tab 2: Diagnostics state
+  // Tab 3: Diagnostics state (preserved 100%)
   const [diagSearch, setDiagSearch] = useState('');
   const [diagDistrict, setDiagDistrict] = useState<'All' | DistrictName>('All');
   const [selectedTestCode, setSelectedTestCode] = useState<string>('ALL');
@@ -67,33 +102,236 @@ export default function MedicineDiagnosticPage() {
     setToastMessage(msg);
     window.setTimeout(() => {
       setToastMessage((prev) => (prev === msg ? null : prev));
-    }, 4000);
+    }, 4200);
   };
 
-  // Filtered pharmacies & their matched medicines
+  // Filtered & sorted pharmacies + medicines for Component A
   const filteredPharmacies = useMemo(() => {
     const q = medSearch.trim().toLowerCase();
-    return pharmacies
-      .filter((ph) => medDistrict === 'All' || ph.district === medDistrict)
+
+    const entries = pharmacies
+      .filter((ph) => {
+        if (medDistrict !== 'All' && ph.district !== medDistrict) return false;
+        if (open24Only && !ph.is24Hours) return false;
+        if (verifiedOnly && ph.verificationStatus !== 'Verified') return false;
+        return true;
+      })
       .map((ph) => {
-        const matchedMeds = ph.medicines.filter((med) => {
-          if (inStockOnly && med.stockStatus === 'Out of Stock') return false;
-          if (!q) return true;
-          return (
-            med.name.toLowerCase().includes(q) ||
-            med.genericName.toLowerCase().includes(q) ||
-            med.category.toLowerCase().includes(q) ||
-            (med.genericAlternativeName?.toLowerCase().includes(q) ?? false) ||
-            ph.name.toLowerCase().includes(q) ||
-            ph.area.toLowerCase().includes(q)
-          );
-        });
-        return { pharmacy: ph, medicines: matchedMeds };
+        const matchedMeds = ph.medicines
+          .filter((med) => {
+            if (inStockOnly && med.stockStatus === 'Out of Stock') return false;
+            if (!q) return true;
+            return (
+              med.name.toLowerCase().includes(q) ||
+              med.genericName.toLowerCase().includes(q) ||
+              med.category.toLowerCase().includes(q) ||
+              med.batchNumber.toLowerCase().includes(q) ||
+              (med.genericAlternativeName?.toLowerCase().includes(q) ?? false) ||
+              ph.name.toLowerCase().includes(q) ||
+              ph.nameBn.toLowerCase().includes(q) ||
+              ph.area.toLowerCase().includes(q)
+            );
+          })
+          .sort((a, b) => {
+            if (sortBy === 'lowest_price') return a.priceBdt - b.priceBdt;
+            if (sortBy === 'availability') {
+              const rankDiff = STOCK_RANK[a.stockStatus] - STOCK_RANK[b.stockStatus];
+              if (rankDiff !== 0) return rankDiff;
+              return b.quantityUnits - a.quantityUnits;
+            }
+            // Keep expired/out-of-stock visible while surfacing valid in-stock items cleanly
+            const rankDiff = STOCK_RANK[a.stockStatus] - STOCK_RANK[b.stockStatus];
+            if (rankDiff !== 0) return rankDiff;
+            return a.priceBdt - b.priceBdt;
+          });
+
+        const minPriceBdt =
+          matchedMeds.length > 0 ? Math.min(...matchedMeds.map((m) => m.priceBdt)) : Infinity;
+        const inStockCount = matchedMeds.filter(
+          (m) => m.stockStatus === 'In Stock' && m.expiryStatus !== 'Expired'
+        ).length;
+        const hasAnyAvailable = matchedMeds.some((m) => m.stockStatus !== 'Out of Stock');
+
+        // Composite score for Best Match (lower is better): prioritizes verified, stock, distance
+        const bestMatchScore =
+          (ph.verificationStatus === 'Unverified' ? 12 : 0) +
+          (hasAnyAvailable ? 0 : 15) +
+          (inStockCount > 0 ? 0 : 4) +
+          ph.distanceKm * 1.5 -
+          (ph.is24Hours ? 1.0 : 0);
+
+        return {
+          pharmacy: ph,
+          medicines: matchedMeds,
+          minPriceBdt,
+          inStockCount,
+          bestMatchScore,
+        };
       })
       .filter((entry) => entry.medicines.length > 0);
-  }, [pharmacies, medDistrict, medSearch, inStockOnly]);
 
-  // Unique diagnostic tests for quick-filter chips & max price computation
+    return entries.sort((a, b) => {
+      if (sortBy === 'nearest') {
+        return a.pharmacy.distanceKm - b.pharmacy.distanceKm;
+      }
+      if (sortBy === 'lowest_price') {
+        if (a.minPriceBdt !== b.minPriceBdt) return a.minPriceBdt - b.minPriceBdt;
+        return a.pharmacy.distanceKm - b.pharmacy.distanceKm;
+      }
+      if (sortBy === 'availability') {
+        if (a.inStockCount !== b.inStockCount) return b.inStockCount - a.inStockCount;
+        if (a.pharmacy.is24Hours !== b.pharmacy.is24Hours) return a.pharmacy.is24Hours ? -1 : 1;
+        return a.pharmacy.distanceKm - b.pharmacy.distanceKm;
+      }
+      // 'best_match'
+      if (a.bestMatchScore !== b.bestMatchScore) return a.bestMatchScore - b.bestMatchScore;
+      return a.pharmacy.distanceKm - b.pharmacy.distanceKm;
+    });
+  }, [pharmacies, medDistrict, medSearch, inStockOnly, open24Only, verifiedOnly, sortBy]);
+
+  // Network summary KPIs for Component A
+  const shopKpis = useMemo(() => {
+    let verifiedCount = 0;
+    let unverifiedCount = 0;
+    let expiredCount = 0;
+    let totalMatchedMeds = 0;
+
+    filteredPharmacies.forEach(({ pharmacy, medicines }) => {
+      if (pharmacy.verificationStatus === 'Verified') verifiedCount += 1;
+      else unverifiedCount += 1;
+      totalMatchedMeds += medicines.length;
+      medicines.forEach((m) => {
+        if (m.expiryStatus === 'Expired') expiredCount += 1;
+      });
+    });
+
+    return {
+      pharmacyCount: filteredPharmacies.length,
+      verifiedCount,
+      unverifiedCount,
+      expiredCount,
+      totalMatchedMeds,
+    };
+  }, [filteredPharmacies]);
+
+  // Helper to locate best matching pharmacy+medicine for a search query (used by OCR modal)
+  const findFirstMatchingMedicine = (query: string): { pharmacy: Pharmacy; medicine: MedicineItem } | null => {
+    const q = query.trim().toLowerCase();
+    if (!q) return null;
+    // Prefer DGDA-verified pharmacy with valid stock first
+    const ordered = [...pharmacies].sort((a, b) => {
+      if (a.verificationStatus !== b.verificationStatus) {
+        return a.verificationStatus === 'Verified' ? -1 : 1;
+      }
+      return a.distanceKm - b.distanceKm;
+    });
+
+    for (const ph of ordered) {
+      const med = ph.medicines.find(
+        (m) =>
+          m.name.toLowerCase().includes(q) || m.genericName.toLowerCase().includes(q)
+      );
+      if (med) return { pharmacy: ph, medicine: med };
+    }
+    return null;
+  };
+
+  const handleOpenSafetyScreening = (pharmacy: Pharmacy, medicine: MedicineItem) => {
+    setScreeningPharmacyId(pharmacy.id);
+    setScreeningMedicineId(medicine.id);
+    setActiveTab('screening');
+    window.setTimeout(() => {
+      screenerAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 50);
+  };
+
+  const handleToggleReserve = (pharmacy: Pharmacy, medicine: MedicineItem) => {
+    const isReserved = reservedMedicineIds.includes(medicine.id);
+    if (!isReserved) {
+      if (medicine.expiryStatus === 'Expired') {
+        showToast(
+          t(
+            `Blocked: ${medicine.name} batch ${medicine.batchNumber} is expired.`,
+            `ব্লকড: ${medicine.name} (ব্যাচ ${medicine.batchNumber}) মেয়াদোত্তীর্ণ।`
+          )
+        );
+        return;
+      }
+      if (pharmacy.verificationStatus === 'Unverified') {
+        showToast(
+          t(
+            `Blocked: ${pharmacy.name} is an unverified seller without DGDA license.`,
+            `ব্লকড: ${pharmacy.nameBn} অযাচাইকৃত বিক্রেতা — রিজার্ভেশন নিষিদ্ধ।`
+          )
+        );
+        return;
+      }
+      if (medicine.stockStatus === 'Out of Stock') {
+        showToast(
+          t(
+            `Unavailable: ${medicine.name} is currently out of stock.`,
+            `স্টক নেই: ${medicine.name} বর্তমানে মজুদ নেই।`
+          )
+        );
+        return;
+      }
+    }
+
+    toggleReserveMedicine(medicine.id);
+    showToast(
+      isReserved
+        ? t(
+            `Reservation cancelled for ${medicine.name}`,
+            `${medicine.name}-এর রিজার্ভেশন বাতিল হয়েছে`
+          )
+        : t(
+            `Reserved ${medicine.name} at ${pharmacy.name} for licensed pharmacist review (2-hr Demo Hold)`,
+            `${pharmacy.nameBn}-এ ${medicine.name} ফার্মাসিস্ট যাচাইয়ের জন্য রিজার্ভ করা হয়েছে (ডেমো)`
+          )
+    );
+  };
+
+  const handleOcrSearch = (searchQuery: string, medicineBrand: string, attachRx: boolean) => {
+    setMedSearch(searchQuery);
+    if (attachRx) {
+      setHasValidPrescription(true);
+    }
+    const matched = findFirstMatchingMedicine(searchQuery);
+    if (matched) {
+      setScreeningPharmacyId(matched.pharmacy.id);
+      setScreeningMedicineId(matched.medicine.id);
+    }
+    setOcrModalOpen(false);
+    setActiveTab('shop');
+    showToast(
+      t(
+        `Loaded "${medicineBrand}" from Rx preview — showing nearby pharmacies (Rx attached for safety screening).`,
+        `প্রেসক্রিপশন প্রিভিউ থেকে "${medicineBrand}" লোড হয়েছে — নিকটস্থ ফার্মেসি দেখানো হচ্ছে।`
+      )
+    );
+  };
+
+  const handleOcrSafetyScreen = (searchQuery: string, medicineBrand: string) => {
+    setHasValidPrescription(true);
+    const matched = findFirstMatchingMedicine(searchQuery);
+    if (matched) {
+      setScreeningPharmacyId(matched.pharmacy.id);
+      setScreeningMedicineId(matched.medicine.id);
+    }
+    setOcrModalOpen(false);
+    setActiveTab('screening');
+    showToast(
+      t(
+        `Loaded "${medicineBrand}" into 9-Point Safety Screening with Valid Prescription attached.`,
+        `"${medicineBrand}" বৈধ প্রেসক্রিপশনসহ ৯-দফা নিরাপত্তা স্ক্রিনিং-এ লোড হয়েছে।`
+      )
+    );
+    window.setTimeout(() => {
+      screenerAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 50);
+  };
+
+  // Unique diagnostic tests for quick-filter chips & max price computation (Tab 3 preserved)
   const { uniqueTestFilters, maxPriceByTestCode } = useMemo(() => {
     const testMap = new Map<string, { code: string; name: string; nameBn: string }>();
     const maxMap = new Map<string, number>();
@@ -171,17 +409,11 @@ export default function MedicineDiagnosticPage() {
     );
   };
 
-  const handleApplyOcrSearch = (medicineName: string) => {
-    setMedSearch(medicineName);
-    setOcrModalOpen(false);
-    setActiveTab('medicines');
-  };
-
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-8">
       {/* Toast Feedback Banner */}
       {toastMessage && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-xl bg-teal-900 px-4 py-3 text-sm font-semibold text-white shadow-2xl border border-teal-700">
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-xl bg-teal-900 px-4 py-3 text-sm font-semibold text-white shadow-2xl border border-teal-700 max-w-md">
           <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
           <button
@@ -195,26 +427,35 @@ export default function MedicineDiagnosticPage() {
         </div>
       )}
 
-      {/* Header Banner */}
-      <section className="card-surface p-5 sm:p-6 bg-gradient-to-br from-teal-900 via-teal-800 to-emerald-900 text-white border-0">
+      {/* Header Hero Banner */}
+      <section className="card-surface p-5 sm:p-6 bg-gradient-to-br from-teal-900 via-teal-800 to-emerald-900 text-white border-0 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-2 max-w-3xl">
             <div className="inline-flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-teal-50">
                 <Pill className="h-3.5 w-3.5" />
-                {t('Verified Medicine & Diagnostic Network', 'যাচাইকৃত ওষুধ ও ডায়াগনস্টিক নেটওয়ার্ক')}
+                {t(
+                  'Feature 5 • Nearest Medicine Shop & 9-Point Medication Safety Screening',
+                  'ফিচার ৫ • নিকটস্থ ফার্মেসি ও ৯-দফা ওষুধ নিরাপত্তা স্ক্রিনিং'
+                )}
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 border border-amber-300/40 px-2.5 py-0.5 text-xs font-medium text-amber-100">
-                {t('Live-Synced Simulated Stock', 'লাইভ-সিঙ্কড সিমুলেটেড মজুদ')}
+                {t(
+                  'Round 1 Simulated Data • Live-Synced with Provider Demo',
+                  'রাউন্ড ১ সিমুলেটেড ডেটা • প্রোভাইডার ডেমোর সাথে লাইভ-সিঙ্কড'
+                )}
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              {t('Medicine & Diagnostic Price Finder', 'ওষুধের মজুদ ও ডায়াগনস্টিক মূল্য তুলনা')}
+              {t(
+                'Medicine Availability, Safety Screening & Diagnostic Price Finder',
+                'ওষুধের মজুদ, নিরাপত্তা স্ক্রিনিং ও ডায়াগনস্টিক মূল্য তুলনা'
+              )}
             </h1>
             <p className="text-sm sm:text-base text-teal-100/90 leading-relaxed">
               {t(
-                'Check nearby DGDA-licensed pharmacy stock, compare accredited diagnostic test costs across Government, Trust & Private labs, and reserve items before traveling.',
-                'নিকটস্থ ডিজিডিএ-লাইসেন্সপ্রাপ্ত ফার্মেসির ওষুধের মজুদ যাচাই করুন, সরকারি-বেসরকারি ল্যাবের টেস্টের দাম তুলনা করুন এবং যাওয়ার আগেই রিজার্ভ করুন।'
+                'Find nearby DGDA-verified pharmacies by stock, price, distance & 24/7 availability, screen medicines across 9 clinical safety checks linked to Shastho ID, and compare accredited diagnostic lab tariffs.',
+                'মজুদ, দাম, দূরত্ব ও ২৪/৭ খোলা থাকার ভিত্তিতে নিকটস্থ ডিজিডিএ-যাচাইকৃত ফার্মেসি খুঁজুন, স্বাস্থ্য আইডির সাথে ৯-দফা নিরাপত্তা স্ক্রিনিং করুন এবং অনুমোদিত ডায়াগনস্টিক টেস্টের দাম তুলনা করুন।'
               )}
             </p>
           </div>
@@ -222,14 +463,11 @@ export default function MedicineDiagnosticPage() {
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <button
               type="button"
-              onClick={() => {
-                setSampleOcrLoaded(false);
-                setOcrModalOpen(true);
-              }}
+              onClick={() => setOcrModalOpen(true)}
               className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-teal-900 shadow-md hover:bg-teal-50 transition"
             >
               <FileScan className="h-4 w-4 text-teal-700" />
-              {t('Prescription OCR Upload', 'প্রেসক্রিপশন ওসিআর প্রিভিউ')}
+              {t('Upload / Preview Prescription', 'প্রেসক্রিপশন আপলোড / প্রিভিউ')}
             </button>
             <button
               type="button"
@@ -241,34 +479,67 @@ export default function MedicineDiagnosticPage() {
             </button>
           </div>
         </div>
+
+        {/* Mandatory Non-Negotiable Clinical Safety Header Banner */}
+        <div className="rounded-xl bg-slate-950/55 border border-amber-300/35 px-4 py-3 flex items-start gap-2.5 text-xs text-teal-50">
+          <ShieldAlert className="h-4 w-4 text-amber-300 shrink-0 mt-0.5" />
+          <p className="leading-relaxed">
+            <strong className="text-amber-200">
+              {t('Strict Clinical Safety Guardrail:', 'কঠোর ক্লিনিক্যাল নিরাপত্তা নির্দেশনা:')}
+            </strong>{' '}
+            {t(
+              'Medication safety screening relies on a verified medication reference database and requires licensed pharmacist or physician review. ShasthoSetu NEVER independently authorizes medication use, recommends dosage changes, or substitutes prescribed medicines.',
+              'ওষুধের নিরাপত্তা স্ক্রিনিং যাচাইকৃত ওষুধ রেফারেন্স ডেটাবেসের ওপর নির্ভর করে এবং সর্বদা নিবন্ধিত ফার্মাসিস্ট বা চিকিৎসকের পর্যালোচনা আবশ্যক। স্বাস্থ্যসেতু কখনোই স্বাধীনভাবে ওষুধ গ্রহণের অনুমোদন দেয় না, ডোজ পরিবর্তনের পরামর্শ দেয় না বা নির্ধারিত ওষুধ পরিবর্তন করে না।'
+            )}
+          </p>
+        </div>
       </section>
 
-      {/* Clean 2-Tab Switcher + Reserved Count */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {/* Clean 3-Part Switcher (Component A + Component B + Diagnostics) + Reserved Count */}
+      <div
+        ref={screenerAnchorRef}
+        className="flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+      >
         <div
-          className="inline-flex rounded-2xl bg-slate-200/80 p-1.5 border border-slate-200"
+          className="inline-flex flex-wrap rounded-2xl bg-slate-200/80 p-1.5 border border-slate-200 gap-1"
           role="tablist"
         >
           <button
             type="button"
             role="tab"
-            aria-selected={activeTab === 'medicines'}
-            onClick={() => setActiveTab('medicines')}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
-              activeTab === 'medicines'
+            aria-selected={activeTab === 'shop'}
+            onClick={() => setActiveTab('shop')}
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold transition ${
+              activeTab === 'shop'
                 ? 'bg-white text-teal-800 shadow-sm'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             <Pill className="h-4 w-4" />
-            {t('Real-Time Medicine Network', 'রিয়েল-টাইম ওষুধ নেটওয়ার্ক')}
+            {t('A. Nearest Medicine Shop', 'ক. নিকটস্থ মেডিসিন শপ')}
           </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'screening'}
+            onClick={() => setActiveTab('screening')}
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold transition ${
+              activeTab === 'screening'
+                ? 'bg-white text-teal-800 shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <ShieldCheck className="h-4 w-4" />
+            {t('B. Eligibility & 9-Point Safety Screening', 'খ. ৯-দফা ওষুধ নিরাপত্তা স্ক্রিনিং')}
+          </button>
+
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === 'diagnostics'}
             onClick={() => setActiveTab('diagnostics')}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold transition ${
               activeTab === 'diagnostics'
                 ? 'bg-white text-teal-800 shadow-sm'
                 : 'text-slate-600 hover:text-slate-900'
@@ -279,30 +550,54 @@ export default function MedicineDiagnosticPage() {
           </button>
         </div>
 
-        <div className="inline-flex items-center gap-2 rounded-xl bg-white border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm">
+        <div className="inline-flex items-center gap-2 rounded-xl bg-white border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm self-start lg:self-auto">
           <ShoppingBag className="h-4 w-4 text-teal-700" />
           <span>
-            {t('Reserved for Pickup:', 'পিকআপের জন্য রিজার্ভ:')}{' '}
+            {t('Reserved for Pharmacist Review:', 'ফার্মাসিস্ট যাচাইয়ের জন্য রিজার্ভ:')}{' '}
             <strong className="text-teal-800">{reservedMedicineIds.length}</strong>
           </span>
         </div>
       </div>
 
-      {/* TAB 1: REAL-TIME MEDICINE NETWORK */}
-      {activeTab === 'medicines' && (
+        {/* Active Shastho ID Sync Bar (when navigated from Patient Database or selected in Screener) */}
+        {linkedShasthoPatient && activeTab === 'shop' && (
+          <div className="rounded-xl bg-teal-50 border border-teal-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex flex-wrap items-center gap-2 text-teal-950">
+              <ShieldCheck className="h-4 w-4 text-teal-700 shrink-0" />
+              <span>
+                {t('Active Shastho ID Patient Linked:', 'যুক্ত স্বাস্থ্য আইডি রোগী:')}{' '}
+                <strong>{linkedShasthoPatient.fullName}</strong>{' '}
+                <span className="font-mono text-teal-800">({linkedShasthoPatient.id})</span>
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setActiveTab('screening')}
+              className="inline-flex items-center gap-1 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-teal-800 transition"
+            >
+              {t('Screen Medicines for This Patient →', 'এই রোগীর জন্য ওষুধ যাচাই করুন →')}
+            </button>
+          </div>
+        )}
+
+      {/* =====================================================================
+          COMPONENT A: NEAREST MEDICINE SHOP (MEDICINE AVAILABILITY)
+         ===================================================================== */}
+      {activeTab === 'shop' && (
         <div className="space-y-5">
-          {/* Search & Filter Controls */}
+          {/* Search, Prescription Upload, Sort & Filters */}
           <div className="card-surface p-4 sm:p-5 space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-              <div className="md:col-span-6 relative">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+              {/* Manual Medicine Search */}
+              <div className="lg:col-span-6 relative">
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                 <input
                   type="text"
                   value={medSearch}
                   onChange={(e) => setMedSearch(e.target.value)}
                   placeholder={t(
-                    'Search medicine, generic name (e.g., Napa, Paracetamol, Orsaline, Comet)...',
-                    'ওষুধ বা জেনেরিক নাম খুঁজুন (যেমন: Napa, Orsaline, Seclo, Comet)...'
+                    'Search brand, generic, category, batch or area (e.g., Napa, Moxacil, Ibuprofen, Ciprocin)...',
+                    'ওষুধ, জেনেরিক, ক্যাটাগরি বা এলাকা খুঁজুন (যেমন: Napa, Moxacil, Reumafen, Ciprocin)...'
                   )}
                   className="w-full rounded-xl border border-slate-300 bg-white pl-10 pr-9 py-2.5 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
                 />
@@ -318,7 +613,8 @@ export default function MedicineDiagnosticPage() {
                 )}
               </div>
 
-              <div className="md:col-span-3">
+              {/* District Selector */}
+              <div className="lg:col-span-3">
                 <select
                   value={medDistrict}
                   onChange={(e) => setMedDistrict(e.target.value as 'All' | DistrictName)}
@@ -333,31 +629,157 @@ export default function MedicineDiagnosticPage() {
                 </select>
               </div>
 
-              <div className="md:col-span-3 flex items-center">
-                <label className="w-full flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 cursor-pointer select-none hover:bg-slate-100 transition">
-                  <span className="text-xs font-bold text-slate-700">
-                    {t('In Stock Only', 'শুধুমাত্র স্টকে আছে')}
-                  </span>
+              {/* Prescription Upload / OCR Quick Button */}
+              <div className="lg:col-span-3">
+                <button
+                  type="button"
+                  onClick={() => setOcrModalOpen(true)}
+                  className="w-full h-full inline-flex items-center justify-center gap-2 rounded-xl border border-teal-300 bg-teal-50 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-teal-900 hover:bg-teal-100 transition"
+                >
+                  <FileScan className="h-4 w-4 text-teal-700" />
+                  {t('Prescription Upload / OCR', 'প্রেসক্রিপশন আপলোড / ওসিআর')}
+                </button>
+              </div>
+            </div>
+
+            {/* Quick Search Medicine Chips */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] font-bold text-slate-500 mr-1">
+                {t('Quick Search:', 'দ্রুত খুঁজুন:')}
+              </span>
+              {QUICK_MEDICINE_CHIPS.map((chip) => {
+                const active = medSearch.toLowerCase() === chip.toLowerCase();
+                return (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => setMedSearch(active ? '' : chip)}
+                    className={`rounded-full px-2.5 py-1 text-xs font-semibold border transition ${
+                      active
+                        ? 'bg-teal-700 text-white border-teal-700'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    {chip}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Sort By Bar + Filter Toggles */}
+            <div className="pt-3 border-t border-slate-200/80 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+              {/* Sort Pills */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-600 mr-1">
+                  <ArrowUpDown className="h-3.5 w-3.5 text-teal-700" />
+                  {t('Sort By:', 'সাজান:')}
+                </span>
+                {(
+                  [
+                    {
+                      id: 'best_match',
+                      en: 'Best Match (Stock + Distance)',
+                      bn: 'সেরা মিল (মজুদ + দূরত্ব)',
+                    },
+                    { id: 'nearest', en: 'Nearest Distance', bn: 'সবচেয়ে কাছে' },
+                    { id: 'lowest_price', en: 'Lowest Price (BDT)', bn: 'সর্বনিম্ন মূল্য (৳)' },
+                    {
+                      id: 'availability',
+                      en: 'Stock & 24/7 Availability',
+                      bn: 'মজুদ ও ২৪/৭ খোলা',
+                    },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setSortBy(opt.id)}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-bold border transition ${
+                      sortBy === opt.id
+                        ? 'bg-teal-700 text-white border-teal-700 shadow-sm'
+                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                    }`}
+                  >
+                    {lang === 'bn' ? opt.bn : opt.en}
+                  </button>
+                ))}
+              </div>
+
+              {/* Filter Toggles */}
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 cursor-pointer select-none hover:bg-slate-100 transition">
                   <input
                     type="checkbox"
                     checked={inStockOnly}
                     onChange={(e) => setInStockOnly(e.target.checked)}
-                    className="h-4 w-4 rounded border-slate-300 text-teal-700 focus:ring-teal-500"
+                    className="h-3.5 w-3.5 rounded border-slate-300 text-teal-700 focus:ring-teal-500"
                   />
+                  <span className="text-xs font-bold text-slate-700">
+                    {t('In Stock Only', 'শুধু স্টকে আছে')}
+                  </span>
+                </label>
+
+                <label className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 cursor-pointer select-none hover:bg-slate-100 transition">
+                  <input
+                    type="checkbox"
+                    checked={open24Only}
+                    onChange={(e) => setOpen24Only(e.target.checked)}
+                    className="h-3.5 w-3.5 rounded border-slate-300 text-teal-700 focus:ring-teal-500"
+                  />
+                  <span className="text-xs font-bold text-slate-700">
+                    {t('24/7 Open Only', 'শুধু ২৪/৭ খোলা')}
+                  </span>
+                </label>
+
+                <label className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 cursor-pointer select-none hover:bg-emerald-50 transition">
+                  <input
+                    type="checkbox"
+                    checked={verifiedOnly}
+                    onChange={(e) => setVerifiedOnly(e.target.checked)}
+                    className="h-3.5 w-3.5 rounded border-emerald-400 text-teal-700 focus:ring-teal-500"
+                  />
+                  <span className="text-xs font-bold text-emerald-900">
+                    {t('DGDA Verified Only', 'শুধু ডিজিডিএ যাচাইকৃত')}
+                  </span>
                 </label>
               </div>
             </div>
 
-            {/* Clinical Guardrail Note for Generic Substitution */}
-            <div className="flex items-start gap-2.5 rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900">
-              <AlertCircle className="h-4 w-4 mt-0.5 shrink-0 text-amber-600" />
-              <p>
-                <strong>{t('Pharmacist Safety Guardrail:', 'ফার্মাসিস্ট নিরাপত্তা নির্দেশনা:')}</strong>{' '}
-                {t(
-                  'Always consult a licensed pharmacist or doctor before generic substitution. Prices and stock quantities are simulated for Round 1 prototype demonstration.',
-                  'জেনেরিক পরিবর্তনের আগে অবশ্যই নিবন্ধিত ফার্মাসিস্ট বা চিকিৎসকের পরামর্শ নিন। দাম ও মজুদের তথ্য রাউন্ড ১ প্রোটোটাইপের জন্য সিমুলেটেড।'
+            {/* Live Network Summary Strip */}
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 pt-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span>
+                  {t(
+                    `Showing ${shopKpis.pharmacyCount} pharmacies (${shopKpis.totalMatchedMeds} medicine listings)`,
+                    `${shopKpis.pharmacyCount}টি ফার্মেসি (${shopKpis.totalMatchedMeds}টি ওষুধের তালিকা)`
+                  )}
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
+                  {shopKpis.verifiedCount} {t('DGDA Verified', 'যাচাইকৃত')}
+                </span>
+                {shopKpis.unverifiedCount > 0 && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-red-100 border border-red-300 px-2 py-0.5 text-[11px] font-bold text-red-900">
+                    <AlertTriangle className="h-3 w-3" />
+                    {shopKpis.unverifiedCount}{' '}
+                    {t('Unverified Flagged (Check #9)', 'অযাচাইকৃত সতর্কতা (যাচাই #৯)')}
+                  </span>
                 )}
-              </p>
+                {shopKpis.expiredCount > 0 && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-red-100 border border-red-300 px-2 py-0.5 text-[11px] font-bold text-red-900">
+                    {shopKpis.expiredCount}{' '}
+                    {t('Expired Batch Blocked (Check #8)', 'মেয়াদোত্তীর্ণ ব্লকড (যাচাই #৮)')}
+                  </span>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab('screening')}
+                className="text-xs font-bold text-teal-700 hover:text-teal-900 hover:underline inline-flex items-center gap-1"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                {t('Open 9-Point Safety Screening →', '৯-দফা নিরাপত্তা স্ক্রিনিং খুলুন →')}
+              </button>
             </div>
           </div>
 
@@ -376,6 +798,9 @@ export default function MedicineDiagnosticPage() {
                   setMedSearch('');
                   setMedDistrict('All');
                   setInStockOnly(false);
+                  setOpen24Only(false);
+                  setVerifiedOnly(false);
+                  setSortBy('best_match');
                 }}
                 className="btn-secondary mt-2"
               >
@@ -384,178 +809,42 @@ export default function MedicineDiagnosticPage() {
             </div>
           ) : (
             <div className="space-y-4">
-              {filteredPharmacies.map(({ pharmacy, medicines }) => {
-                const isFreshUpdate = pharmacy.lastUpdated.toLowerCase().includes('just now');
-                return (
-                  <article
-                    key={pharmacy.id}
-                    className={`card-surface overflow-hidden ${
-                      isFreshUpdate ? 'ring-2 ring-teal-500/60 border-teal-400' : ''
-                    }`}
-                  >
-                    {/* Pharmacy Header */}
-                    <div className="bg-slate-50/90 border-b border-slate-200/80 px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h2 className="text-lg font-bold text-slate-900">
-                            {lang === 'bn' ? pharmacy.nameBn : pharmacy.name}
-                          </h2>
-                          {pharmacy.is24Hours && (
-                            <span className="inline-flex items-center rounded-full bg-teal-100 text-teal-800 px-2.5 py-0.5 text-[11px] font-bold">
-                              24/7
-                            </span>
-                          )}
-                          <span className="inline-flex items-center gap-1 rounded-full bg-white border border-slate-200 px-2 py-0.5 text-[11px] font-mono text-slate-600">
-                            <BadgeCheck className="h-3.5 w-3.5 text-teal-600" />
-                            {pharmacy.verifiedLicense}
-                          </span>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
-                          <span className="inline-flex items-center gap-1">
-                            <MapPin className="h-3.5 w-3.5 text-slate-400" />
-                            {pharmacy.area} ({pharmacy.distanceKm} km)
-                          </span>
-                          <span className="inline-flex items-center gap-1">
-                            <Clock className="h-3.5 w-3.5 text-slate-400" />
-                            {pharmacy.openingHours}
-                          </span>
-                          <a
-                            href={`tel:${pharmacy.phone}`}
-                            className="inline-flex items-center gap-1 font-semibold text-teal-700 hover:underline"
-                          >
-                            <Phone className="h-3.5 w-3.5" />
-                            {pharmacy.phone}
-                          </a>
-                        </div>
-                      </div>
-
-                      <span
-                        className={`self-start md:self-center inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold border ${
-                          isFreshUpdate
-                            ? 'bg-emerald-100 text-emerald-900 border-emerald-300 animate-pulse'
-                            : 'bg-white text-slate-600 border-slate-200'
-                        }`}
-                      >
-                        <Clock className="h-3.5 w-3.5" />
-                        {t('Updated:', 'আপডেট:')} {pharmacy.lastUpdated}
-                      </span>
-                    </div>
-
-                    {/* Medicine Rows */}
-                    <div className="divide-y divide-slate-100">
-                      {medicines.map((med) => {
-                        const isReserved = reservedMedicineIds.includes(med.id);
-                        const isOut = med.stockStatus === 'Out of Stock';
-                        return (
-                          <div
-                            key={med.id}
-                            className="p-4 sm:px-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-slate-50/60 transition"
-                          >
-                            <div className="space-y-1.5 max-w-2xl">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <h3 className="text-base font-bold text-slate-900">
-                                  {med.name}{' '}
-                                  <span className="text-xs font-semibold text-slate-500">
-                                    ({med.strength})
-                                  </span>
-                                </h3>
-                                <span
-                                  className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
-                                    STOCK_BADGE_STYLES[med.stockStatus]
-                                  }`}
-                                >
-                                  {med.stockStatus}
-                                  {!isOut && ` • ${med.quantityUnits} ${t('packs', 'প্যাক')}`}
-                                </span>
-                                {med.prescriptionRequired && (
-                                  <span className="rounded-md bg-slate-100 border border-slate-200 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-600">
-                                    Rx
-                                  </span>
-                                )}
-                              </div>
-
-                              <p className="text-xs text-slate-600">
-                                <span className="font-semibold text-slate-800">
-                                  {t('Generic:', 'জেনেরিক:')}
-                                </span>{' '}
-                                {med.genericName} • {med.packUnit} •{' '}
-                                <span className="text-teal-700 font-medium">{med.category}</span>
-                              </p>
-
-                              {med.genericAlternativeName && (
-                                <p className="text-xs text-slate-500 flex flex-wrap items-center gap-1.5">
-                                  <Info className="h-3.5 w-3.5 text-teal-600 shrink-0" />
-                                  <span>
-                                    {t('Lower-cost generic option:', 'কম খরচের জেনেরিক বিকল্প:')}{' '}
-                                    <strong className="text-slate-700">
-                                      {med.genericAlternativeName} (
-                                      {formatBdt(med.genericAlternativePriceBdt ?? med.priceBdt)})
-                                    </strong>{' '}
-                                    —{' '}
-                                    <em>
-                                      {t(
-                                        'Consult pharmacist/doctor before generic substitution',
-                                        'জেনেরিক পরিবর্তনের আগে ফার্মাসিস্ট/ডাক্তারের পরামর্শ নিন'
-                                      )}
-                                    </em>
-                                  </span>
-                                </p>
-                              )}
-                            </div>
-
-                            <div className="flex items-center justify-between lg:justify-end gap-4 shrink-0">
-                              <div className="text-left lg:text-right">
-                                <p className="text-[11px] font-medium text-slate-500">
-                                  {t('Unit Price', 'একক মূল্য')}
-                                </p>
-                                <p className="text-xl font-extrabold text-teal-800">
-                                  {formatBdt(med.priceBdt)}
-                                </p>
-                              </div>
-
-                              <button
-                                type="button"
-                                disabled={isOut && !isReserved}
-                                onClick={() => {
-                                  toggleReserveMedicine(med.id);
-                                  showToast(
-                                    isReserved
-                                      ? t(`Reservation cancelled for ${med.name}`, `${med.name} রিজার্ভেশন বাতিল হয়েছে`)
-                                      : t(
-                                          `Reserved ${med.name} at ${pharmacy.name} (2-hr Demo Hold)`,
-                                          `${pharmacy.name}-এ ${med.name} রিজার্ভ করা হয়েছে (ডেমো)`
-                                        )
-                                  );
-                                }}
-                                className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold transition ${
-                                  isReserved
-                                    ? 'bg-emerald-100 text-emerald-900 border border-emerald-300 hover:bg-emerald-200'
-                                    : isOut
-                                      ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                                      : 'bg-teal-700 text-white hover:bg-teal-800 shadow-sm'
-                                }`}
-                              >
-                                <BookmarkCheck className="h-4 w-4" />
-                                {isReserved
-                                  ? t('Reserved ✓', 'রিজার্ভ করা হয়েছে ✓')
-                                  : isOut
-                                    ? t('Unavailable', 'স্টক নেই')
-                                    : t('Reserve Medicine', 'ওষুধ রিজার্ভ করুন')}
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </article>
-                );
-              })}
+              {filteredPharmacies.map(({ pharmacy, medicines }) => (
+                <NearestPharmacyCard
+                  key={pharmacy.id}
+                  pharmacy={pharmacy}
+                  medicines={medicines}
+                  reservedMedicineIds={reservedMedicineIds}
+                  onScreenSafety={handleOpenSafetyScreening}
+                  onToggleReserve={handleToggleReserve}
+                />
+              ))}
             </div>
           )}
         </div>
       )}
 
-      {/* TAB 2: DIAGNOSTIC TEST PRICE COMPARISON */}
+      {/* =====================================================================
+          COMPONENT B: MEDICINE ELIGIBILITY & 9-POINT SAFETY SCREENING
+         ===================================================================== */}
+      {activeTab === 'screening' && (
+        <MedicationSafetyScreener
+          selectedPharmacyId={screeningPharmacyId}
+          selectedMedicineId={screeningMedicineId}
+          onSelectPharmacyAndMedicine={(phId, medId) => {
+            setScreeningPharmacyId(phId);
+            setScreeningMedicineId(medId);
+          }}
+          hasValidPrescription={hasValidPrescription}
+          onChangeHasValidPrescription={setHasValidPrescription}
+          reservedMedicineIds={reservedMedicineIds}
+          onToggleReserve={handleToggleReserve}
+        />
+      )}
+
+      {/* =====================================================================
+          TAB 3: DIAGNOSTIC TEST PRICE COMPARISON (PRESERVED 100%)
+         ===================================================================== */}
       {activeTab === 'diagnostics' && (
         <div className="space-y-5">
           {/* Diagnostic Filters */}
@@ -638,7 +927,10 @@ export default function MedicineDiagnosticPage() {
           {diagnosticRows.length === 0 ? (
             <div className="card-surface p-8 text-center space-y-2">
               <p className="text-base font-semibold text-slate-700">
-                {t('No diagnostic tests found for this selection.', 'এই ফিল্টারে কোনো ডায়াগনস্টিক টেস্ট পাওয়া যায়নি।')}
+                {t(
+                  'No diagnostic tests found for this selection.',
+                  'এই ফিল্টারে কোনো ডায়াগনস্টিক টেস্ট পাওয়া যায়নি।'
+                )}
               </p>
               <button
                 type="button"
@@ -749,7 +1041,10 @@ export default function MedicineDiagnosticPage() {
                       {isBooked ? (
                         <div className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-50 border border-emerald-300 px-4 py-2.5 text-xs font-bold text-emerald-800">
                           <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                          {t('Lab Slot Booked (Demo Confirmation)', 'ল্যাব স্লট বুক হয়েছে (ডেমো)')}
+                          {t(
+                            'Lab Slot Booked (Demo Confirmation)',
+                            'ল্যাব স্লট বুক হয়েছে (ডেমো)'
+                          )}
                         </div>
                       ) : (
                         <button
@@ -780,158 +1075,13 @@ export default function MedicineDiagnosticPage() {
         </div>
       )}
 
-      {/* PRESCRIPTION OCR UPLOAD MODAL (Round 1 Static UI Preview) */}
-      {ocrModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="w-full max-w-2xl rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
-            <div className="bg-teal-900 px-5 py-4 text-white flex items-center justify-between shrink-0">
-              <div className="flex items-center gap-2.5">
-                <FileScan className="h-5 w-5 text-teal-300" />
-                <div>
-                  <h3 className="text-base font-bold">
-                    {t(
-                      'Prescription OCR Upload (Round 1 UI Preview)',
-                      'প্রেসক্রিপশন ওসিআর আপলোড (রাউন্ড ১ ইউআই প্রিভিউ)'
-                    )}
-                  </h3>
-                  <p className="text-[11px] text-teal-200">
-                    {t(
-                      'Static prototype preview • Real PaddleOCR / Tesseract pipeline built in Round 3 (Dec 11–20)',
-                      'স্ট্যাটিক প্রোটোটাইপ প্রিভিউ • পূর্ণাঙ্গ PaddleOCR / Tesseract পাইপলাইন রাউন্ড ৩-এ (১১–২০ ডিসেম্বর) নির্মিত হবে'
-                    )}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setOcrModalOpen(false)}
-                className="rounded-lg p-1 hover:bg-white/15 transition"
-                aria-label="Close modal"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="p-5 space-y-4 overflow-y-auto">
-              <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900 flex items-start gap-2">
-                <Sparkles className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
-                <span>
-                  {t(
-                    'Competition Compliance Notice: Zero AI/OCR inference runs in Round 1. Clicking "Load Sample Prescription" demonstrates the intended patient/agent UX using local mock data.',
-                    'প্রতিযোগিতা নীতিমালা: রাউন্ড ১-এ কোনো লাইভ এআই/ওসিআর চলে না। নিচের বাটনে ক্লিক করে সিমুলেটেড প্রেসক্রিপশন রিডিং ইউআই প্রিভিউ দেখুন।'
-                  )}
-                </span>
-              </div>
-
-              {!sampleOcrLoaded ? (
-                <div className="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-8 text-center space-y-4">
-                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-100 text-teal-700">
-                    <Upload className="h-7 w-7" />
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-base font-bold text-slate-900">
-                      {t(
-                        'Preview Prescription Medicine Extraction',
-                        'প্রেসক্রিপশন থেকে ওষুধ শনাক্তকরণ প্রিভিউ'
-                      )}
-                    </p>
-                    <p className="text-xs text-slate-500 max-w-md mx-auto">
-                      {t(
-                        'In Round 3 (Dec 11–20), patients or Community Agents snap a photo of a handwritten/printed prescription to immediately check stock & prices across nearby pharmacies.',
-                        'রাউন্ড ৩-এ (১১–২০ ডিসেম্বর) রোগী বা কমিউনিটি এজেন্ট প্রেসক্রিপশনের ছবি তুললেই নিকটস্থ ফার্মেসিতে ওষুধের মজুদ ও দাম দেখতে পারবেন।'
-                      )}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setSampleOcrLoaded(true)}
-                    className="btn-primary"
-                  >
-                    <FileScan className="h-4 w-4" />
-                    {t('Load Sample Prescription', 'নমুনা প্রেসক্রিপশন লোড করুন')}
-                  </button>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  <div className="rounded-xl border border-teal-200 bg-teal-50/70 p-3.5 flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <p className="text-xs font-bold text-teal-900">
-                        {SAMPLE_OCR_PRESCRIPTION.doctorName}
-                      </p>
-                      <p className="text-xs text-teal-700">
-                        {SAMPLE_OCR_PRESCRIPTION.patientHint} • {SAMPLE_OCR_PRESCRIPTION.date}
-                      </p>
-                    </div>
-                    <span className="badge-simulated">
-                      {t('Simulated Extraction Output', 'সিমুলেটেড আউটপুট')}
-                    </span>
-                  </div>
-
-                  <div className="space-y-2.5">
-                    {SAMPLE_OCR_PRESCRIPTION.extractedItems.map((item) => (
-                      <div
-                        key={item.matchedMedicine}
-                        className="rounded-xl border border-slate-200 bg-white p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                      >
-                        <div className="space-y-1">
-                          <p className="text-xs font-mono text-slate-500">{item.rawText}</p>
-                          <p className="text-sm font-bold text-slate-900">
-                            {item.matchedMedicine}{' '}
-                            <span className="font-normal text-slate-600">({item.genericName})</span>
-                          </p>
-                          <span className="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
-                            {item.confidence}
-                          </span>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleApplyOcrSearch(item.matchedMedicine)}
-                          className="btn-secondary py-2 px-3 text-xs shrink-0"
-                        >
-                          <Search className="h-3.5 w-3.5 text-teal-700" />
-                          {t('Find Stock', 'মজুদ দেখুন')}
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-
-                  <p className="text-[11px] text-slate-500">
-                    {t(
-                      'Note: Always confirm extracted medicine names and dosages with a licensed pharmacist before dispensing.',
-                      'দ্রষ্টব্য: ওষুধ সংগ্রহের আগে অবশ্যই নিবন্ধিত ফার্মাসিস্টের মাধ্যমে নাম ও মাত্রা যাচাই করুন।'
-                    )}
-                  </p>
-                </div>
-              )}
-            </div>
-
-            <div className="bg-slate-50 border-t border-slate-200 px-5 py-3 flex items-center justify-between shrink-0">
-              {sampleOcrLoaded ? (
-                <button
-                  type="button"
-                  onClick={() => setSampleOcrLoaded(false)}
-                  className="text-xs font-semibold text-slate-600 hover:text-slate-900"
-                >
-                  {t('Reset Sample', 'রিসেট করুন')}
-                </button>
-              ) : (
-                <span />
-              )}
-              <button
-                type="button"
-                onClick={() => setOcrModalOpen(false)}
-                className="btn-secondary py-2 text-xs"
-              >
-                {t('Close Preview', 'বন্ধ করুন')}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* PRESCRIPTION UPLOAD & OCR PREVIEW MODAL */}
+      <PrescriptionUploadModal
+        isOpen={ocrModalOpen}
+        onClose={() => setOcrModalOpen(false)}
+        onSelectForSearch={handleOcrSearch}
+        onSelectForSafetyScreen={handleOcrSafetyScreen}
+      />
     </div>
   );
 }

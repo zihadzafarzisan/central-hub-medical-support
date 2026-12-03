@@ -567,11 +567,31 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [consentGrants, nextLocalId, logAccessAttempt]
   );
 
-  const toggleReserveMedicine = useCallback((medicineId: string) => {
-    setReservedMedicineIds((prev) =>
-      prev.includes(medicineId) ? prev.filter((id) => id !== medicineId) : [...prev, medicineId]
-    );
-  }, []);
+  const toggleReserveMedicine = useCallback(
+    (medicineId: string) => {
+      setReservedMedicineIds((prev) => {
+        if (prev.includes(medicineId)) {
+          return prev.filter((id) => id !== medicineId);
+        }
+        // Feature 5 guardrail: block reservation of expired, out-of-stock, or unverified-seller items
+        for (const ph of pharmacies) {
+          const med = ph.medicines.find((m) => m.id === medicineId);
+          if (med) {
+            if (
+              ph.verificationStatus === 'Unverified' ||
+              med.expiryStatus === 'Expired' ||
+              med.stockStatus === 'Out of Stock'
+            ) {
+              return prev;
+            }
+            break;
+          }
+        }
+        return [...prev, medicineId];
+      });
+    },
+    [pharmacies]
+  );
 
   const requestBedConfirmation = useCallback((hospitalId: string) => {
     setConfirmedHospitalIds((prev) =>

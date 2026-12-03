@@ -1,10 +1,12 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
+  ArrowRight,
   Database,
   Fingerprint,
   FlaskConical,
   KeyRound,
   Lock,
+  Pill,
   ShieldAlert,
   ShieldCheck,
   ShieldOff,
@@ -26,6 +28,7 @@ const PatientDatabasePage: React.FC = () => {
     accessAuditLog,
     selectedPatientId,
     setSelectedPatientId,
+    setActivePage,
   } = useApp();
 
   const [activeRole, setActiveRole] = useState<RecordAccessRole>('authorized_doctor');
@@ -91,6 +94,13 @@ const PatientDatabasePage: React.FC = () => {
     setSelectedPatientId(exists ? patientId : (patients[0]?.id ?? null));
     setActiveRole(role);
     scrollToRef(simulatorRef);
+  };
+
+  const handleScreenMedicinesForSelected = () => {
+    if (activePatient) {
+      setSelectedPatientId(activePatient.id);
+    }
+    setActivePage('medicines');
   };
 
   return (
@@ -349,6 +359,51 @@ const PatientDatabasePage: React.FC = () => {
           </button>
         </div>
       </section>
+
+      {/* CROSS-VIEW HANDOFF TO FEATURE 5 MEDICATION SAFETY SCREENING */}
+      {activePatient && (
+        <section className="no-print rounded-2xl border border-sky-200 bg-gradient-to-r from-sky-50 via-white to-teal-50/70 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-sky-100 border border-sky-200 text-sky-700 flex items-center justify-center shrink-0">
+              <Pill className="w-5 h-5" />
+            </div>
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-sky-800">
+                  {t('Feature 5 Cross-Module Handoff', 'ফিচার ৫ ক্রস-মডিউল সংযোগ')}
+                </span>
+                <span className="inline-flex items-center rounded-full bg-white border border-sky-200 px-2 py-0.5 text-[11px] font-mono font-bold text-slate-700">
+                  {activePatient.id}
+                </span>
+                {activePatient.isPregnant && (
+                  <span className="inline-flex items-center rounded-full bg-rose-100 border border-rose-200 px-2 py-0.5 text-[11px] font-bold text-rose-800">
+                    {t(
+                      `Pregnant${activePatient.pregnancyWeeks ? ` (${activePatient.pregnancyWeeks}w)` : ''}`,
+                      `গর্ভবতী${activePatient.pregnancyWeeks ? ` (${activePatient.pregnancyWeeks} সপ্তাহ)` : ''}`
+                    )}
+                  </span>
+                )}
+              </div>
+              <p className="text-xs sm:text-sm text-slate-700">
+                {t(
+                  `Jump directly into 9-Point Medication Safety Screening & Nearest Medicine Shop with ${activePatient.fullName} (Age ${activePatient.age}, Allergies: ${activePatient.knownAllergies || 'None reported'}) pre-loaded.`,
+                  `${activePatient.fullName} (বয়স ${activePatient.age}, অ্যালার্জি: ${activePatient.knownAllergies || 'জানা নেই'})-এর প্রোফাইলসহ সরাসরি ৯-ধাপের নিরাপদ ওষুধ যাচাই ও নিকটস্থ ফার্মেসি ফাইন্ডারে যান।`
+                )}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleScreenMedicinesForSelected}
+            className="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white px-4 py-2.5 text-xs sm:text-sm font-bold shadow-sm transition"
+          >
+            <Pill className="w-4 h-4" />
+            {t('Screen Medicines for Selected Patient', 'নির্বাচিত রোগীর ওষুধ যাচাই করুন')}
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </section>
+      )}
 
       {/* CORE SIMULATOR: ACCESS CONTROL, CONSENT, DUPLICATE GUARD & REFERRAL CONTINUITY */}
       {activePatient && (

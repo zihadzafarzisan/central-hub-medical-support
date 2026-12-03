@@ -1,8 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   Ambulance as AmbulanceIcon,
   ArrowRight,
   Building2,
+  CalendarClock,
   CheckCircle2,
   Clock,
   HeartHandshake,
@@ -11,6 +13,7 @@ import {
   Plus,
   Radio,
   RotateCcw,
+  ShieldAlert,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
@@ -421,21 +424,56 @@ export default function ProviderUpdatePage() {
         <section className="space-y-4">
           {filteredPharmacies.map((pharmacy) => {
             const isFresh = pharmacy.lastUpdated.toLowerCase().includes('just now');
+            const isVerified = pharmacy.verificationStatus === 'Verified';
             return (
               <div
                 key={pharmacy.id}
                 className={`card-surface overflow-hidden ${
-                  isFresh ? 'ring-2 ring-teal-500/60 border-teal-400' : ''
+                  isFresh
+                    ? 'ring-2 ring-teal-500/60 border-teal-400'
+                    : !isVerified
+                      ? 'border-red-300'
+                      : ''
                 }`}
               >
-                <div className="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div>
-                    <h2 className="text-base font-bold text-slate-900">
-                      {lang === 'bn' ? pharmacy.nameBn : pharmacy.name}
-                    </h2>
+                <div
+                  className={`border-b px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+                    isVerified
+                      ? 'bg-slate-50 border-slate-200'
+                      : 'bg-red-50/80 border-red-200'
+                  }`}
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-base font-bold text-slate-900">
+                        {lang === 'bn' ? pharmacy.nameBn : pharmacy.name}
+                      </h2>
+                      {isVerified ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 text-[11px] font-bold text-emerald-900">
+                          <ShieldCheck className="h-3.5 w-3.5 text-emerald-700" />
+                          {t('Verified', 'যাচাইকৃত')}
+                          {pharmacy.verifiedDate ? ` • ${pharmacy.verifiedDate}` : ''}
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-red-100 border border-red-300 px-2.5 py-0.5 text-[11px] font-bold text-red-800">
+                          <ShieldAlert className="h-3.5 w-3.5 text-red-700" />
+                          {t('Unverified', 'অযাচাইকৃত')}
+                        </span>
+                      )}
+                    </div>
                     <p className="text-xs text-slate-500">
                       {pharmacy.area} ({pharmacy.district}) • {pharmacy.verifiedLicense}
                     </p>
+                    {!isVerified && (pharmacy.verificationNoteEn || pharmacy.verificationNoteBn) && (
+                      <p className="text-[11px] font-semibold text-red-800">
+                        {t(
+                          pharmacy.verificationNoteEn ??
+                            'Unverified pharmacy — reservations blocked on Medicine Finder.',
+                          pharmacy.verificationNoteBn ??
+                            'অযাচাইকৃত ফার্মেসি — মেডিসিন ফাইন্ডারে রিজার্ভেশন ব্লক করা হয়েছে।'
+                        )}
+                      </p>
+                    )}
                   </div>
                   <div className="flex items-center gap-2">
                     <span
@@ -460,111 +498,142 @@ export default function ProviderUpdatePage() {
                 </div>
 
                 <div className="divide-y divide-slate-100">
-                  {pharmacy.medicines.map((med) => (
-                    <div
-                      key={med.id}
-                      className="p-4 sm:px-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
-                    >
-                      <div>
-                        <p className="text-sm font-bold text-slate-900">
-                          {med.name}{' '}
-                          <span className="text-xs font-normal text-slate-500">
-                            ({med.genericName})
-                          </span>
-                        </p>
-                        <p className="text-xs text-slate-500">
-                          {med.packUnit} • {t('Est. qty:', 'মজুদ:')} {med.quantityUnits}
-                        </p>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-3">
-                        {/* 3-Way Stock Status Switcher */}
-                        <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
-                          {STOCK_STATUSES.map((status) => {
-                            const active = med.stockStatus === status;
-                            const activeStyle =
-                              status === 'In Stock'
-                                ? 'bg-emerald-600 text-white shadow-sm'
-                                : status === 'Low Stock'
-                                  ? 'bg-amber-500 text-white shadow-sm'
-                                  : 'bg-red-600 text-white shadow-sm';
-                            return (
-                              <button
-                                key={status}
-                                type="button"
-                                onClick={() => {
-                                  togglePharmacyMedicineStock(pharmacy.id, med.id, status);
-                                  announceChange(
-                                    t(
-                                      `Set ${med.name} at ${pharmacy.name} to "${status}" — synced to Medicine Finder.`,
-                                      `${pharmacy.nameBn}-এ ${med.name} এখন "${status}" — মেডিসিন ফাইন্ডারে সিঙ্ক হয়েছে।`
-                                    )
-                                  );
-                                }}
-                                className={`rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
-                                  active ? activeStyle : 'text-slate-600 hover:text-slate-900'
-                                }`}
-                              >
-                                {status}
-                              </button>
-                            );
-                          })}
+                  {pharmacy.medicines.map((med) => {
+                    const isExpired = med.expiryStatus === 'Expired';
+                    const isExpiringSoon = med.expiryStatus === 'Expiring Soon';
+                    return (
+                      <div
+                        key={med.id}
+                        className={`p-4 sm:px-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
+                          isExpired ? 'bg-red-50/40' : ''
+                        }`}
+                      >
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="text-sm font-bold text-slate-900">
+                              {med.name}{' '}
+                              <span className="text-xs font-normal text-slate-500">
+                                ({med.genericName})
+                              </span>
+                            </p>
+                            {isExpired ? (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-red-100 border border-red-300 px-2 py-0.5 text-[11px] font-extrabold text-red-800">
+                                <AlertTriangle className="h-3 w-3" />
+                                {t(
+                                  `Expired (${med.expiryDate}) — Blocked`,
+                                  `মেয়াদোত্তীর্ণ (${med.expiryDate}) — ব্লক`
+                                )}
+                              </span>
+                            ) : isExpiringSoon ? (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 border border-amber-300 px-2 py-0.5 text-[11px] font-bold text-amber-900">
+                                <CalendarClock className="h-3 w-3" />
+                                {t(
+                                  `Expiring Soon (${med.expiryDate})`,
+                                  `শীঘ্রই মেয়াদোত্তীর্ণ (${med.expiryDate})`
+                                )}
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
+                                <CalendarClock className="h-3 w-3" />
+                                {t(`Valid • Exp ${med.expiryDate}`, `বৈধ • মেয়াদ ${med.expiryDate}`)}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-slate-500">
+                            {med.packUnit} • {t('Est. qty:', 'মজুদ:')} {med.quantityUnits} •{' '}
+                            {t('Batch:', 'ব্যাচ:')} <span className="font-mono">{med.batchNumber}</span>
+                          </p>
                         </div>
 
-                        {/* Price Adjuster */}
-                        <div className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2 py-1">
-                          <span className="text-[11px] font-semibold text-slate-500 pl-1">BDT</span>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const nextPrice = Math.max(5, med.priceBdt - 5);
-                              togglePharmacyMedicineStock(
-                                pharmacy.id,
-                                med.id,
-                                med.stockStatus,
-                                nextPrice
+                        <div className="flex flex-wrap items-center gap-3">
+                          {/* 3-Way Stock Status Switcher */}
+                          <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+                            {STOCK_STATUSES.map((status) => {
+                              const active = med.stockStatus === status;
+                              const activeStyle =
+                                status === 'In Stock'
+                                  ? 'bg-emerald-600 text-white shadow-sm'
+                                  : status === 'Low Stock'
+                                    ? 'bg-amber-500 text-white shadow-sm'
+                                    : 'bg-red-600 text-white shadow-sm';
+                              return (
+                                <button
+                                  key={status}
+                                  type="button"
+                                  onClick={() => {
+                                    togglePharmacyMedicineStock(pharmacy.id, med.id, status);
+                                    announceChange(
+                                      t(
+                                        `Set ${med.name} at ${pharmacy.name} to "${status}" — synced to Medicine Finder.`,
+                                        `${pharmacy.nameBn}-এ ${med.name} এখন "${status}" — মেডিসিন ফাইন্ডারে সিঙ্ক হয়েছে।`
+                                      )
+                                    );
+                                  }}
+                                  className={`rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
+                                    active ? activeStyle : 'text-slate-600 hover:text-slate-900'
+                                  }`}
+                                >
+                                  {status}
+                                </button>
                               );
-                              announceChange(
-                                t(
-                                  `Adjusted ${med.name} price at ${pharmacy.name} to ${formatBdt(nextPrice)}.`,
-                                  `${pharmacy.nameBn}-এ ${med.name}-এর দাম ${formatBdt(nextPrice)} করা হয়েছে।`
-                                )
-                              );
-                            }}
-                            className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700"
-                            aria-label="Decrease price by 5 BDT"
-                          >
-                            <Minus className="h-3.5 w-3.5" />
-                          </button>
-                          <span className="min-w-[3.5rem] text-center text-sm font-extrabold text-teal-800 tabular-nums">
-                            {formatBdt(med.priceBdt)}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const nextPrice = med.priceBdt + 5;
-                              togglePharmacyMedicineStock(
-                                pharmacy.id,
-                                med.id,
-                                med.stockStatus,
-                                nextPrice
-                              );
-                              announceChange(
-                                t(
-                                  `Adjusted ${med.name} price at ${pharmacy.name} to ${formatBdt(nextPrice)}.`,
-                                  `${pharmacy.nameBn}-এ ${med.name}-এর দাম ${formatBdt(nextPrice)} করা হয়েছে।`
-                                )
-                              );
-                            }}
-                            className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700"
-                            aria-label="Increase price by 5 BDT"
-                          >
-                            <Plus className="h-3.5 w-3.5" />
-                          </button>
+                            })}
+                          </div>
+
+                          {/* Price Adjuster */}
+                          <div className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2 py-1">
+                            <span className="text-[11px] font-semibold text-slate-500 pl-1">BDT</span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const nextPrice = Math.max(5, med.priceBdt - 5);
+                                togglePharmacyMedicineStock(
+                                  pharmacy.id,
+                                  med.id,
+                                  med.stockStatus,
+                                  nextPrice
+                                );
+                                announceChange(
+                                  t(
+                                    `Adjusted ${med.name} price at ${pharmacy.name} to ${formatBdt(nextPrice)}.`,
+                                    `${pharmacy.nameBn}-এ ${med.name}-এর দাম ${formatBdt(nextPrice)} করা হয়েছে।`
+                                  )
+                                );
+                              }}
+                              className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700"
+                              aria-label="Decrease price by 5 BDT"
+                            >
+                              <Minus className="h-3.5 w-3.5" />
+                            </button>
+                            <span className="min-w-[3.5rem] text-center text-sm font-extrabold text-teal-800 tabular-nums">
+                              {formatBdt(med.priceBdt)}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const nextPrice = med.priceBdt + 5;
+                                togglePharmacyMedicineStock(
+                                  pharmacy.id,
+                                  med.id,
+                                  med.stockStatus,
+                                  nextPrice
+                                );
+                                announceChange(
+                                  t(
+                                    `Adjusted ${med.name} price at ${pharmacy.name} to ${formatBdt(nextPrice)}.`,
+                                    `${pharmacy.nameBn}-এ ${med.name}-এর দাম ${formatBdt(nextPrice)} করা হয়েছে।`
+                                  )
+                                );
+                              }}
+                              className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700"
+                              aria-label="Increase price by 5 BDT"
+                            >
+                              <Plus className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             );
