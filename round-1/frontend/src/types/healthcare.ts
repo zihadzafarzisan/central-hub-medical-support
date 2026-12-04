@@ -369,25 +369,30 @@ export interface SurveillanceDistrict {
   district: DistrictName;
   districtBn: string;
   division: string;
+  divisionBn: string;
   riskLevel: RiskLevel;
   activeCluster: string;
   activeClusterBn: string;
   weeklyReports: number;
   weekOverWeekChangePct: number;
   dengueSuspected: number;
+  dengueConfirmed: number;
   diarrhealCases: number;
   respiratoryCases: number;
   reportingAgents: number;
   recommendedAction: string;
   recommendedActionBn: string;
   projectedBedDemand: string;
+  projectedBedDemandBn: string;
   projectedSupplyNeed: string;
+  projectedSupplyNeedBn: string;
 }
 
 export interface SurveillanceTrendPoint {
   week: string;
   weekBn: string;
-  dengueFever: number;
+  dengueSuspected: number;
+  dengueConfirmed: number;
   acuteDiarrheal: number;
   respiratory: number;
   baselineThreshold: number;

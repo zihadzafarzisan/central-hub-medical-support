@@ -19,29 +19,33 @@ import {
 } from 'recharts';
 import { useApp } from '../context/AppContext';
 import { SURVEILLANCE_DISTRICTS, SURVEILLANCE_TRENDS } from '../data/mockData';
-import { RiskLevel } from '../types/healthcare';
+import { RiskLevel, SurveillanceDistrict } from '../types/healthcare';
 
 const RISK_STYLES: Record<
   RiskLevel,
-  { badge: string; labelEn: string; labelBn: string }
+  { badge: string; heat: string; labelEn: string; labelBn: string }
 > = {
   Alert: {
     badge: 'bg-red-50 text-red-800 border-red-200',
+    heat: 'bg-red-100 text-red-950 border-red-300',
     labelEn: 'Alert',
     labelBn: 'সতর্কতা',
   },
   Elevated: {
     badge: 'bg-amber-50 text-amber-800 border-amber-200',
+    heat: 'bg-amber-100 text-amber-950 border-amber-300',
     labelEn: 'Elevated',
     labelBn: 'বর্ধিত',
   },
   Moderate: {
     badge: 'bg-[#EBF5F6] text-[#0B5E6B] border-teal-200',
+    heat: 'bg-teal-50 text-teal-950 border-teal-200',
     labelEn: 'Moderate',
     labelBn: 'মাঝারি',
   },
   Low: {
     badge: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    heat: 'bg-emerald-50 text-emerald-950 border-emerald-200',
     labelEn: 'Low',
     labelBn: 'নিম্ন',
   },
@@ -69,10 +73,11 @@ export default function SurveillancePage() {
 
   const totals = useMemo(() => {
     const reports = SURVEILLANCE_DISTRICTS.reduce((s, d) => s + d.weeklyReports, 0);
-    const dengue = SURVEILLANCE_DISTRICTS.reduce((s, d) => s + d.dengueSuspected, 0);
+    const suspected = SURVEILLANCE_DISTRICTS.reduce((s, d) => s + d.dengueSuspected, 0);
+    const confirmed = SURVEILLANCE_DISTRICTS.reduce((s, d) => s + d.dengueConfirmed, 0);
     const diarrheal = SURVEILLANCE_DISTRICTS.reduce((s, d) => s + d.diarrhealCases, 0);
     const agents = SURVEILLANCE_DISTRICTS.reduce((s, d) => s + d.reportingAgents, 0);
-    return { reports, dengue, diarrheal, agents };
+    return { reports, suspected, confirmed, diarrheal, agents };
   }, []);
 
   const chartData = useMemo(
@@ -83,6 +88,17 @@ export default function SurveillancePage() {
       })),
     [lang]
   );
+
+  const districtsByDivision = new Map<string, SurveillanceDistrict[]>();
+  for (const district of visibleDistricts) {
+    const division = t(district.division, district.divisionBn);
+    const group = districtsByDivision.get(division);
+    if (group) group.push(district);
+    else districtsByDivision.set(division, [district]);
+  }
+
+  const { format: formatCount } = new Intl.NumberFormat(lang === 'bn' ? 'bn-BD' : 'en-BD');
+  const toggleDistrict = (id: string) => setSelectedDistrictId((current) => current === id ? '' : id);
 
   return (
     <div className="space-y-5 pb-8">
@@ -121,8 +137,8 @@ export default function SurveillancePage() {
           <div className="space-y-0.5 text-xs sm:text-sm">
             <p className="font-semibold text-red-950">
               {t(
-                `Simulated Outbreak Alert (>180/wk threshold): ${alertDistricts.map((d) => d.district).join(' & ')} — Dengue-like fever rising (+46% Dhaka, +38% Cumilla).`,
-                `সিমুলেটেড প্রাদুর্ভাব সতর্কতা (>১৮০/সপ্তাহ): ${alertDistricts.map((d) => d.districtBn).join(' ও ')} — ডেঙ্গু-সদৃশ জ্বর বাড়ছে (ঢাকা +৪৬%, কুমিল্লা +৩৮%)।`
+                `Simulated Outbreak Alert: ${alertDistricts.map((d) => d.district).join(' & ')} — Reports of dengue-like symptoms are rising.`,
+                `সিমুলেটেড প্রাদুর্ভাব সতর্কতা: ${alertDistricts.map((d) => d.districtBn).join(' ও ')} — ডেঙ্গু-সদৃশ লক্ষণের রিপোর্ট বাড়ছে।`
               )}
             </p>
             <p className="text-xs text-red-900">
@@ -150,12 +166,12 @@ export default function SurveillancePage() {
       <section className="card-surface p-4 sm:p-5 space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b border-slate-200">
           <h2 className="font-serif text-base sm:text-lg font-bold text-[#0F2942]">
-            {t('8-Week Anonymized Symptom Trends', '৮-সপ্তাহের বেনামী লক্ষণ প্রবণতা')}
+            {t('8-Week Symptom and Case Trends', '৮ সপ্তাহের লক্ষণ ও রোগীর প্রবণতা')}
           </h2>
           <p className="text-xs text-slate-600 tabular-nums">
             {t(
-              `7-day total: ${totals.reports.toLocaleString('en-BD')} reports · ${totals.dengue} dengue-like · ${totals.diarrheal} diarrheal · ${totals.agents} agents`,
-              `৭-দিনে মোট: ${totals.reports.toLocaleString('en-BD')} রিপোর্ট · ${totals.dengue} ডেঙ্গু-সদৃশ · ${totals.diarrheal} ডায়রিয়া · ${totals.agents} এজেন্ট`
+              `7-day district totals: ${formatCount(totals.reports)} symptom reports · ${formatCount(totals.suspected)} suspected dengue · ${formatCount(totals.confirmed)} lab-confirmed dengue · ${formatCount(totals.diarrheal)} diarrheal · ${formatCount(totals.agents)} agents`,
+              `জেলাভিত্তিক ৭ দিনের হিসাব: ${formatCount(totals.reports)} লক্ষণ রিপোর্ট · ${formatCount(totals.suspected)} সন্দেহভাজন ডেঙ্গু · ${formatCount(totals.confirmed)} পরীক্ষায় নিশ্চিত ডেঙ্গু · ${formatCount(totals.diarrheal)} ডায়রিয়া · ${formatCount(totals.agents)} এজেন্ট`
             )}
           </p>
         </div>
@@ -193,7 +209,7 @@ export default function SurveillancePage() {
                 stroke="#b91c1c"
                 strokeDasharray="5 4"
                 label={{
-                  value: t('Alert (180)', 'সতর্কতা (১৮০)'),
+                  value: t('Suspected report threshold (180)', 'সন্দেহভাজন রিপোর্টের সীমা (১৮০)'),
                   position: 'insideTopRight',
                   fill: '#991b1b',
                   fontSize: 11,
@@ -202,11 +218,21 @@ export default function SurveillancePage() {
               />
               <Area
                 type="monotone"
-                dataKey="dengueFever"
-                name={t('Dengue-like Fever', 'ডেঙ্গু-সদৃশ জ্বর')}
+                dataKey="dengueSuspected"
+                name={t('Suspected dengue symptoms', 'সন্দেহভাজন ডেঙ্গুর লক্ষণ')}
                 stroke="#b91c1c"
                 strokeWidth={2}
                 fill="url(#dengueGrad)"
+              />
+              <Area
+                type="monotone"
+                dataKey="dengueConfirmed"
+                name={t('Lab-confirmed dengue cases', 'পরীক্ষায় নিশ্চিত ডেঙ্গু রোগী')}
+                stroke="#4338ca"
+                strokeWidth={2}
+                strokeDasharray="5 3"
+                fill="#4338ca"
+                fillOpacity={0.08}
               />
               <Area
                 type="monotone"
@@ -268,6 +294,36 @@ export default function SurveillancePage() {
           </div>
         </div>
 
+        <section aria-labelledby="district-heatmap" className="space-y-3 border-b border-slate-200 px-4 py-4">
+          <h3 id="district-heatmap" className="text-sm font-semibold text-[#0F2942]">
+            {t('Regional Risk Heatmap', 'আঞ্চলিক ঝুঁকির হিটম্যাপ')}
+          </h3>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {[...districtsByDivision].map(([division, districts]) => (
+              <div key={division} className="space-y-1.5">
+                <h4 className="text-xs font-semibold text-slate-600">{division}</h4>
+                {districts.map((district) => {
+                  const risk = RISK_STYLES[district.riskLevel];
+                  return (
+                    <button
+                      key={district.id}
+                      type="button"
+                      aria-pressed={district.id === selectedDistrictId}
+                      onClick={() => toggleDistrict(district.id)}
+                      className={`w-full rounded-md border px-2.5 py-2 text-left text-xs leading-snug outline-offset-2 aria-pressed:outline aria-pressed:outline-2 aria-pressed:outline-[#0B5E6B] ${risk.heat}`}
+                    >
+                      <span className="block font-semibold">{t(district.district, district.districtBn)} · {t(risk.labelEn, risk.labelBn)}</span>
+                      <span className="block tabular-nums">
+                        {t('Suspected', 'সন্দেহভাজন')} {formatCount(district.dengueSuspected)} · {t('Confirmed', 'নিশ্চিত')} {formatCount(district.dengueConfirmed)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </section>
+
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -275,9 +331,8 @@ export default function SurveillancePage() {
                 <th className="py-2.5 pl-4 pr-3">{t('District', 'জেলা')}</th>
                 <th className="py-2.5 px-3">{t('Risk', 'ঝুঁকি')}</th>
                 <th className="py-2.5 px-3 text-right">{t('7d Reports', '৭-দিনের রিপোর্ট')}</th>
-                <th className="py-2.5 px-3 text-right hidden sm:table-cell">
-                  {t('Dengue / Diarrheal / Resp.', 'ডেঙ্গু / ডায়রিয়া / শ্বাসকষ্ট')}
-                </th>
+                <th className="py-2.5 px-3 text-right">{t('Dengue · Suspected / Confirmed', 'ডেঙ্গু · সন্দেহভাজন / নিশ্চিত')}</th>
+                <th className="py-2.5 px-3 text-right hidden sm:table-cell">{t('Diarrheal / Resp.', 'ডায়রিয়া / শ্বাসকষ্ট')}</th>
                 <th className="py-2.5 pl-3 pr-4">{t('Active Signal', 'সক্রিয় লক্ষণ')}</th>
               </tr>
             </thead>
@@ -289,7 +344,7 @@ export default function SurveillancePage() {
                 return (
                   <React.Fragment key={dist.id}>
                     <tr
-                      onClick={() => setSelectedDistrictId(isSelected ? '' : dist.id)}
+                      onClick={() => toggleDistrict(dist.id)}
                       className={`cursor-pointer transition-colors ${
                         isSelected ? 'bg-[#EBF5F6]/50' : 'hover:bg-slate-50/70'
                       }`}
@@ -298,7 +353,7 @@ export default function SurveillancePage() {
                         <p className="font-semibold text-[#0F2942]">
                           {lang === 'bn' ? dist.districtBn : dist.district}
                         </p>
-                        <p className="text-[11px] text-slate-500">{dist.division}</p>
+                        <p className="text-[11px] text-slate-500">{t(dist.division, dist.divisionBn)}</p>
                       </td>
                       <td className="py-3 px-3 whitespace-nowrap">
                         <span
@@ -318,8 +373,11 @@ export default function SurveillancePage() {
                           {isUp ? `+${dist.weekOverWeekChangePct}%` : `${dist.weekOverWeekChangePct}%`}
                         </span>
                       </td>
+                      <td className="py-3 px-3 text-right whitespace-nowrap tabular-nums font-semibold">
+                        <span className="text-red-700">{formatCount(dist.dengueSuspected)}</span> /{' '}
+                        <span className="text-indigo-800">{formatCount(dist.dengueConfirmed)}</span>
+                      </td>
                       <td className="py-3 px-3 text-right whitespace-nowrap tabular-nums text-slate-600 hidden sm:table-cell">
-                        <span className="text-red-700 font-semibold">{dist.dengueSuspected}</span> /{' '}
                         <span className="text-amber-700 font-semibold">{dist.diarrhealCases}</span> /{' '}
                         <span className="text-[#0B5E6B] font-semibold">{dist.respiratoryCases}</span>
                       </td>
@@ -330,17 +388,17 @@ export default function SurveillancePage() {
 
                     {isSelected && (
                       <tr className="bg-slate-50/80">
-                        <td colSpan={5} className="px-4 py-3 text-xs space-y-1.5 border-l-4 border-l-[#0B5E6B]">
+                        <td colSpan={6} className="px-4 py-3 text-xs space-y-1.5 border-l-4 border-l-[#0B5E6B]">
                           <p className="text-[#0F2942]">
                             <strong>{t('Recommended Action:', 'প্রস্তাবিত পদক্ষেপ:')}</strong>{' '}
                             {lang === 'bn' ? dist.recommendedActionBn : dist.recommendedAction}
                           </p>
                           <p className="text-slate-600 flex flex-wrap gap-x-4 gap-y-1 tabular-nums">
                             <span>
-                              <strong>{t('Bed demand:', 'বেড চাহিদা:')}</strong> {dist.projectedBedDemand}
+                              <strong>{t('Bed demand:', 'বেড চাহিদা:')}</strong> {t(dist.projectedBedDemand, dist.projectedBedDemandBn)}
                             </span>
                             <span>
-                              <strong>{t('Supply buffer:', 'সরবরাহ প্রস্তুতি:')}</strong> {dist.projectedSupplyNeed}
+                              <strong>{t('Supply buffer:', 'সরবরাহ প্রস্তুতি:')}</strong> {t(dist.projectedSupplyNeed, dist.projectedSupplyNeedBn)}
                             </span>
                             <span>
                               <strong>{t('Agents:', 'এজেন্ট:')}</strong> {dist.reportingAgents}

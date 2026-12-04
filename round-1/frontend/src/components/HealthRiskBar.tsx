@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { DISTRICTS } from '../data/mockData';
 import { TriageAssessmentResult, TriageUrgencyLevel } from '../types/healthcare';
 
 export interface HealthRiskBarProps {
@@ -114,6 +115,7 @@ export const HealthRiskBar: React.FC<HealthRiskBarProps> = ({
 }) => {
   const { t, setActivePage, clearTriageAssessment } = useApp();
   const activeTier = result ? TIERS.find((x) => x.level === result.urgency) ?? TIERS[4] : null;
+  const district = DISTRICTS.find(({ value }) => value === result?.input.district);
 
   const handleAction = (action: 'emergency' | 'pathway' | 'triage' | 'clear') => {
     if (onActionClick) return onActionClick(action);
@@ -143,16 +145,16 @@ export const HealthRiskBar: React.FC<HealthRiskBarProps> = ({
                   {result.input.age !== undefined ? ` (${result.input.age}y)` : ''}
                 </span>
               )}
-              {result.input.district && <span className="text-xs text-slate-500">· {result.input.district}</span>}
+              {district && <span className="text-xs text-slate-500">· {t(district.labelEn, district.labelBn)}</span>}
             </div>
 
-            <div className="grid grid-cols-5 gap-1 max-w-md" role="list">
+            <div className="flex flex-wrap gap-1 max-w-md" role="list">
               {TIERS.map((tier) => (
                 <div
                   key={tier.level}
                   role="listitem"
                   aria-current={tier.level === result.urgency ? 'step' : undefined}
-                  className={`rounded px-1.5 py-0.5 text-center text-[11px] font-semibold truncate border ${
+                  className={`rounded px-1.5 py-0.5 text-center text-[11px] font-semibold border ${
                     tier.level === result.urgency ? tier.activeSegment : tier.inactiveSegment
                   }`}
                 >

@@ -3,7 +3,9 @@ import {
   AlertTriangle,
   ChevronDown,
   HeartPulse,
+  Info,
   Languages,
+  LogIn,
   LogOut,
   Menu,
   PhoneCall,
@@ -93,6 +95,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     t,
     activePage,
     setActivePage,
+    openLoginForRole,
     triageAssessment,
     currentUser,
     logout,
@@ -200,8 +203,22 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       lang={lang}
       className={`min-h-screen flex flex-col overflow-x-clip bg-[#F4F7F9] text-[#0F2942] ${lang === 'bn' ? 'font-bn' : ''}`}
     >
-      {/* Single 64px Role-Aware Sticky Header */}
       <header className="no-print sticky top-0 z-40 bg-white border-b border-slate-200">
+        <div
+          role="note"
+          aria-label={t('Round 1 Static UI Prototype Notice', 'রাউন্ড ১ স্ট্যাটিক ইউআই প্রোটোটাইপ নির্দেশিকা')}
+          className="bg-[#EBF5F6] border-b border-teal-200/80 text-[#0B5E6B]"
+        >
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-1.5 flex items-center justify-between gap-2 text-[11px] sm:text-xs font-medium">
+            <div className="flex items-center gap-1.5">
+              <Info className="w-3.5 h-3.5 shrink-0" />
+              <span>{t('Round 1 Static UI Prototype — Simulated Data', 'রাউন্ড ১ স্ট্যাটিক ইউআই প্রোটোটাইপ — সিমুলেটেড ডেটা')}</span>
+            </div>
+            <span className="hidden md:inline-flex items-center rounded bg-white/80 border border-teal-200 px-2 py-0.5 text-[11px] font-semibold shrink-0">
+              {t('Zero Login Wall · Patient Demo', 'লগইন ছাড়াই রোগী ডেমো')}
+            </span>
+          </div>
+        </div>
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           {/* Brand */}
           <button
@@ -334,6 +351,17 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               <Languages className="w-3.5 h-3.5 text-[#0B5E6B] shrink-0" />
               <span>{lang === 'en' ? 'EN / বাংলা' : 'বাংলা / EN'}</span>
             </button>
+
+            {!isLoginPage && !currentUser && (
+              <button
+                type="button"
+                onClick={() => openLoginForRole('agent')}
+                className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0F2942] hover:border-[#0B5E6B] hover:text-[#0B5E6B] transition-colors focus:outline-none focus:ring-2 focus:ring-[#0B5E6B]/30 whitespace-nowrap"
+              >
+                <LogIn className="w-3.5 h-3.5 text-[#0B5E6B] shrink-0" />
+                <span className="hidden sm:inline">{t('Sign In', 'সাইন ইন')}</span>
+              </button>
+            )}
 
             {!isLoginPage && currentUser && (
               <button

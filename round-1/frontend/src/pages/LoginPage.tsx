@@ -148,14 +148,14 @@ const LoginPage: React.FC = () => {
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleSelectRole(role)}
-                className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 rounded-md px-2 py-2 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-[#0B5E6B]/30 ${
+                className={`flex flex-col items-center justify-center gap-1 rounded-md px-1 py-2 text-center text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-[#0B5E6B]/30 ${
                   active
                     ? 'bg-white text-[#0B5E6B] shadow-card border border-slate-200/80'
                     : 'text-[#526C82] hover:text-[#0F2942] hover:bg-white/60 border border-transparent'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">{t(labelEn, labelBn)}</span>
+                <span>{t(labelEn, labelBn)}</span>
               </button>
             );
           })}

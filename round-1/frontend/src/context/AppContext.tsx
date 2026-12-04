@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   DEMO_ACCOUNTS,
   INITIAL_ACCESS_AUDIT_LOG,
@@ -150,9 +150,59 @@ const NEXT_STOCK_CYCLE: Record<MedicineStockStatus, MedicineStockStatus> = {
   'Out of Stock': 'In Stock',
 };
 
+const PAGE_TO_PATH: Record<PageId, string> = {
+  landing: '/',
+  login: '/login',
+  agent: '/agent',
+  'doctor-portal': '/doctor',
+  'hospital-portal': '/hospital',
+  'pharmacy-portal': '/pharmacy',
+  'patient-db': '/patient-db',
+  triage: '/triage',
+  voice: '/voice',
+  guidance: '/guidance',
+  pathway: '/pathway',
+  emergency: '/emergency',
+  medicines: '/medicines',
+  provider: '/provider',
+  surveillance: '/surveillance',
+};
+
+const PATH_TO_PAGE: Record<string, PageId> = {
+  '/': 'landing',
+  '/login': 'login',
+  '/agent': 'agent',
+  '/doctor': 'doctor-portal',
+  '/doctor-portal': 'doctor-portal',
+  '/hospital': 'hospital-portal',
+  '/hospital-portal': 'hospital-portal',
+  '/pharmacy': 'pharmacy-portal',
+  '/pharmacy-portal': 'pharmacy-portal',
+  '/patient-db': 'patient-db',
+  '/triage': 'triage',
+  '/voice': 'voice',
+  '/guidance': 'guidance',
+  '/pathway': 'pathway',
+  '/emergency': 'emergency',
+  '/medicines': 'medicines',
+  '/provider': 'provider',
+  '/surveillance': 'surveillance',
+};
+
+const resolvePageFromLocation = (): PageId => {
+  if (typeof window === 'undefined') return 'landing';
+  const rawPath = window.location.pathname.replace(/\/+$/, '') || '/';
+  if (PATH_TO_PAGE[rawPath]) return PATH_TO_PAGE[rawPath];
+  const rawHash = window.location.hash.replace(/^#/, '').replace(/\/+$/, '');
+  if (rawHash && PATH_TO_PAGE[rawHash.startsWith('/') ? rawHash : `/${rawHash}`]) {
+    return PATH_TO_PAGE[rawHash.startsWith('/') ? rawHash : `/${rawHash}`];
+  }
+  return 'landing';
+};
+
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [lang, setLang] = useState<Language>('en');
-  const [activePage, setActivePageState] = useState<PageId>('landing');
+  const [activePage, setActivePageState] = useState<PageId>(resolvePageFromLocation);
 
   const [currentUser, setCurrentUser] = useState<DemoAccount | null>(null);
   const [loginPreferredRole, setLoginPreferredRole] = useState<UserRole>('patient');
@@ -189,8 +239,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const setActivePage = useCallback((page: PageId) => {
     setActivePageState(page);
     if (typeof window !== 'undefined') {
+      const targetPath = PAGE_TO_PATH[page] ?? '/';
+      if (window.location.pathname !== targetPath) {
+        try {
+          window.history.pushState({ page }, '', targetPath);
+        } catch {
+          // Ignore pushState restrictions on file:// origins
+        }
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onPopState = () => {
+      setActivePageState(resolvePageFromLocation());
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
   const openLoginForRole = useCallback(
