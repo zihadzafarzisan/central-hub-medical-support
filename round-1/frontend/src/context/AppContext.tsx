@@ -370,7 +370,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           : `Requested ${input.scope.replace(/_/g, ' ')} consent (OTP #${otpCode} awaiting patient approval; records remain locked).`,
         actionBn: isApproved
           ? `রোগী সরাসরি সম্মতি অনুমোদন করেছেন (ওটিপি #${otpCode})।`
-          : `সম্মতির অনুরোধ পাঠানো হয়েছে (ওটিপি #${otpCode} — অনুমোদনের আগ পর্যন্ত তথ্য লক থাকবে)।`,
+          : `সম্মতির অনুরোধ পাঠানো হয়েছে (ওটিপি #${otpCode}: অনুমোদনের আগ পর্যন্ত তথ্য লক থাকবে)।`,
         outcome: isApproved ? 'Granted' : 'Denied — Consent Required',
         scopeUsed: isApproved ? input.scope : undefined,
       });
@@ -462,7 +462,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           return {
             ...p,
             participatingProvidersVisited: providers,
-            referralSummary: `${input.toProvider} — ${input.department} (${newReferral.status})`,
+            referralSummary: `${input.toProvider}: ${input.department} (${newReferral.status})`,
             referrals: [newReferral, ...p.referrals],
           };
         })
@@ -494,7 +494,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           if (p.id !== patientId) return p;
           return {
             ...p,
-            referralSummary: `${targetRef.toProvider} — ${targetRef.department} (${status})`,
+            referralSummary: `${targetRef.toProvider}: ${targetRef.department} (${status})`,
             referrals: p.referrals.map((r) => (r.id === referralId ? { ...r, status } : r)),
           };
         })

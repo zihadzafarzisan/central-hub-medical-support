@@ -1,351 +1,237 @@
-import React, { useState } from 'react';
-import {
-  Activity,
-  AlertTriangle,
-  Building2,
-  Compass,
-  Fingerprint,
-  HeartPulse,
-  Home,
-  Languages,
-  Menu,
-  Mic,
-  PhoneCall,
-  Pill,
-  RefreshCw,
-  ShieldAlert,
-  ShieldCheck,
-  Stethoscope,
-  UserCheck,
-  X,
-} from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { AlertTriangle, ChevronDown, HeartPulse, Languages, Menu, PhoneCall, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { PageId } from '../types/healthcare';
+import { PageId, TriageUrgencyLevel } from '../types/healthcare';
 
 interface NavItem {
   id: PageId;
-  labelEn: string;
-  labelBn: string;
-  compactEn: string;
-  compactBn: string;
-  icon: React.ComponentType<{ className?: string }>;
+  en: string;
+  bn: string;
 }
 
-const NAV_ITEMS: NavItem[] = [
-  {
-    id: 'landing',
-    labelEn: 'Home',
-    labelBn: 'হোম',
-    compactEn: 'Home',
-    compactBn: 'হোম',
-    icon: Home,
-  },
-  {
-    id: 'agent',
-    labelEn: 'Agent Portal',
-    labelBn: 'এজেন্ট পোর্টাল',
-    compactEn: 'Agent',
-    compactBn: 'এজেন্ট',
-    icon: UserCheck,
-  },
-  {
-    id: 'patient-db',
-    labelEn: 'Shastho ID Registry',
-    labelBn: 'স্বাস্থ্য আইডি ডাটাবেজ',
-    compactEn: 'Shastho ID',
-    compactBn: 'স্বাস্থ্য আইডি',
-    icon: Fingerprint,
-  },
-  {
-    id: 'triage',
-    labelEn: 'Health Risk Triage',
-    labelBn: 'হেলথ রিস্ক ট্রায়াজ',
-    compactEn: 'Triage',
-    compactBn: 'ট্রায়াজ',
-    icon: Stethoscope,
-  },
-  {
-    id: 'voice',
-    labelEn: 'Regional Voice AI',
-    labelBn: 'আঞ্চলিক ভয়েস এআই',
-    compactEn: 'Voice AI',
-    compactBn: 'ভয়েস',
-    icon: Mic,
-  },
-  {
-    id: 'guidance',
-    labelEn: 'Healthcare Guidance Engine',
-    labelBn: 'স্বাস্থ্যসেবা গাইডেন্স ইঞ্জিন',
-    compactEn: 'Guide',
-    compactBn: 'গাইড',
-    icon: Building2,
-  },
-  {
-    id: 'pathway',
-    labelEn: 'Care Pathway',
-    labelBn: 'সাশ্রয়ী পথ',
-    compactEn: 'Pathway',
-    compactBn: 'সেবা পথ',
-    icon: Compass,
-  },
-  {
-    id: 'emergency',
-    labelEn: 'Emergency Hub',
-    labelBn: 'জরুরি সেবা',
-    compactEn: 'Emergency',
-    compactBn: 'জরুরি',
-    icon: ShieldAlert,
-  },
-  {
-    id: 'medicines',
-    labelEn: 'Medicines & Labs',
-    labelBn: 'ওষুধ ও টেস্ট',
-    compactEn: 'Medicines',
-    compactBn: 'ওষুধ',
-    icon: Pill,
-  },
-  {
-    id: 'provider',
-    labelEn: 'Provider Sync',
-    labelBn: 'প্রোভাইডার আপডেট',
-    compactEn: 'Provider',
-    compactBn: 'প্রোভাইডার',
-    icon: RefreshCw,
-  },
-  {
-    id: 'surveillance',
-    labelEn: 'Surveillance',
-    labelBn: 'রোগ পর্যবেক্ষণ',
-    compactEn: 'Surveillance',
-    compactBn: 'পর্যবেক্ষণ',
-    icon: Activity,
-  },
+const TRIAGE_DOT: Record<TriageUrgencyLevel, string> = {
+  emergency: 'bg-red-700',
+  urgent: 'bg-amber-600',
+  soon: 'bg-amber-500',
+  routine: 'bg-emerald-700',
+  unable_to_assess: 'bg-slate-400',
+};
+
+const MORE_PATIENT: NavItem[] = [
+  { id: 'guidance', en: 'Hospital Guide', bn: 'হাসপাতাল গাইড' },
+  { id: 'pathway', en: 'Care Plan', bn: 'চিকিৎসা পরিকল্পনা' },
+  { id: 'voice', en: 'Voice Assistant', bn: 'ভয়েস সহকারী' },
+];
+
+const MORE_STAFF: NavItem[] = [
+  { id: 'agent', en: 'Community Agent', bn: 'কমিউনিটি এজেন্ট' },
+  { id: 'provider', en: 'Provider Sync', bn: 'প্রোভাইডার সিঙ্ক' },
+  { id: 'surveillance', en: 'Disease Surveillance', bn: 'রোগ পর্যবেক্ষণ' },
+];
+
+const MORE_IDS = new Set<PageId>([...MORE_PATIENT, ...MORE_STAFF].map((i) => i.id));
+
+const MOBILE_PATIENTS: NavItem[] = [
+  { id: 'landing', en: 'Home', bn: 'হোম' },
+  { id: 'triage', en: 'Check Symptoms', bn: 'লক্ষণ যাচাই' },
+  { id: 'guidance', en: 'Hospital Guide', bn: 'হাসপাতাল গাইড' },
+  { id: 'medicines', en: 'Medicines', bn: 'ওষুধ ও ল্যাব' },
+  { id: 'patient-db', en: 'Shastho ID', bn: 'স্বাস্থ্য আইডি' },
+  { id: 'pathway', en: 'Care Plan', bn: 'চিকিৎসা পরিকল্পনা' },
+  { id: 'voice', en: 'Voice Assistant', bn: 'ভয়েস সহকারী' },
+  { id: 'emergency', en: 'Emergency 999', bn: 'জরুরি ৯৯৯' },
 ];
 
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { lang, toggleLang, t, activePage, setActivePage, triageAssessment } = useApp();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const moreRef = useRef<HTMLDivElement | null>(null);
 
-  const triageDotColor =
-    triageAssessment?.urgency === 'emergency'
-      ? 'bg-red-500'
-      : triageAssessment?.urgency === 'urgent'
-        ? 'bg-orange-500'
-        : triageAssessment?.urgency === 'soon'
-          ? 'bg-amber-400'
-          : triageAssessment?.urgency === 'routine'
-            ? 'bg-teal-400'
-            : triageAssessment?.urgency === 'unable_to_assess'
-              ? 'bg-slate-400'
-              : null;
+  const triageDot = triageAssessment ? TRIAGE_DOT[triageAssessment.urgency] : null;
 
-  const handleNav = (id: PageId) => {
+  useEffect(() => {
+    const onMouseDown = (e: MouseEvent) => {
+      if (moreRef.current && !moreRef.current.contains(e.target as Node)) setMoreOpen(false);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMoreOpen(false);
+        setMobileOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onMouseDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onMouseDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
+
+  const navigate = (id: PageId) => {
     setActivePage(id);
-    setMobileMenuOpen(false);
+    setMoreOpen(false);
+    setMobileOpen(false);
   };
 
-  return (
-    <div
-      lang={lang}
-      className={`min-h-screen flex flex-col overflow-x-clip bg-slate-50 text-slate-900 ${
-        lang === 'bn' ? 'font-bn' : ''
-      }`}
-    >
-      {/* Persistent Round 1 Compliance & Simulated Data Banner */}
-      <div className="no-print bg-slate-900 text-slate-100 text-xs border-b border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex h-2 w-2 rounded-full bg-amber-400 shrink-0" />
-            <span className="font-medium tracking-tight">
-              {t(
-                'Round 1 Static UI Prototype — Simulated Bangladesh Data (No Backend/AI Code)',
-                'রাউন্ড ১ স্ট্যাটিক ইউআই প্রোটোটাইপ — সিমুলেটেড বাংলাদেশ ডেটা (কোনো ব্যাকএন্ড/এআই কোড নেই)'
-              )}
-            </span>
-          </div>
-          <div className="hidden md:flex items-center gap-3 text-slate-300">
-            <span className="inline-flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-teal-400" />
-              {t('Aethermind 2026 • SDG 3.8 & 3.d', 'আথারমাইন্ড ২০২৬ • এসডিজি ৩.৮ ও ৩.ডি')}
-            </span>
-          </div>
-        </div>
-      </div>
+  const navClass = (active: boolean) =>
+    `inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-sm transition-colors whitespace-nowrap ${
+      active
+        ? 'bg-[#EBF5F6] text-[#0B5E6B] font-semibold'
+        : 'text-[#334E68] hover:text-[#0F2942] hover:bg-slate-100 font-medium'
+    }`;
 
-      {/* Main Sticky Navigation Bar */}
-      <header className="no-print sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 xl:px-3 2xl:px-6">
-          <div className="flex items-center justify-between h-16 gap-1.5">
-            {/* Brand Logo */}
-            <button
-              type="button"
-              onClick={() => handleNav('landing')}
-              className="flex items-center gap-1.5 text-left group focus:outline-none shrink-0"
-              aria-label="ShasthoSetu Home"
-            >
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-700 to-emerald-600 text-white flex items-center justify-center shadow-sm group-hover:shadow-md transition shrink-0">
-                <HeartPulse className="w-4 h-4" />
-              </div>
-              <div className="leading-tight">
-                <div className="text-sm font-extrabold tracking-tight text-slate-900 whitespace-nowrap">
-                  {t('ShasthoSetu', 'স্বাস্থ্যসেতু')}
-                </div>
-                <div className="text-[11px] font-medium text-teal-700 hidden 2xl:block whitespace-nowrap">
-                  {t('Healthcare Within Everyone’s Reach', 'সবার নাগালে স্বাস্থ্যসেবা')}
-                </div>
-              </div>
+  const menuItemClass = (active: boolean) =>
+    `w-full px-3.5 py-2 text-left text-sm transition-colors ${
+      active ? 'bg-[#EBF5F6] text-[#0B5E6B] font-semibold' : 'text-[#0F2942] hover:bg-slate-50 font-medium'
+    }`;
+
+  return (
+    <div lang={lang} className={`min-h-screen flex flex-col overflow-x-clip bg-[#F4F7F9] text-[#0F2942] ${lang === 'bn' ? 'font-bn' : ''}`}>
+      {/* Single 64px Sticky Header */}
+      <header className="no-print sticky top-0 z-40 bg-white border-b border-slate-200">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => navigate('landing')}
+            className="flex items-center gap-2.5 text-left rounded-md focus:outline-none focus:ring-2 focus:ring-[#0B5E6B]/30 shrink-0"
+            aria-label="ShasthoSetu Home"
+          >
+            <div className="w-8 h-8 rounded-md bg-[#0B5E6B] text-white flex items-center justify-center shrink-0">
+              <HeartPulse className="w-4 h-4" />
+            </div>
+            <span className="font-serif text-lg font-bold tracking-tight text-[#0F2942] whitespace-nowrap">
+              {t('ShasthoSetu', 'স্বাস্থ্যসেতু')}
+            </span>
+          </button>
+
+          {/* Desktop 5-Item Nav */}
+          <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-1">
+            <button type="button" onClick={() => navigate('landing')} className={navClass(activePage === 'landing')}>
+              {t('Home', 'হোম')}
+            </button>
+            <button type="button" onClick={() => navigate('triage')} className={navClass(activePage === 'triage')}>
+              <span>{t('Check Symptoms', 'লক্ষণ যাচাই')}</span>
+              {triageDot && <span className={`inline-block w-2 h-2 rounded-full shrink-0 ${triageDot}`} title={t('Active triage status', 'সক্রিয় লক্ষণ যাচাই স্থিতি')} />}
+            </button>
+            <button type="button" onClick={() => navigate('medicines')} className={navClass(activePage === 'medicines')}>
+              {t('Medicines', 'ওষুধ')}
+            </button>
+            <button type="button" onClick={() => navigate('patient-db')} className={navClass(activePage === 'patient-db')}>
+              {t('Shastho ID', 'স্বাস্থ্য আইডি')}
             </button>
 
-            {/* Desktop Nav (11 items — compact spacing for zero overflow at 1280px & 1440px EN/BN) */}
-            <nav
-              aria-label="Primary Navigation"
-              className="hidden xl:flex items-center gap-0.5 bg-slate-100/80 p-1 rounded-xl border border-slate-200/70 min-w-0"
-            >
-              {NAV_ITEMS.map((item) => {
-                const Icon = item.icon;
-                const isActive = activePage === item.id;
-                const isEmergencyItem = item.id === 'emergency';
-                const showTriageDot = item.id === 'triage' && triageDotColor;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => handleNav(item.id)}
-                    title={t(item.labelEn, item.labelBn)}
-                    className={`inline-flex items-center gap-1 px-1.5 2xl:px-2 py-1.5 rounded-lg text-[11px] 2xl:text-xs font-semibold transition-all whitespace-nowrap ${
-                      isActive
-                        ? isEmergencyItem
-                          ? 'bg-red-600 text-white shadow-sm'
-                          : 'bg-teal-700 text-white shadow-sm'
-                        : isEmergencyItem
-                          ? 'text-red-700 hover:bg-red-50'
-                          : 'text-slate-700 hover:bg-white hover:text-teal-800'
-                    }`}
-                  >
-                    <Icon className="w-3 h-3 2xl:w-3.5 2xl:h-3.5 shrink-0" />
-                    <span>{t(item.compactEn, item.compactBn)}</span>
-                    {showTriageDot && (
-                      <span
-                        className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${triageDotColor}`}
-                        aria-hidden="true"
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </nav>
-
-            {/* Right Utility Actions: Language Toggle + Emergency 999 + Mobile Drawer Trigger */}
-            <div className="flex items-center gap-1 shrink-0">
+            <div ref={moreRef} className="relative">
               <button
                 type="button"
-                onClick={toggleLang}
-                className="inline-flex items-center gap-1 px-2 py-1.5 rounded-xl border border-slate-300 bg-white text-[11px] font-bold text-slate-800 hover:border-teal-500 hover:text-teal-800 transition shadow-sm whitespace-nowrap"
-                title="Switch Language (English / Bangla)"
+                onClick={() => setMoreOpen((open) => !open)}
+                aria-expanded={moreOpen}
+                aria-haspopup="menu"
+                className={navClass(MORE_IDS.has(activePage) || moreOpen)}
               >
-                <Languages className="w-3.5 h-3.5 text-teal-700 shrink-0" />
-                <span>{lang === 'en' ? 'EN / বাংলা' : 'বাংলা / EN'}</span>
+                <span>{t('More', 'আরও')}</span>
+                <ChevronDown className={`w-4 h-4 transition-transform duration-150 ${moreOpen ? 'rotate-180' : ''}`} />
               </button>
-
-              <button
-                type="button"
-                onClick={() => handleNav('emergency')}
-                className="inline-flex items-center gap-1 px-2 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold shadow-sm transition focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1 whitespace-nowrap"
-              >
-                <PhoneCall className="w-3.5 h-3.5 animate-pulse shrink-0" />
-                <span className="hidden sm:inline">{t('Emergency / 999', 'জরুরি / ৯৯৯')}</span>
-                <span className="sm:hidden">999</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen((open) => !open)}
-                className="xl:hidden inline-flex items-center justify-center p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 transition"
-                aria-label="Toggle Menu"
-                aria-expanded={mobileMenuOpen}
-              >
-                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-              </button>
+              {moreOpen && (
+                <div role="menu" className="absolute right-0 top-full mt-1.5 w-56 rounded-lg bg-white border border-slate-200 shadow-elevated py-1.5 z-50">
+                  {MORE_PATIENT.map((item) => (
+                    <button key={item.id} type="button" role="menuitem" onClick={() => navigate(item.id)} className={menuItemClass(activePage === item.id)}>
+                      {t(item.en, item.bn)}
+                    </button>
+                  ))}
+                  <div className="my-1.5 border-t border-slate-100" />
+                  {MORE_STAFF.map((item) => (
+                    <button key={item.id} type="button" role="menuitem" onClick={() => navigate(item.id)} className={menuItemClass(activePage === item.id)}>
+                      {t(item.en, item.bn)}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
+          </nav>
+
+          {/* Right Controls */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={toggleLang}
+              className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0F2942] hover:border-[#0B5E6B] hover:text-[#0B5E6B] transition-colors focus:outline-none focus:ring-2 focus:ring-[#0B5E6B]/30 whitespace-nowrap"
+              title="Switch Language (English / Bangla)"
+            >
+              <Languages className="w-3.5 h-3.5 text-[#0B5E6B] shrink-0" />
+              <span>{lang === 'en' ? 'EN / বাংলা' : 'বাংলা / EN'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('emergency')}
+              className={`inline-flex items-center gap-1.5 rounded-md bg-[#B91C1C] hover:bg-[#991B1B] px-3 py-1.5 text-xs sm:text-sm font-semibold text-white transition-colors focus:outline-none focus:ring-2 focus:ring-[#B91C1C] focus:ring-offset-1 whitespace-nowrap ${
+                activePage === 'emergency' ? 'ring-2 ring-[#B91C1C]/35 ring-offset-1' : ''
+              }`}
+            >
+              <PhoneCall className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">{t('Emergency 999', 'জরুরি ৯৯৯')}</span>
+              <span className="sm:hidden">999</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileOpen((open) => !open)}
+              className="lg:hidden inline-flex items-center justify-center p-2 rounded-md border border-slate-300 bg-white text-[#0F2942] hover:bg-slate-50 transition-colors"
+              aria-label="Toggle Menu"
+              aria-expanded={mobileOpen}
+            >
+              {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
           </div>
         </div>
 
-        {/* Tablet / Mobile Navigation Drawer */}
-        {mobileMenuOpen && (
-          <div className="xl:hidden border-t border-slate-200 bg-white shadow-lg">
-            <div className="max-w-7xl mx-auto px-4 py-3 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-              {NAV_ITEMS.map((item) => {
-                const Icon = item.icon;
-                const isActive = activePage === item.id;
-                const isEmergencyItem = item.id === 'emergency';
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => handleNav(item.id)}
-                    className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-left transition ${
-                      isActive
-                        ? isEmergencyItem
-                          ? 'bg-red-600 text-white'
-                          : 'bg-teal-700 text-white'
-                        : isEmergencyItem
-                          ? 'bg-red-50 text-red-700 hover:bg-red-100'
-                          : 'text-slate-700 hover:bg-slate-100'
-                    }`}
-                  >
-                    <Icon className="w-4 h-4 shrink-0" />
-                    <span>{t(item.labelEn, item.labelBn)}</span>
-                  </button>
-                );
-              })}
+        {/* 2-Group Mobile Drawer (All 11 Views) */}
+        {mobileOpen && (
+          <div className="lg:hidden border-t border-slate-200 bg-white">
+            <div className="max-w-6xl mx-auto px-4 py-4 space-y-4 max-h-[80vh] overflow-y-auto">
+              {[
+                { label: t('Patients', 'রোগী ও পরিবার'), items: MOBILE_PATIENTS },
+                { label: t('Agents & Staff', 'এজেন্ট ও কর্মী'), items: MORE_STAFF },
+              ].map((group, idx) => (
+                <div key={group.label} className={idx > 0 ? 'space-y-1 pt-3 border-t border-slate-100' : 'space-y-1'}>
+                  <div className="px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-[#526C82]">{group.label}</div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
+                    {group.items.map((item) => {
+                      const active = activePage === item.id;
+                      const isEmerg = item.id === 'emergency';
+                      const cls = active
+                        ? isEmerg ? 'bg-[#B91C1C] text-white font-semibold' : 'bg-[#0B5E6B] text-white font-semibold'
+                        : isEmerg ? 'text-[#B91C1C] bg-red-50/70 hover:bg-red-50 font-semibold' : 'text-[#0F2942] hover:bg-slate-100 font-medium';
+                      return (
+                        <button key={item.id} type="button" onClick={() => navigate(item.id)} className={`flex items-center justify-between px-3 py-2.5 rounded-md text-sm text-left transition-colors ${cls}`}>
+                          <span>{t(item.en, item.bn)}</span>
+                          {item.id === 'triage' && triageDot && <span className={`inline-block w-2 h-2 rounded-full ${triageDot}`} aria-hidden="true" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}
       </header>
 
-      {/* Main Page Content */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        {children}
-      </main>
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">{children}</main>
 
-      {/* Footer with Clinical Guardrail & UN SDG Badges */}
+      {/* Compact Footer */}
       <footer className="no-print mt-auto bg-white border-t border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
-          <div className="rounded-xl bg-amber-50/90 border border-amber-200 p-3.5 flex items-start gap-3">
-            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-            <p className="text-xs sm:text-sm text-amber-950 leading-relaxed">
-              <strong className="font-semibold">
-                {t('Clinical & Ethics Guardrail: ', 'চিকিৎসা ও নৈতিক সুরক্ষা নির্দেশিকা: ')}
-              </strong>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4">
+          <div className="clinical-notice-warn flex items-start gap-2.5 py-2.5">
+            <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+            <p className="text-xs sm:text-sm text-amber-950 leading-snug">
+              <strong className="font-semibold">{t('Medical Disclaimer: ', 'চিকিৎসা নির্দেশিকা: ')}</strong>
               {t(
-                'ShasthoSetu and its Community Healthcare Agents facilitate healthcare navigation, transparent cost comparison, and service coordination only. This platform does NOT diagnose medical conditions, prescribe medicines, or replace licensed doctors. In life-threatening emergencies, call 999 or proceed immediately to the nearest emergency department.',
-                'স্বাস্থ্যসেতু এবং এর কমিউনিটি হেলথকেয়ার এজেন্টরা শুধুমাত্র স্বাস্থ্যসেবা সমন্বয়, খরচ তুলনা এবং তথ্য সংযোগে সহায়তা করে। এই প্ল্যাটফর্ম কোনো রোগ নির্ণয় করে না, ওষুধ প্রেসক্রাইব করে না এবং নিবন্ধিত চিকিৎসকের বিকল্প নয়। প্রাণঘাতী জরুরি অবস্থায় ৯৯৯-এ কল করুন অথবা নিকটস্থ হাসপাতালের জরুরি বিভাগে যান।'
+                'ShasthoSetu and its community agents assist with care navigation only — this platform does not diagnose, prescribe, or replace licensed doctors. In emergencies, call ',
+                'স্বাস্থ্যসেতু ও এর কমিউনিটি এজেন্টরা শুধু সেবা সমন্বয়ে সহায়তা করে — এটি রোগ নির্ণয়, প্রেসক্রিপশন বা চিকিৎসকের বিকল্প নয়। জরুরি অবস্থায় কল করুন '
               )}
+              <a href="tel:999" className="font-semibold text-[#B91C1C] hover:underline tabular-nums">{t('999', '৯৯৯')}</a>
+              {t(' or go to the nearest emergency room.', ' অথবা নিকটস্থ জরুরি বিভাগে যান।')}
             </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-1 text-xs text-slate-600">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-bold text-slate-900">
-                {t('ShasthoSetu', 'স্বাস্থ্যসেতু')}
-              </span>
-              <span>•</span>
-              <span>
-                {t(
-                  'No smartphone required. No community left behind.',
-                  'স্মার্টফোন বাধ্যতামূলক নয়। কোনো জনগোষ্ঠী পিছিয়ে থাকবে না।'
-                )}
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 font-semibold text-emerald-800">
-                SDG 3.8 • {t('Universal Health Coverage', 'সর্বজনীন স্বাস্থ্য সুরক্ষা')}
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-200 px-2.5 py-1 font-semibold text-teal-800">
-                SDG 3.d • {t('Early Warning & Risk Reduction', 'রোগ পূর্বাভাস ও ঝুঁকি হ্রাস')}
-              </span>
-            </div>
           </div>
         </div>
       </footer>

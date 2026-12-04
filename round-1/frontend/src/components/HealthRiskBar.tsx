@@ -4,11 +4,11 @@ import {
   AlertTriangle,
   Ambulance as AmbulanceIcon,
   BedDouble,
+  Building2,
   CheckCircle2,
   Clock,
   HelpCircle,
   PhoneCall,
-  ShieldCheck,
   Stethoscope,
   X,
 } from 'lucide-react';
@@ -29,12 +29,11 @@ interface TierMeta {
   shortBn: string;
   subEn: string;
   subBn: string;
-  activeBg: string;
-  activeBorder: string;
+  activeSegment: string;
+  inactiveSegment: string;
   activeText: string;
-  inactiveBg: string;
   badgeClasses: string;
-  bannerClasses: string;
+  accentBorder: string;
   icon: React.ComponentType<{ className?: string }>;
 }
 
@@ -43,70 +42,65 @@ const TIERS: TierMeta[] = [
     level: 'emergency',
     shortEn: 'Emergency',
     shortBn: 'জরুরি',
-    subEn: 'Immediate / 999',
+    subEn: 'Now / 999',
     subBn: 'এখনই / ৯৯৯',
-    activeBg: 'bg-red-600 text-white shadow-md ring-2 ring-red-600 ring-offset-2',
-    activeBorder: 'border-red-700',
-    activeText: 'text-red-700',
-    inactiveBg: 'bg-red-50/70 text-red-900/60 border-red-200/70',
-    badgeClasses: 'bg-red-100 text-red-800 border-red-300',
-    bannerClasses: 'bg-red-50/90 border-red-300',
+    activeSegment: 'bg-[#B91C1C] text-white border-[#991B1B]',
+    inactiveSegment: 'bg-red-50/50 text-red-900/70 border-red-200',
+    activeText: 'text-[#B91C1C]',
+    badgeClasses: 'bg-red-50 text-red-800 border-red-300',
+    accentBorder: 'border-l-[#B91C1C]',
     icon: AlertOctagon,
   },
   {
     level: 'urgent',
     shortEn: 'Urgent',
     shortBn: 'আর্জেন্ট',
-    subEn: 'Same-Day Care',
-    subBn: 'আজই চিকিৎসা',
-    activeBg: 'bg-orange-600 text-white shadow-md ring-2 ring-orange-500 ring-offset-2',
-    activeBorder: 'border-orange-700',
-    activeText: 'text-orange-700',
-    inactiveBg: 'bg-orange-50/70 text-orange-900/60 border-orange-200/70',
-    badgeClasses: 'bg-orange-100 text-orange-800 border-orange-300',
-    bannerClasses: 'bg-orange-50/90 border-orange-300',
+    subEn: 'Same day',
+    subBn: 'আজই',
+    activeSegment: 'bg-orange-700 text-white border-orange-800',
+    inactiveSegment: 'bg-orange-50/50 text-orange-900/70 border-orange-200',
+    activeText: 'text-orange-800',
+    badgeClasses: 'bg-orange-50 text-orange-800 border-orange-300',
+    accentBorder: 'border-l-orange-700',
     icon: AlertTriangle,
   },
   {
     level: 'soon',
     shortEn: 'Soon',
     shortBn: 'শীঘ্রই',
-    subEn: 'Within 24–48 hrs',
+    subEn: '24–48 hrs',
     subBn: '২৪–৪৮ ঘণ্টায়',
-    activeBg: 'bg-amber-500 text-slate-950 shadow-md ring-2 ring-amber-500 ring-offset-2',
-    activeBorder: 'border-amber-600',
+    activeSegment: 'bg-amber-700 text-white border-amber-800',
+    inactiveSegment: 'bg-amber-50/50 text-amber-900/70 border-amber-200',
     activeText: 'text-amber-800',
-    inactiveBg: 'bg-amber-50/70 text-amber-900/60 border-amber-200/70',
-    badgeClasses: 'bg-amber-100 text-amber-900 border-amber-300',
-    bannerClasses: 'bg-amber-50/90 border-amber-300',
+    badgeClasses: 'bg-amber-50 text-amber-900 border-amber-300',
+    accentBorder: 'border-l-amber-600',
     icon: Clock,
   },
   {
     level: 'routine',
     shortEn: 'Routine',
     shortBn: 'রুটিন',
-    subEn: 'Scheduled Care',
-    subBn: 'নিয়মিত পরামর্শ',
-    activeBg: 'bg-teal-700 text-white shadow-md ring-2 ring-teal-600 ring-offset-2',
-    activeBorder: 'border-teal-800',
-    activeText: 'text-teal-800',
-    inactiveBg: 'bg-teal-50/70 text-teal-900/60 border-teal-200/70',
-    badgeClasses: 'bg-teal-100 text-teal-800 border-teal-300',
-    bannerClasses: 'bg-teal-50/80 border-teal-300',
+    subEn: 'Scheduled',
+    subBn: 'নিয়মিত',
+    activeSegment: 'bg-[#0B5E6B] text-white border-[#084C57]',
+    inactiveSegment: 'bg-[#EBF5F6]/60 text-[#0B5E6B]/80 border-teal-200',
+    activeText: 'text-[#0B5E6B]',
+    badgeClasses: 'bg-[#EBF5F6] text-[#0B5E6B] border-teal-200',
+    accentBorder: 'border-l-[#0B5E6B]',
     icon: CheckCircle2,
   },
   {
     level: 'unable_to_assess',
     shortEn: 'Unable to Assess',
     shortBn: 'মূল্যায়ন অসম্ভব',
-    subEn: 'Insufficient Info',
-    subBn: 'অপর্যাপ্ত তথ্য',
-    activeBg: 'bg-slate-700 text-white shadow-md ring-2 ring-slate-600 ring-offset-2',
-    activeBorder: 'border-slate-800',
+    subEn: 'Need info',
+    subBn: 'তথ্য অসম্পূর্ণ',
+    activeSegment: 'bg-slate-700 text-white border-slate-800',
+    inactiveSegment: 'bg-slate-100/70 text-slate-600 border-slate-200',
     activeText: 'text-slate-700',
-    inactiveBg: 'bg-slate-100/80 text-slate-500 border-slate-200',
-    badgeClasses: 'bg-slate-200 text-slate-800 border-slate-300',
-    bannerClasses: 'bg-slate-100/90 border-slate-300',
+    badgeClasses: 'bg-slate-100 text-slate-800 border-slate-300',
+    accentBorder: 'border-l-slate-600',
     icon: HelpCircle,
   },
 ];
@@ -119,18 +113,11 @@ export const HealthRiskBar: React.FC<HealthRiskBarProps> = ({
   extraAction,
 }) => {
   const { t, setActivePage, clearTriageAssessment } = useApp();
-
-  const activeTier = result ? TIERS.find((tier) => tier.level === result.urgency) ?? TIERS[4] : null;
+  const activeTier = result ? TIERS.find((x) => x.level === result.urgency) ?? TIERS[4] : null;
 
   const handleAction = (action: 'emergency' | 'pathway' | 'triage' | 'clear') => {
-    if (onActionClick) {
-      onActionClick(action);
-      return;
-    }
-    if (action === 'clear') {
-      clearTriageAssessment();
-      return;
-    }
+    if (onActionClick) return onActionClick(action);
+    if (action === 'clear') return clearTriageAssessment();
     setActivePage(action);
   };
 
@@ -140,105 +127,67 @@ export const HealthRiskBar: React.FC<HealthRiskBarProps> = ({
     return (
       <div
         role="region"
-        aria-label={t('Active Health Risk Bar Triage Context', 'সক্রিয় হেলথ রিস্ক বার ট্রায়াজ সারাংশ')}
-        className={`rounded-2xl border p-4 shadow-sm ${activeTier.bannerClasses}`}
+        aria-label={t('Active Triage Urgency', 'সক্রিয় ট্রায়াজ জরুরিতা')}
+        className={`rounded-lg border border-slate-200 border-l-4 bg-white px-4 py-3 shadow-card ${activeTier.accentBorder}`}
       >
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex items-start gap-3 min-w-0">
-            <div
-              className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                result.urgency === 'emergency'
-                  ? 'bg-red-600 text-white'
-                  : result.urgency === 'urgent'
-                    ? 'bg-orange-600 text-white'
-                    : result.urgency === 'soon'
-                      ? 'bg-amber-500 text-slate-950'
-                      : result.urgency === 'routine'
-                        ? 'bg-teal-700 text-white'
-                        : 'bg-slate-700 text-white'
-              }`}
-            >
-              <ActiveIcon className="w-5 h-5" />
+          <div className="min-w-0 space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-xs font-bold ${activeTier.badgeClasses}`}>
+                <ActiveIcon className="w-3.5 h-3.5" />
+                {t(result.labelEn, result.labelBn)}
+              </span>
+              {result.input.patientName && (
+                <span className="text-xs font-semibold text-[#0F2942] tabular-nums">
+                  {result.input.patientName}
+                  {result.input.age !== undefined ? ` (${result.input.age}y)` : ''}
+                </span>
+              )}
+              {result.input.district && <span className="text-xs text-slate-500">· {result.input.district}</span>}
             </div>
 
-            <div className="min-w-0 space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                  {t('Health Risk Bar — Active Triage', 'হেলথ রিস্ক বার — সক্রিয় ট্রায়াজ')}
-                </span>
-                <span
-                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold ${activeTier.badgeClasses}`}
+            <div className="grid grid-cols-5 gap-1 max-w-md" role="list">
+              {TIERS.map((tier) => (
+                <div
+                  key={tier.level}
+                  role="listitem"
+                  aria-current={tier.level === result.urgency ? 'step' : undefined}
+                  className={`rounded px-1.5 py-0.5 text-center text-[11px] font-semibold truncate border ${
+                    tier.level === result.urgency ? tier.activeSegment : tier.inactiveSegment
+                  }`}
                 >
-                  {t(result.labelEn, result.labelBn)}
-                </span>
-                {result.input.patientName && (
-                  <span className="text-xs font-semibold text-slate-700">
-                    • {result.input.patientName}
-                    {result.input.age !== undefined ? ` (${result.input.age}y)` : ''}
-                  </span>
-                )}
-                {result.input.district && (
-                  <span className="text-xs text-slate-600">• {result.input.district}</span>
-                )}
-              </div>
-
-              {/* Compact 5-tier indicator bar */}
-              <div className="grid grid-cols-5 gap-1 pt-0.5 max-w-xl" role="list">
-                {TIERS.map((tier) => {
-                  const isSelected = tier.level === result.urgency;
-                  return (
-                    <div
-                      key={tier.level}
-                      role="listitem"
-                      aria-current={isSelected ? 'step' : undefined}
-                      className={`rounded-md px-1.5 py-1 text-center text-[10px] font-bold truncate border transition ${
-                        isSelected ? tier.activeBg : tier.inactiveBg
-                      }`}
-                    >
-                      {t(tier.shortEn, tier.shortBn)}
-                    </div>
-                  );
-                })}
-              </div>
-
-              <p className="text-xs text-slate-700 leading-relaxed pt-0.5">
-                <strong className="font-semibold">
-                  {t('Protocol guidance: ', 'প্রোটোকল নির্দেশনা: ')}
-                </strong>
-                {t(result.recommendedActionEn, result.recommendedActionBn)}
-              </p>
+                  {t(tier.shortEn, tier.shortBn)}
+                </div>
+              ))}
             </div>
+
+            <p className="text-xs text-slate-700 leading-snug">
+              {t(result.recommendedActionEn, result.recommendedActionBn)}
+            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             {extraAction}
             {showActions && result.urgency === 'emergency' && (
-              <a
-                href="tel:999"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 hover:bg-red-700 px-3 py-2 text-xs font-bold text-white shadow-sm transition"
-              >
+              <a href="tel:999" className="btn-emergency py-1.5 px-3 text-xs min-h-[36px]">
                 <PhoneCall className="w-3.5 h-3.5" />
                 {t('Call 999', '৯৯৯ কল')}
               </a>
             )}
             {showActions && (
-              <button
-                type="button"
-                onClick={() => handleAction('triage')}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition"
-              >
-                <Stethoscope className="w-3.5 h-3.5 text-teal-700" />
-                {t('Edit Triage', 'ট্রায়াজ সম্পাদনা')}
+              <button type="button" onClick={() => handleAction('triage')} className="btn-secondary py-1.5 px-3 text-xs min-h-[36px]">
+                <Stethoscope className="w-3.5 h-3.5 text-[#0B5E6B]" />
+                {t('Edit Triage', 'ট্রায়াজ বদলান')}
               </button>
             )}
             <button
               type="button"
               onClick={() => handleAction('clear')}
-              title={t('Clear active triage', 'সক্রিয় ট্রায়াজ মুছুন')}
-              aria-label={t('Clear active triage', 'সক্রিয় ট্রায়াজ মুছুন')}
-              className="inline-flex items-center justify-center rounded-xl border border-slate-300/80 bg-white/80 hover:bg-white p-2 text-slate-500 hover:text-slate-800 transition"
+              title={t('Clear active triage', 'ট্রায়াজ মুছুন')}
+              aria-label={t('Clear active triage', 'ট্রায়াজ মুছুন')}
+              className="inline-flex items-center justify-center rounded-md border border-slate-300 bg-white hover:bg-slate-50 p-1.5 min-h-[36px] min-w-[36px] text-slate-500 hover:text-slate-800"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -246,49 +195,29 @@ export const HealthRiskBar: React.FC<HealthRiskBarProps> = ({
     );
   }
 
-  // Full Health Risk Bar view
   return (
     <section
-      aria-label={t('Health Risk Bar Urgency Assessment', 'হেলথ রিস্ক বার জরুরিতা মূল্যায়ন')}
-      className={`rounded-2xl border p-5 sm:p-6 shadow-card transition-all ${
-        activeTier ? activeTier.bannerClasses : 'bg-white border-slate-200'
+      aria-label={t('Urgency Result', 'জরুরিতার ফলাফল')}
+      className={`rounded-lg border border-slate-200 bg-white p-5 shadow-card space-y-4 ${
+        activeTier ? `border-l-4 ${activeTier.accentBorder}` : ''
       }`}
     >
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-200/80">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-base sm:text-lg font-extrabold text-slate-900">
-              {t('Health Risk Bar — Structured Urgency Scale', 'হেলথ রিস্ক বার — ক্লিনিক্যাল জরুরিতার স্তর')}
-            </h2>
-            <span className="inline-flex items-center gap-1 rounded-full bg-white border border-slate-200 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
-              <ShieldCheck className="w-3.5 h-3.5 text-teal-700" />
-              {t('Category-Only • No Arbitrary Risk Score', 'শুধুমাত্র স্তরভিত্তিক • কোনো কাল্পনিক স্কোর নয়')}
-            </span>
-          </div>
-          <p className="text-xs text-slate-600 mt-1">
-            {t(
-              'Clinically structured urgency category — never an arbitrary risk score, preventing false reassurance.',
-              'ক্লিনিক্যাল প্রোটোকলভিত্তিক জরুরিতার স্তর — কখনোই অনুমাননির্ভর ঝুঁকি স্কোর নয়, যাতে ভুল আশ্বাস এড়ানো যায়।'
-            )}
-          </p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="font-serif text-lg font-bold text-[#0F2942]">{t('Urgency Level', 'জরুরিতার স্তর')}</h2>
+          <span className="rounded bg-slate-100 border border-slate-200 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+            {t('5 discrete tiers · No % score', '৫টি স্তর · কোনো % স্কোর নয়')}
+          </span>
         </div>
-        {result && (
-          <span
-            className={`inline-flex items-center gap-1.5 self-start sm:self-center rounded-full border px-3 py-1 text-xs font-extrabold ${activeTier?.badgeClasses}`}
-          >
-            {activeTier && <activeTier.icon className="w-3.5 h-3.5" />}
-            {t(result.labelEn, result.labelBn)}
+        {result && activeTier && (
+          <span className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1 text-xs font-bold ${activeTier.badgeClasses}`}>
+            <activeTier.icon className="w-3.5 h-3.5" />
+            {t(result.labelEn, result.labelBn)} · {t(result.timeframeEn, result.timeframeBn)}
           </span>
         )}
       </div>
 
-      {/* 5 Discrete Urgency Segments */}
-      <div
-        className="mt-4 grid grid-cols-1 sm:grid-cols-5 gap-2.5"
-        role="list"
-        aria-label={t('Five discrete triage urgency tiers', 'পাঁচটি পৃথক ট্রায়াজ স্তর')}
-      >
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2" role="list" aria-label={t('Five discrete triage urgency tiers', 'পাঁচটি পৃথক ট্রায়াজ স্তর')}>
         {TIERS.map((tier) => {
           const Icon = tier.icon;
           const isSelected = result?.urgency === tier.level;
@@ -297,148 +226,92 @@ export const HealthRiskBar: React.FC<HealthRiskBarProps> = ({
               key={tier.level}
               role="listitem"
               aria-current={isSelected ? 'step' : undefined}
-              className={`rounded-xl border px-3 py-3 flex sm:flex-col items-center sm:items-start justify-between sm:justify-center gap-2 transition-all ${
-                isSelected
-                  ? tier.activeBg
-                  : result
-                    ? `${tier.inactiveBg} opacity-75`
-                    : `${tier.inactiveBg} opacity-95`
+              className={`rounded-md border px-3 py-2.5 flex flex-col gap-0.5 transition-colors ${
+                isSelected ? `${tier.activeSegment} border-2` : result ? `${tier.inactiveSegment} opacity-60` : tier.inactiveSegment
               }`}
             >
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 <Icon className="w-4 h-4 shrink-0" />
-                <span className="text-xs sm:text-sm font-extrabold leading-tight">
-                  {t(tier.shortEn, tier.shortBn)}
-                </span>
+                <span className="text-xs sm:text-sm font-bold leading-tight">{t(tier.shortEn, tier.shortBn)}</span>
               </div>
-              <span
-                className={`text-[11px] font-medium leading-tight ${
-                  isSelected ? 'opacity-95' : 'opacity-80'
-                }`}
-              >
-                {t(tier.subEn, tier.subBn)}
-              </span>
+              <span className={`text-[11px] ${isSelected ? 'opacity-95' : 'opacity-75'}`}>{t(tier.subEn, tier.subBn)}</span>
             </div>
           );
         })}
       </div>
 
-      {/* Detailed Result Breakdown or Prompt */}
       {result && activeTier ? (
-        <div className="mt-5 space-y-4">
-          <div className="rounded-xl bg-white/95 border border-slate-200/90 p-4 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className={`text-sm sm:text-base font-extrabold ${activeTier.activeText}`}>
-                {t(result.labelEn, result.labelBn)} — {t(result.timeframeEn, result.timeframeBn)}
-              </div>
-              <span className="badge-simulated">{result.assessedAt}</span>
-            </div>
-
-            <p className="text-sm text-slate-700 leading-relaxed">
-              {t(result.protocolRationaleEn, result.protocolRationaleBn)}
+        <div className="space-y-3">
+          <div className="rounded-md bg-slate-50 border border-slate-200 px-4 py-3 space-y-2">
+            <p className="text-sm text-[#0F2942] leading-relaxed">
+              <strong className={activeTier.activeText}>{t(result.recommendedActionEn, result.recommendedActionBn)}</strong>{' '}
+              <span className="text-slate-600">{t(result.protocolRationaleEn, result.protocolRationaleBn)}</span>
             </p>
-
-            {result.triggersEn.length > 0 && (
-              <div className="space-y-1.5">
-                <div className="text-xs font-bold uppercase tracking-wide text-slate-500">
-                  {t('Protocol Factors Identified', 'শনাক্তকৃত ক্লিনিক্যাল কারণসমূহ')}
-                </div>
-                <ul className="flex flex-wrap gap-1.5">
-                  {result.triggersEn.map((trig, idx) => (
-                    <li
-                      key={`${trig}-${idx}`}
-                      className="inline-flex items-center rounded-lg bg-slate-100 border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-800"
-                    >
-                      {t(trig, result.triggersBn[idx] ?? trig)}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3 text-xs sm:text-sm text-slate-800">
-              <strong className="font-bold text-slate-900">
-                {t('Recommended Next Step: ', 'পরবর্তী করণীয়: ')}
-              </strong>
-              {t(result.recommendedActionEn, result.recommendedActionBn)}
-            </div>
-
-            {/* Cross-module integration summary pills */}
-            <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-              <span className="inline-flex items-center gap-1 rounded-lg bg-teal-50 border border-teal-200 px-2.5 py-1 font-semibold text-teal-800">
-                <Stethoscope className="w-3.5 h-3.5" />
-                {t('Specialty:', 'বিশেষজ্ঞ:')} {t(result.recommendedSpecialtyEn, result.recommendedSpecialtyBn)}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 pt-1 border-t border-slate-200/80">
+              <span className="inline-flex items-center gap-1">
+                <Stethoscope className="w-3.5 h-3.5 text-[#0B5E6B]" />
+                <strong>{t(result.recommendedSpecialtyEn, result.recommendedSpecialtyBn)}</strong>
               </span>
               {result.urgency !== 'unable_to_assess' && (
                 <>
-                  <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 border border-slate-200 px-2.5 py-1 font-semibold text-slate-700">
-                    <BedDouble className="w-3.5 h-3.5 text-teal-700" />
-                    {t('Hospital Facility:', 'হাসপাতাল সুবিধা:')}{' '}
-                    {result.recommendedHospitalNeed.toUpperCase()}
+                  <span className="inline-flex items-center gap-1">
+                    <BedDouble className="w-3.5 h-3.5 text-[#0B5E6B]" />
+                    {t('Facility:', 'সুবিধা:')} {result.recommendedHospitalNeed.toUpperCase()}
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 border border-slate-200 px-2.5 py-1 font-semibold text-slate-700">
-                    <AmbulanceIcon className="w-3.5 h-3.5 text-red-600" />
-                    {t('Ambulance Tier:', 'অ্যাম্বুলেন্স ধরন:')} {result.recommendedAmbulanceType}
+                  <span className="inline-flex items-center gap-1">
+                    <AmbulanceIcon className="w-3.5 h-3.5 text-[#B91C1C]" />
+                    {result.recommendedAmbulanceType} {t('Ambulance', 'অ্যাম্বুলেন্স')}
                   </span>
                 </>
+              )}
+              {result.triggersEn.length > 0 && (
+                <span className="text-slate-500">
+                  {t('Factors:', 'কারণ:')}{' '}
+                  {result.triggersEn.map((trig, i) => t(trig, result.triggersBn[i] ?? trig)).join(' · ')}
+                </span>
               )}
             </div>
           </div>
 
-          {/* Quick-Action Integration Links */}
           {showActions && (
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               {(result.urgency === 'emergency' || result.urgency === 'unable_to_assess') && (
-                <a href="tel:999" className="btn-emergency text-xs sm:text-sm">
+                <a href="tel:999" className="btn-emergency min-h-[40px] text-xs sm:text-sm">
                   <PhoneCall className="w-4 h-4" />
-                  {t('Call 999 Emergency Hotline', '৯৯৯ জাতীয় জরুরি হটলাইনে কল')}
+                  {t('Call 999', '৯৯৯ কল করুন')}
                 </a>
               )}
-
-              {(result.urgency === 'emergency' || result.urgency === 'urgent') && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => handleAction('emergency')}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-50 border border-red-300 px-4 py-2.5 text-xs sm:text-sm font-bold text-red-800 hover:bg-red-100 transition"
-                  >
-                    <BedDouble className="w-4 h-4" />
-                    {t('Hospital Beds & ICU Tracker', 'হাসপাতাল বেড ও আইসিইউ দেখুন')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleAction('emergency')}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-red-200 px-4 py-2.5 text-xs sm:text-sm font-bold text-red-700 hover:bg-red-50 transition"
-                  >
-                    <AmbulanceIcon className="w-4 h-4" />
-                    {t(
-                      `Ambulance Finder (${result.recommendedAmbulanceType})`,
-                      `অ্যাম্বুলেন্স খুঁজুন (${result.recommendedAmbulanceType})`
-                    )}
-                  </button>
-                </>
-              )}
-
               <button
                 type="button"
-                onClick={() => handleAction('pathway')}
-                className="btn-primary text-xs sm:text-sm"
+                onClick={() => handleAction('emergency')}
+                className={
+                  result.urgency === 'emergency' || result.urgency === 'urgent'
+                    ? 'inline-flex items-center justify-center gap-2 rounded-md bg-red-50 border border-red-300 px-3.5 py-2 min-h-[40px] text-xs sm:text-sm font-semibold text-red-800 hover:bg-red-100 transition-colors'
+                    : 'btn-secondary min-h-[40px] text-xs sm:text-sm'
+                }
               >
-                <Stethoscope className="w-4 h-4" />
-                {t('Doctor Finder / Care Pathway', 'ডাক্তার ও সাশ্রয়ী সেবা পথ')}
+                <BedDouble className="w-4 h-4" />
+                {t('Emergency Hub', 'জরুরি সেবা হাব')}
               </button>
-
+              <button type="button" onClick={() => setActivePage('guidance')} className="btn-secondary min-h-[40px] text-xs sm:text-sm">
+                <Building2 className="w-4 h-4 text-[#0B5E6B]" />
+                {t('Hospital Guide', 'হাসপাতাল গাইড')}
+              </button>
+              <button type="button" onClick={() => handleAction('pathway')} className="btn-primary min-h-[40px] text-xs sm:text-sm">
+                <Stethoscope className="w-4 h-4" />
+                {t('Care Plan', 'চিকিৎসা পরিকল্পনা')}
+              </button>
               {extraAction}
             </div>
           )}
         </div>
       ) : (
-        <div className="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50/80 p-4 text-xs sm:text-sm text-slate-600">
+        <p className="text-xs sm:text-sm text-slate-500">
           {t(
-            'Complete the intake fields or choose a clinical demo preset to classify urgency on the 5-tier Health Risk Bar. If insufficient information is entered, ShasthoSetu explicitly outputs "Unable to Assess" rather than guessing.',
-            '৫-স্তরের হেলথ রিস্ক বারে জরুরিতার স্তর দেখতে লক্ষণ ও তথ্য পূরণ করুন বা একটি ডেমো প্রিসেট বেছে নিন। অপর্যাপ্ত তথ্য থাকলে স্বাস্থ্যসেতু অনুমান না করে "মূল্যায়ন অসম্ভব" দেখাবে।'
+            'Select symptoms above and click Check Urgency. Incomplete details safely return "Unable to Assess".',
+            'উপরে লক্ষণ নির্বাচন করে "জরুরিতা যাচাই করুন" চাপুন। তথ্য অসম্পূর্ণ থাকলে এটি "মূল্যায়ন অসম্ভব" দেখাবে।'
           )}
-        </div>
+        </p>
       )}
     </section>
   );

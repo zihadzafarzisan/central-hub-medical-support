@@ -731,7 +731,7 @@ export const INITIAL_PHARMACIES: Pharmacy[] = [
     verificationNoteEn:
       'DGDA Grade-A Model Pharmacy with on-duty registered pharmacist, temperature-controlled storage, and valid retail drug license.',
     verificationNoteBn:
-      'ডিজিডিএ গ্রেড-এ মডেল ফার্মেসি — নিবন্ধিত ফার্মাসিস্ট, তাপমাত্রা-নিয়ন্ত্রিত সংরক্ষণ ও বৈধ ড্রাগ লাইসেন্স রয়েছে।',
+      'ডিজিডিএ গ্রেড-এ মডেল ফার্মেসি: নিবন্ধিত ফার্মাসিস্ট, তাপমাত্রা-নিয়ন্ত্রিত সংরক্ষণ ও বৈধ ড্রাগ লাইসেন্স রয়েছে।',
     medicines: [
       {
         id: 'med-dh1-napa',
@@ -923,7 +923,7 @@ export const INITIAL_PHARMACIES: Pharmacy[] = [
     verificationNoteEn:
       'DGDA-licensed community pharmacy verified for essential medicine dispensing; batch-level expiry checks enforced.',
     verificationNoteBn:
-      'ডিজিডিএ লাইসেন্সপ্রাপ্ত কমিউনিটি ফার্মেসি — ব্যাচ-ভিত্তিক মেয়াদ যাচাই চালু রয়েছে।',
+      'ডিজিডিএ লাইসেন্সপ্রাপ্ত কমিউনিটি ফার্মেসি: ব্যাচ-ভিত্তিক মেয়াদ যাচাই চালু রয়েছে।',
     medicines: [
       {
         id: 'med-dh2-napa',
@@ -1058,7 +1058,7 @@ export const INITIAL_PHARMACIES: Pharmacy[] = [
     is24Hours: false,
     distanceKm: 0.9,
     lastUpdated: 'Unverified self-listing',
-    verifiedLicense: 'UNVERIFIED — No DGDA License on File',
+    verifiedLicense: 'UNVERIFIED (No DGDA license on file)',
     verificationStatus: 'Unverified',
     verificationNoteEn:
       'WARNING: No valid DGDA Model Pharmacy or retail drug license on file. Storage conditions and product authenticity are unverified. Dispensing/reservation via ShasthoSetu is blocked.',
@@ -1136,7 +1136,7 @@ export const INITIAL_PHARMACIES: Pharmacy[] = [
     verificationNoteEn:
       'DGDA-verified charitable hospital pharmacy with licensed pharmacist oversight and subsidized essential medicines.',
     verificationNoteBn:
-      'ডিজিডিএ যাচাইকৃত দাতব্য হাসপাতাল ফার্মেসি — নিবন্ধিত ফার্মাসিস্ট ও সাশ্রয়ী প্রয়োজনীয় ওষুধ সরবরাহ।',
+      'ডিজিডিএ যাচাইকৃত দাতব্য হাসপাতাল ফার্মেসি: নিবন্ধিত ফার্মাসিস্ট ও সাশ্রয়ী প্রয়োজনীয় ওষুধ সরবরাহ।',
     medicines: [
       {
         id: 'med-sv-folison',
@@ -1260,7 +1260,7 @@ export const INITIAL_PHARMACIES: Pharmacy[] = [
     verificationNoteEn:
       'DGDA-verified Model Pharmacy in Kandirpar with licensed pharmacist dispensing review.',
     verificationNoteBn:
-      'কান্দিরপাড়ের ডিজিডিএ যাচাইকৃত মডেল ফার্মেসি — নিবন্ধিত ফার্মাসিস্ট তত্ত্বাবধান।',
+      'কান্দিরপাড়ের ডিজিডিএ যাচাইকৃত মডেল ফার্মেসি: নিবন্ধিত ফার্মাসিস্ট তত্ত্বাবধান।',
     medicines: [
       {
         id: 'med-cm-napa',
@@ -2008,7 +2008,7 @@ export const INITIAL_PATIENTS: PatientRecord[] = [
     knownAllergies: 'Penicillin (skin rash)',
     isPregnant: true,
     pregnancyWeeks: 28,
-    chiefConcern: '7 months pregnant — routine prenatal ultrasound & iron supplementation referral',
+    chiefConcern: '7 months pregnant; routine prenatal ultrasound and iron supplementation referral',
     needCategory: 'maternal-prenatal',
     incomeTier: 'low',
     informedConsentGiven: true,
@@ -2051,9 +2051,9 @@ export const INITIAL_PATIENTS: PatientRecord[] = [
         bmdcNumber: 'BMDC-A-61209',
         department: 'Maternal Health & Obstetrics',
         summaryEn:
-          '28-week antenatal checkup stable (BP 114/74 mmHg, fetal heart rate normal). Reviewed Gonoshasthaya USG & CBC; hemoglobin 10.8 g/dL — continue oral iron and calcium.',
+          '28-week antenatal checkup stable (BP 114/74 mmHg, fetal heart rate normal). Reviewed Gonoshasthaya USG and CBC; hemoglobin 10.8 g/dL. Continue oral iron and calcium.',
         summaryBn:
-          '২৮ সপ্তাহের প্রসবপূর্ব চেকআপ স্বাভাবিক (রক্তচাপ ১১৪/৭৪, ভ্রূণের হৃদস্পন্দন স্বাভাবিক)। আল্ট্রাসাউন্ড ও সিবিসি পর্যালোচনা করা হয়েছে; হিমোগ্লোবিন ১০.৮ — আয়রন ও ক্যালসিয়াম চালিয়ে যাওয়ার পরামর্শ।',
+          '২৮ সপ্তাহের প্রসবপূর্ব চেকআপ স্বাভাবিক (রক্তচাপ ১১৪/৭৪, ভ্রূণের হৃদস্পন্দন স্বাভাবিক)। আল্ট্রাসাউন্ড ও সিবিসি পর্যালোচনা করা হয়েছে; হিমোগ্লোবিন ১০.৮। আয়রন ও ক্যালসিয়াম চালিয়ে যাওয়ার পরামর্শ।',
         followUpDate: 'In 14 days (30-week ANC)',
       },
       {
@@ -2128,7 +2128,7 @@ export const INITIAL_PATIENTS: PatientRecord[] = [
     bloodGroup: 'O+',
     knownAllergies: 'Sulfa drugs, Penicillin',
     isPregnant: false,
-    chiefConcern: '3 days high fever with body ache — clinician advised Dengue NS1 + CBC screening',
+    chiefConcern: '3 days high fever with body ache; clinician advised Dengue NS1 and CBC screening',
     needCategory: 'fever-dengue',
     incomeTier: 'ultra-low',
     informedConsentGiven: true,
@@ -2145,7 +2145,7 @@ export const INITIAL_PATIENTS: PatientRecord[] = [
       'Cumilla People’s Diagnostic Lab',
       'Cumilla Medical College Hospital',
     ],
-    chronicConditions: ['Seasonal Asthma (Mild)', 'Acute Dengue Fever (NS1 Positive — Day 4)'],
+    chronicConditions: ['Seasonal Asthma (Mild)', 'Acute Dengue Fever (NS1 Positive, Day 4)'],
     activeMedications: [
       {
         name: 'Napa Extend (Paracetamol 665mg)',
@@ -2187,8 +2187,8 @@ export const INITIAL_PATIENTS: PatientRecord[] = [
         performedDate: '2 days ago',
         daysAgo: 2,
         validityWindowDays: 7,
-        resultSummaryEn: 'Reactive (Positive) — Acute Dengue screening confirmed.',
-        resultSummaryBn: 'পজিটিভ — প্রাথমিক ডেঙ্গু শনাক্ত।',
+        resultSummaryEn: 'Reactive (Positive): acute dengue screening confirmed.',
+        resultSummaryBn: 'পজিটিভ: প্রাথমিক ডেঙ্গু শনাক্ত।',
         estimatedCostBdt: 300,
       },
       {
@@ -2215,7 +2215,7 @@ export const INITIAL_PATIENTS: PatientRecord[] = [
         reasonEn:
           'Day-4 dengue clinical monitoring & hydration review using existing NS1/CBC reports without duplicate lab billing.',
         reasonBn:
-          'পূর্বের এনএস১ ও সিবিসি রিপোর্টসহ ৪র্থ দিনের ডেঙ্গু ফলো-আপ — পুনরায় অপ্রয়োজনীয় টেস্ট ছাড়াই।',
+          'পূর্বের এনএস১ ও সিবিসি রিপোর্টসহ ৪র্থ দিনের ডেঙ্গু ফলো-আপ, পুনরায় অপ্রয়োজনীয় টেস্ট ছাড়াই।',
         urgency: 'Urgent',
         status: 'Issued',
         linkedTestIds: ['diag-solaiman-ns1', 'diag-solaiman-cbc'],
@@ -2234,7 +2234,7 @@ export const INITIAL_PATIENTS: PatientRecord[] = [
     bloodGroup: 'A+',
     knownAllergies: 'Aspirin / NSAID sensitivity',
     isPregnant: false,
-    chiefConcern: 'Follow-up for high blood pressure and mild chest tightness — ECG advised',
+    chiefConcern: 'Follow-up for high blood pressure and mild chest tightness; ECG advised',
     needCategory: 'cardiac-checkup',
     incomeTier: 'low',
     informedConsentGiven: true,
@@ -2291,7 +2291,7 @@ export const INITIAL_PATIENTS: PatientRecord[] = [
         bmdcNumber: 'BMDC-A-67311',
         department: 'Primary Care & Screening',
         summaryEn:
-          'Screened for exertional chest tightness. Linked Shastho ID directly to DMCH Cardiology welfare desk so baseline labs transfer seamlessly.',
+          'Screened for exertional chest tightness. Linked Shastho ID to the DMCH Cardiology welfare desk so baseline labs carry over.',
         summaryBn:
           'বুক ধড়ফড় ও চাপের প্রাথমিক মূল্যায়ন। স্বাস্থ্য আইডি সরাসরি ঢামেক কার্ডিওলজি সমাজকল্যাণ ডেস্কের সাথে যুক্ত করা হয়েছে।',
       },
@@ -2374,7 +2374,7 @@ export const INITIAL_PATIENTS: PatientRecord[] = [
     gender: 'Male',
     district: 'Sylhet',
     upazilaOrArea: 'Zindabazar, Sylhet',
-    phoneOrGuardian: '01718-334910 (Self — Smartphone)',
+    phoneOrGuardian: '01718-334910 (Self, smartphone)',
     emergencyContact: '01718-334911',
     bloodGroup: 'AB+',
     knownAllergies: 'None reported',
@@ -2476,8 +2476,8 @@ export const INITIAL_PATIENTS: PatientRecord[] = [
         performedDate: '45 days ago',
         daysAgo: 45,
         validityWindowDays: 14,
-        resultSummaryEn: 'Older routine baseline CBC (expired validity window — repeat allowed if needed).',
-        resultSummaryBn: 'পুরানো রুটিন সিবিসি (মেয়াদ উত্তীর্ণ — প্রয়োজনে নতুন টেস্ট করা যাবে)।',
+        resultSummaryEn: 'Older routine baseline CBC (validity window expired; repeat allowed if needed).',
+        resultSummaryBn: 'পুরানো রুটিন সিবিসি (মেয়াদ উত্তীর্ণ; প্রয়োজনে নতুন টেস্ট করা যাবে)।',
         estimatedCostBdt: 250,
       },
     ],
@@ -2489,9 +2489,9 @@ export const INITIAL_PATIENTS: PatientRecord[] = [
         toProvider: 'Mugda Medical College & Hospital',
         department: 'Internal Medicine & Diabetes Care',
         reasonEn:
-          'Cross-district diabetes continuity while visiting Dhaka — avoids repeat HbA1c & registration.',
+          'Cross-district diabetes follow-up while visiting Dhaka, avoiding a repeat HbA1c and registration.',
         reasonBn:
-          'ঢাকায় অবস্থানকালে আন্তঃজেলা ডায়াবেটিস ফলো-আপ — পুনরায় নিবন্ধন ও এইচবিএ১সি টেস্ট ছাড়াই।',
+          'ঢাকায় অবস্থানকালে আন্তঃজেলা ডায়াবেটিস ফলো-আপ, পুনরায় নিবন্ধন ও এইচবিএ১সি টেস্ট ছাড়াই।',
         urgency: 'Routine',
         status: 'Follow-up Completed',
         linkedTestIds: ['diag-tanvir-hba1c', 'diag-tanvir-creat'],
@@ -2629,8 +2629,8 @@ export const SURVEILLANCE_DISTRICTS: SurveillanceDistrict[] = [
     diarrhealCases: 21,
     respiratoryCases: 25,
     reportingAgents: 15,
-    recommendedAction: 'Routine weekly community surveillance — no alert escalation needed.',
-    recommendedActionBn: 'নিয়মিত সাপ্তাহিক কমিউনিটি পর্যবেক্ষণ — জরুরি সতর্কতার প্রয়োজন নেই।',
+    recommendedAction: 'Routine weekly community surveillance; no alert escalation needed.',
+    recommendedActionBn: 'নিয়মিত সাপ্তাহিক কমিউনিটি পর্যবেক্ষণ; জরুরি সতর্কতার প্রয়োজন নেই।',
     projectedBedDemand: 'Stable (normal capacity)',
     projectedSupplyNeed: 'Routine stock levels',
   },
@@ -2649,23 +2649,23 @@ export const SURVEILLANCE_TRENDS: SurveillanceTrendPoint[] = [
 
 export const SAMPLE_OCR_PRESCRIPTION = {
   doctorName: 'Dr. Nusrat Jahan Chowdhury (MBBS, FCPS)',
-  date: 'Simulated Sample Rx — Dec 2026',
+  date: 'Simulated Sample Rx (Dec 2026)',
   patientHint: 'Adult Febrile Management (Sample Only)',
   extractedItems: [
     {
-      rawText: 'Tab. Napa Extend 665mg — 1+1+1 (if fever > 101°F)',
+      rawText: 'Tab. Napa Extend 665mg: 1+1+1 (if fever > 101°F)',
       matchedMedicine: 'Napa Extend',
       genericName: 'Paracetamol 665mg',
       confidence: '97% (Simulated UI Preview)',
     },
     {
-      rawText: 'Cap. Seclo 20mg — 1+0+1 before meal x 7 days',
+      rawText: 'Cap. Seclo 20mg: 1+0+1 before meal x 7 days',
       matchedMedicine: 'Seclo 20mg',
       genericName: 'Omeprazole 20mg',
       confidence: '95% (Simulated UI Preview)',
     },
     {
-      rawText: 'Orsaline-N — Adequate oral hydration',
+      rawText: 'Orsaline-N: Adequate oral hydration',
       matchedMedicine: 'Orsaline-N',
       genericName: 'Oral Rehydration Salts (WHO)',
       confidence: '98% (Simulated UI Preview)',
@@ -2694,7 +2694,7 @@ export const PRESCRIPTION_OCR_SAMPLES: PrescriptionOcrSample[] = [
       {
         brandName: 'Moxacil 500mg',
         genericName: 'Amoxicillin 500mg',
-        dosageNote: 'Rx-only antibiotic — verify Penicillin allergy & full prescribed course',
+        dosageNote: 'Rx-only antibiotic; verify Penicillin allergy and full prescribed course',
         searchQuery: 'Moxacil',
       },
       {
@@ -2715,7 +2715,7 @@ export const PRESCRIPTION_OCR_SAMPLES: PrescriptionOcrSample[] = [
     id: 'rx-maternal-prenatal',
     titleEn: 'Maternal Antenatal Care Rx',
     titleBn: 'মাতৃত্বকালীন ও প্রসবপূর্ব প্রেসক্রিপশন',
-    doctorName: 'Dr. Farzana Akter (MBBS, FCPS — Obs & Gynae)',
+    doctorName: 'Dr. Farzana Akter (MBBS, FCPS, Obs & Gynae)',
     bmdcReg: 'BMDC-A-61209',
     hospital: 'Gonoshasthaya Samaj Vittik Medical Hospital, Savar',
     date: '2026-12-01 (Simulated Sample Rx)',
@@ -2737,7 +2737,7 @@ export const PRESCRIPTION_OCR_SAMPLES: PrescriptionOcrSample[] = [
       {
         brandName: 'Napa Extend',
         genericName: 'Paracetamol 665mg',
-        dosageNote: 'Only if advised by obstetrician for fever/ache — avoid NSAIDs',
+        dosageNote: 'Only if advised by obstetrician for fever or ache; avoid NSAIDs',
         searchQuery: 'Napa Extend',
       },
     ],
@@ -2746,7 +2746,7 @@ export const PRESCRIPTION_OCR_SAMPLES: PrescriptionOcrSample[] = [
     id: 'rx-diabetes-cardiac',
     titleEn: 'Diabetes & Cardiac Follow-up Rx',
     titleBn: 'ডায়াবেটিস ও হৃদরোগ ফলো-আপ প্রেসক্রিপশন',
-    doctorName: 'Dr. Mahmudul Hasan Bhuiyan (MBBS, MD — Cardiology)',
+    doctorName: 'Dr. Mahmudul Hasan Bhuiyan (MBBS, MD, Cardiology)',
     bmdcReg: 'BMDC-A-41902',
     hospital: 'Dhaka Medical College Hospital (DMCH)',
     date: '2026-12-02 (Simulated Sample Rx)',
@@ -2756,25 +2756,25 @@ export const PRESCRIPTION_OCR_SAMPLES: PrescriptionOcrSample[] = [
       {
         brandName: 'Comet 500mg',
         genericName: 'Metformin Hydrochloride 500mg',
-        dosageNote: 'Rx diabetes maintenance — verify renal labs with physician',
+        dosageNote: 'Rx diabetes maintenance; verify renal labs with physician',
         searchQuery: 'Comet',
       },
       {
         brandName: 'Bizoran 5/20',
         genericName: 'Amlodipine 5mg + Olmesartan 20mg',
-        dosageNote: 'Rx antihypertensive refill — check batch expiry & pregnancy caution',
+        dosageNote: 'Rx antihypertensive refill; check batch expiry and pregnancy caution',
         searchQuery: 'Bizoran',
       },
       {
         brandName: 'Atova 10mg',
         genericName: 'Atorvastatin 10mg',
-        dosageNote: 'Rx lipid therapy — check stock & macrolide interaction',
+        dosageNote: 'Rx lipid therapy; check stock and macrolide interaction',
         searchQuery: 'Atova',
       },
       {
         brandName: 'Amlocard 5mg',
         genericName: 'Amlodipine 5mg',
-        dosageNote: 'Rx blood pressure therapy — pharmacist must verify against Bizoran duplicate',
+        dosageNote: 'Rx blood pressure therapy; pharmacist must verify against Bizoran duplicate',
         searchQuery: 'Amlocard',
       },
     ],
@@ -3026,10 +3026,10 @@ export const TRIAGE_PRESETS: TriagePreset[] = [
   },
   {
     id: 'preset-unable-to-assess',
-    titleEn: 'Insufficient Info — Unable to Assess',
-    titleBn: 'অপর্যাপ্ত তথ্য — মূল্যায়ন অসম্ভব',
-    subtitleEn: 'No symptoms or vitals entered — demonstrates safe uncertainty handling',
-    subtitleBn: 'কোনো লক্ষণ বা ভাইটালস নেই — নিরাপদ অনিশ্চয়তা প্রদর্শন',
+    titleEn: 'Insufficient Info (Unable to Assess)',
+    titleBn: 'অপর্যাপ্ত তথ্য (মূল্যায়ন অসম্ভব)',
+    subtitleEn: 'No symptoms or vitals entered; refuses to guess urgency',
+    subtitleBn: 'কোনো লক্ষণ বা ভাইটালস নেই; জরুরিতার স্তর অনুমান করে না',
     expectedUrgency: 'unable_to_assess',
     input: {
       sourceMode: 'agent',
@@ -3303,8 +3303,8 @@ export function evaluateStaticTriagePreview(
     emergency: {
       labelEn: 'Immediate Emergency',
       labelBn: 'তাৎক্ষণিক জরুরি অবস্থা',
-      timeframeEn: 'Act Now — Call 999 / ER Immediately',
-      timeframeBn: 'এখনই ব্যবস্থা নিন — ৯৯৯ / জরুরি বিভাগ',
+      timeframeEn: 'Act now: call 999 or go to ER',
+      timeframeBn: 'এখনই ব্যবস্থা নিন: ৯৯৯ বা জরুরি বিভাগ',
       rationaleEn:
         'Red-flag clinical danger signs or critical vitals detected. Under clinician-approved triage protocols, do not wait for routine outpatient booking.',
       rationaleBn:
@@ -3315,8 +3315,8 @@ export function evaluateStaticTriagePreview(
         'অবিলম্বে ৯৯৯-এ কল করুন, নিকটস্থ হাসপাতালে আইসিইউ/সিসিইউ/অক্সিজেন বেড নিশ্চিত করুন এবং উপযুক্ত অ্যাম্বুলেন্স ডাকুন।',
     },
     urgent: {
-      labelEn: 'Urgent — Same-Day Care',
-      labelBn: 'আর্জেন্ট — আজই চিকিৎসা প্রয়োজন',
+      labelEn: 'Urgent (Same-Day Care)',
+      labelBn: 'আর্জেন্ট (আজই চিকিৎসা প্রয়োজন)',
       timeframeEn: 'See a Doctor Today (Within Hours)',
       timeframeBn: 'আজই চিকিৎসক দেখান (কয়েক ঘণ্টার মধ্যে)',
       rationaleEn:
@@ -3329,8 +3329,8 @@ export function evaluateStaticTriagePreview(
         'আজই চিকিৎসকের স্লট ও প্রয়োজনীয় টেস্টের জন্য সেবা পথ ব্যবহার করুন; লক্ষণ বাড়লে অবিলম্বে জরুরি সেবা হাবে যান।',
     },
     soon: {
-      labelEn: 'Soon — Within 24–48 Hours',
-      labelBn: 'শীঘ্রই — ২৪–৪৮ ঘণ্টার মধ্যে',
+      labelEn: 'Soon (Within 24–48 Hours)',
+      labelBn: 'শীঘ্রই (২৪–৪৮ ঘণ্টার মধ্যে)',
       timeframeEn: 'Book Doctor Within 24–48 hrs',
       timeframeBn: '২৪–৪৮ ঘণ্টার মধ্যে চিকিৎসক দেখান',
       rationaleEn:
@@ -3343,8 +3343,8 @@ export function evaluateStaticTriagePreview(
         'সাশ্রয়ী স্বাস্থ্যসেবা পথ সমন্বয়কের মাধ্যমে চিকিৎসক, ডায়াগনস্টিক টেস্ট ও ওষুধের তালিকা সমন্বয় করুন।',
     },
     routine: {
-      labelEn: 'Routine — Scheduled Care',
-      labelBn: 'রুটিন — নিয়মিত পরামর্শ',
+      labelEn: 'Routine (Scheduled Care)',
+      labelBn: 'রুটিন (নিয়মিত পরামর্শ)',
       timeframeEn: 'Scheduled Outpatient / Tele-Consult',
       timeframeBn: 'নির্ধারিত চেম্বার / টেলিমেডিসিন পরামর্শ',
       rationaleEn:
@@ -3560,7 +3560,7 @@ export const VOICE_SAMPLE_SCENARIOS: VoiceSampleScenario[] = [
     assistantReplyBn:
       'এটি অত্যন্ত জরুরি বিপদচিহ্ন! দয়া করে কোনো বিলম্ব করবেন না। অবিলম্বে ৯৯৯-এ কল করুন অথবা জরুরি হাসপাতাল ও অ্যাম্বুলেন্স সহায়তা নিন।',
     assistantReplyEn:
-      'URGENT SAFETY ALERT: Severe chest pain with breathing difficulty requires immediate emergency care. Do not wait—call 999 or open Emergency Hub for CCU/ICU beds and ambulance dispatch right now.',
+      'URGENT SAFETY ALERT: Severe chest pain with breathing difficulty requires immediate emergency care. Do not wait. Call 999 or open Emergency Hub for CCU/ICU beds and ambulance dispatch right now.',
     bodyParts: [
       { partId: 'chest', severity: 'severe' },
       { partId: 'lungs', severity: 'severe' },
@@ -3613,7 +3613,7 @@ export const VOICE_SAMPLE_SCENARIOS: VoiceSampleScenario[] = [
     assistantReplyBn:
       'বারবার পাতলা পায়খানায় পানিশূন্যতা হতে পারে। নিরাপদ পানিতে খাবার স্যালাইন গুলিয়ে অল্প অল্প করে পান করুন এবং আজই চিকিৎসকের পরামর্শ নিন।',
     assistantReplyEn:
-      'Frequent diarrhea can cause dehydration quickly. Follow the ORS pictorial card—mix 1 ORS packet in 500 ml safe boiled water, sip steadily, and arrange a same-day doctor checkup.',
+      'Frequent diarrhea can cause dehydration quickly. Follow the ORS pictorial card: mix 1 ORS packet in 500 ml safe boiled water, sip steadily, and arrange a same-day doctor checkup.',
     bodyParts: [{ partId: 'abdomen', severity: 'moderate' }],
     triageSymptoms: ['persistent_vomiting'],
     suggestedDuration: '6-24h',
@@ -3818,9 +3818,9 @@ export const PICTORIAL_INSTRUCTIONS: PictorialInstruction[] = [
     titleEn: 'Carry Your QR Health Card',
     titleBn: 'আপনার কিউআর হেলথ কার্ড সাথে রাখুন',
     spokenScriptEn:
-      'Bring your printed ShasthoSetu QR card when visiting a doctor, lab, or pharmacy—no smartphone needed.',
+      'Bring your printed ShasthoSetu QR card when visiting a doctor, lab, or pharmacy. No smartphone is needed.',
     spokenScriptBn:
-      'ডাক্তার, ল্যাব বা ফার্মেসিতে যাওয়ার সময় আপনার প্রিন্ট করা স্বাস্থ্যসেতু কিউআর কার্ড সাথে রাখুন—স্মার্টফোন লাগবে না।',
+      'ডাক্তার, ল্যাব বা ফার্মেসিতে যাওয়ার সময় আপনার প্রিন্ট করা স্বাস্থ্যসেতু কিউআর কার্ড সাথে রাখুন। স্মার্টফোন লাগবে না।',
     visualCueEn: 'Show Paper QR Card → Instant History with Consent',
     visualCueBn: 'কাগজের কিউআর কার্ড দেখান → সম্মতিতে দ্রুত সেবা',
   },
@@ -3873,7 +3873,7 @@ export const GUIDANCE_ROUTING_CATEGORIES: GuidanceRoutingCategory[] = [
     mappedCareNeed: 'cardiac-checkup',
     mappedHospitalNeed: 'ccu',
     avoidRandomVisitNoteEn:
-      'Prevents dangerous delays at general chambers or clinics without ECG/CCU — routes directly to 24/7 cardiac emergency units.',
+      'Avoids delays at general clinics without ECG or CCU by routing straight to 24/7 cardiac emergency units.',
     avoidRandomVisitNoteBn:
       'ইসিজি বা সিসিইউ নেই এমন সাধারণ চেম্বারে সময় নষ্ট না করে সরাসরি ২৪/৭ কার্ডিয়াক ইমার্জেন্সিতে পৌঁছাতে সাহায্য করে।',
   },
@@ -3891,9 +3891,9 @@ export const GUIDANCE_ROUTING_CATEGORIES: GuidanceRoutingCategory[] = [
     mappedCareNeed: 'cardiac-checkup',
     mappedHospitalNeed: 'icu',
     avoidRandomVisitNoteEn:
-      'Every minute counts in acute stroke — avoids small clinics without CT imaging and routes directly to stroke-capable emergency centers.',
+      'Minutes matter in acute stroke. Skips small clinics without CT imaging and routes directly to stroke-capable emergency centers.',
     avoidRandomVisitNoteBn:
-      'স্ট্রোকে প্রতিটি মিনিট গুরুত্বপূর্ণ — সিটি স্ক্যানহীন ছোট ক্লিনিকে সময় না হারিয়ে সরাসরি স্ট্রোক ইউনিটে নির্দেশনা দেয়।',
+      'স্ট্রোকে প্রতিটি মিনিট গুরুত্বপূর্ণ। সিটি স্ক্যানহীন ছোট ক্লিনিকে সময় না হারিয়ে সরাসরি স্ট্রোক ইউনিটে নির্দেশনা দেয়।',
   },
   {
     id: 'bone_joint',
@@ -4303,8 +4303,8 @@ export const GUIDANCE_INSTITUTIONS: GuidanceInstitution[] = [
     hasFreeOrSubsidizedCare: true,
     costSummaryEn: '10–50 BDT Govt ticket • Free inpatient & welfare beds',
     costSummaryBn: '১০–৫০ টাকা সরকারি টিকিট • বিনামূল্যে ওয়ার্ড ও সমাজকল্যাণ বেড',
-    availabilitySummaryEn: '24/7 Emergency Open • Live bed counts synced via ShasthoSetu',
-    availabilitySummaryBn: '২৪/৭ জরুরি বিভাগ খোলা • স্বাস্থ্যসেতুতে লাইভ বেড সিঙ্ক যুক্ত',
+    availabilitySummaryEn: '24/7 Emergency Open • Bed counts updated via ShasthoSetu',
+    availabilitySummaryBn: '২৪/৭ জরুরি বিভাগ খোলা • স্বাস্থ্যসেতুতে বেড সংখ্যা হালনাগাদ হয়',
     emergency24x7: true,
     linkedHospitalId: 'hosp-dmch',
   },
@@ -4326,8 +4326,8 @@ export const GUIDANCE_INSTITUTIONS: GuidanceInstitution[] = [
     hasFreeOrSubsidizedCare: true,
     costSummaryEn: '10–50 BDT Govt OPD • Subsidized labs & free beds',
     costSummaryBn: '১০–৫০ টাকা সরকারি আউটডোর • ভর্তুকিযুক্ত ল্যাব ও ফ্রি বেড',
-    availabilitySummaryEn: '24/7 Emergency • Live bed counts synced via ShasthoSetu',
-    availabilitySummaryBn: '২৪/৭ জরুরি সেবা • লাইভ বেড সিঙ্ক সক্রিয়',
+    availabilitySummaryEn: '24/7 Emergency • Bed counts updated via ShasthoSetu',
+    availabilitySummaryBn: '২৪/৭ জরুরি সেবা • বেড সংখ্যা হালনাগাদ হয়',
     emergency24x7: true,
     linkedHospitalId: 'hosp-mugda',
   },
@@ -4349,8 +4349,8 @@ export const GUIDANCE_INSTITUTIONS: GuidanceInstitution[] = [
     hasFreeOrSubsidizedCare: false,
     costSummaryEn: '1,200 BDT specialist consult • Private emergency admission ~3,500 BDT',
     costSummaryBn: '১,২০০ টাকা বিশেষজ্ঞ পরামর্শ • প্রাইভেট জরুরি ভর্তি ~৩,৫০০ টাকা',
-    availabilitySummaryEn: '24/7 Emergency Open • Live ICU/CCU beds synced via ShasthoSetu',
-    availabilitySummaryBn: '২৪/৭ জরুরি বিভাগ খোলা • লাইভ আইসিইউ/সিসিইউ সিঙ্ক সক্রিয়',
+    availabilitySummaryEn: '24/7 Emergency Open • ICU/CCU bed counts updated via ShasthoSetu',
+    availabilitySummaryBn: '২৪/৭ জরুরি বিভাগ খোলা • আইসিইউ/সিসিইউ বেড হালনাগাদ হয়',
     emergency24x7: true,
     linkedHospitalId: 'hosp-crescent',
   },
@@ -4380,8 +4380,8 @@ export const GUIDANCE_INSTITUTIONS: GuidanceInstitution[] = [
     hasFreeOrSubsidizedCare: true,
     costSummaryEn: '100–150 BDT subsidized OPD • Sliding-scale subsidized fees with GK Health Card',
     costSummaryBn: '১০০–১৫০ টাকা ভর্তুকিযুক্ত আউটডোর • স্বাস্থ্য কার্ডে ব্যাপক ছাড়',
-    availabilitySummaryEn: '24/7 Community ER • Live beds synced via ShasthoSetu',
-    availabilitySummaryBn: '২৪/৭ কমিউনিটি জরুরি খোলা • লাইভ বেড সিঙ্ক সক্রিয়',
+    availabilitySummaryEn: '24/7 Community ER • Bed counts updated via ShasthoSetu',
+    availabilitySummaryBn: '২৪/৭ কমিউনিটি জরুরি খোলা • বেড সংখ্যা হালনাগাদ হয়',
     emergency24x7: true,
     linkedHospitalId: 'hosp-gonoshasthaya',
   },
@@ -4411,8 +4411,8 @@ export const GUIDANCE_INSTITUTIONS: GuidanceInstitution[] = [
     hasFreeOrSubsidizedCare: true,
     costSummaryEn: '10–50 BDT Govt OPD/ER • Free & subsidized ward beds',
     costSummaryBn: '১০–৫০ টাকা সরকারি টিকিট • বিনামূল্যে ও ভর্তুকিযুক্ত ওয়ার্ড বেড',
-    availabilitySummaryEn: '24/7 Emergency Open • Live beds synced via ShasthoSetu',
-    availabilitySummaryBn: '২৪/৭ জরুরি বিভাগ খোলা • লাইভ বেড সিঙ্ক সক্রিয়',
+    availabilitySummaryEn: '24/7 Emergency Open • Bed counts updated via ShasthoSetu',
+    availabilitySummaryBn: '২৪/৭ জরুরি বিভাগ খোলা • বেড সংখ্যা হালনাগাদ হয়',
     emergency24x7: true,
     linkedHospitalId: 'hosp-cumilla',
   },
@@ -4442,8 +4442,8 @@ export const GUIDANCE_INSTITUTIONS: GuidanceInstitution[] = [
     hasFreeOrSubsidizedCare: true,
     costSummaryEn: '10–50 BDT Govt OPD • Free & subsidized inpatient beds',
     costSummaryBn: '১০–৫০ টাকা সরকারি আউটডোর • বিনামূল্যে ও ভর্তুকিযুক্ত বেড',
-    availabilitySummaryEn: '24/7 Emergency Open • Live beds synced via ShasthoSetu',
-    availabilitySummaryBn: '২৪/৭ জরুরি বিভাগ খোলা • লাইভ বেড সিঙ্ক সক্রিয়',
+    availabilitySummaryEn: '24/7 Emergency Open • Bed counts updated via ShasthoSetu',
+    availabilitySummaryBn: '২৪/৭ জরুরি বিভাগ খোলা • বেড সংখ্যা হালনাগাদ হয়',
     emergency24x7: true,
     linkedHospitalId: 'hosp-osmani',
   },
@@ -4473,8 +4473,8 @@ export const GUIDANCE_INSTITUTIONS: GuidanceInstitution[] = [
     hasFreeOrSubsidizedCare: true,
     costSummaryEn: '10–50 BDT Govt OPD • 30+ free subsidized beds in district hub',
     costSummaryBn: '১০–৫০ টাকা সরকারি টিকিট • ৩০+ বিনামূল্যে ও ভর্তুকিযুক্ত বেড',
-    availabilitySummaryEn: '24/7 Emergency Open • Live beds synced via ShasthoSetu',
-    availabilitySummaryBn: '২৪/৭ জরুরি বিভাগ খোলা • লাইভ বেড সিঙ্ক সক্রিয়',
+    availabilitySummaryEn: '24/7 Emergency Open • Bed counts updated via ShasthoSetu',
+    availabilitySummaryBn: '২৪/৭ জরুরি বিভাগ খোলা • বেড সংখ্যা হালনাগাদ হয়',
     emergency24x7: true,
     linkedHospitalId: 'hosp-rangpur',
   },
@@ -4503,8 +4503,8 @@ export const GUIDANCE_INSTITUTIONS: GuidanceInstitution[] = [
     hasFreeOrSubsidizedCare: true,
     costSummaryEn: '10–50 BDT Govt OPD • Free & subsidized regional referral care',
     costSummaryBn: '১০–৫০ টাকা সরকারি টিকিট • বিনামূল্যে আঞ্চলিক রেফারেল সেবা',
-    availabilitySummaryEn: '24/7 Emergency Open • Live beds synced via ShasthoSetu',
-    availabilitySummaryBn: '২৪/৭ জরুরি বিভাগ খোলা • লাইভ বেড সিঙ্ক সক্রিয়',
+    availabilitySummaryEn: '24/7 Emergency Open • Bed counts updated via ShasthoSetu',
+    availabilitySummaryBn: '২৪/৭ জরুরি বিভাগ খোলা • বেড সংখ্যা হালনাগাদ হয়',
     emergency24x7: true,
     linkedHospitalId: 'hosp-rajshahi',
   },
@@ -4535,8 +4535,8 @@ export const GUIDANCE_INSTITUTIONS: GuidanceInstitution[] = [
     hasFreeOrSubsidizedCare: true,
     costSummaryEn: '10–50 BDT Govt ticket • Free/subsidized emergency & specialty beds',
     costSummaryBn: '১০–৫০ টাকা সরকারি টিকিট • বিনামূল্যে/ভর্তুকিযুক্ত জরুরি ও বিশেষায়িত বেড',
-    availabilitySummaryEn: '24/7 Emergency Open • Live beds synced via ShasthoSetu',
-    availabilitySummaryBn: '২৪/৭ জরুরি বিভাগ খোলা • লাইভ বেড সিঙ্ক সক্রিয়',
+    availabilitySummaryEn: '24/7 Emergency Open • Bed counts updated via ShasthoSetu',
+    availabilitySummaryBn: '২৪/৭ জরুরি বিভাগ খোলা • বেড সংখ্যা হালনাগাদ হয়',
     emergency24x7: true,
     linkedHospitalId: 'hosp-cmch',
   },
@@ -4629,13 +4629,13 @@ export function evaluateHealthcareGuidance(
       },
       {
         factor: 'availability',
-        labelEn: 'Live Availability',
-        labelBn: 'লাইভ প্রাপ্যতা',
+        labelEn: 'Current Availability',
+        labelBn: 'বর্তমান প্রাপ্যতা',
         detailEn: linked
-          ? `Live synced (${linked.lastUpdated}): ${linked.vacantBeds} vacant, ${linked.freeSubsidizedBeds} free/subsidized, ${linked.icuAvailable} ICU`
+          ? `Updated (${linked.lastUpdated}): ${linked.vacantBeds} vacant, ${linked.freeSubsidizedBeds} free/subsidized, ${linked.icuAvailable} ICU`
           : inst.availabilitySummaryEn,
         detailBn: linked
-          ? `লাইভ সিঙ্ক (${linked.lastUpdated}): ${linked.vacantBeds} খালি, ${linked.freeSubsidizedBeds} ফ্রি/ভর্তুকি, ${linked.icuAvailable} আইসিইউ`
+          ? `হালনাগাদ (${linked.lastUpdated}): ${linked.vacantBeds} খালি, ${linked.freeSubsidizedBeds} ফ্রি/ভর্তুকি, ${linked.icuAvailable} আইসিইউ`
           : inst.availabilitySummaryBn,
         matched: hasLiveCapacity,
       },
@@ -4645,15 +4645,15 @@ export function evaluateHealthcareGuidance(
         labelBn: 'জরুরিতার সামঞ্জস্য',
         detailEn: effectiveUrgencyEmergency
           ? inst.emergency24x7
-            ? '24/7 Emergency intake ready — matches immediate urgent/emergency routing'
-            : 'Daytime OPD only — use 24/7 Emergency unit for acute danger signs'
+            ? '24/7 emergency intake available; matches immediate emergency routing'
+            : 'Daytime OPD only; use a 24/7 emergency unit for acute danger signs'
           : triageAssessment
             ? `Aligned with active Health Risk Bar tier (${triageAssessment.labelEn})`
             : `Appropriate for ${category.urgencyTier === 'urgent' ? 'same-day urgent' : 'scheduled specialty'} care`,
         detailBn: effectiveUrgencyEmergency
           ? inst.emergency24x7
-            ? '২৪/৭ জরুরি বিভাগ প্রস্তুত — তাৎক্ষণিক জরুরি রাউটিংয়ের উপযুক্ত'
-            : 'শুধু দিনের আউটডোর — জরুরি বিপদচিহ্নে ২৪/৭ জরুরি বিভাগ বেছে নিন'
+            ? '২৪/৭ জরুরি বিভাগ প্রস্তুত; তাৎক্ষণিক জরুরি রাউটিংয়ের উপযুক্ত'
+            : 'শুধু দিনের আউটডোর; জরুরি বিপদচিহ্নে ২৪/৭ জরুরি বিভাগ বেছে নিন'
           : triageAssessment
             ? `সক্রিয় হেলথ রিস্ক বার স্তরের (${triageAssessment.labelBn}) সাথে সামঞ্জস্যপূর্ণ`
             : `${category.urgencyTier === 'urgent' ? 'আজকের আর্জেন্ট' : 'নির্ধারিত বিশেষজ্ঞ'} সেবার উপযুক্ত`,
@@ -5097,8 +5097,8 @@ export function checkDuplicateDiagnosticTest(
       matchedTest: validRecent,
       remainingValidDays,
       estimatedSavingsBdt: validRecent.estimatedCostBdt,
-      advisoryEn: `Recent valid ${validRecent.testName} found (${validRecent.performedDate} at ${validRecent.performedAt}) — valid for ${remainingValidDays} more day(s). Reviewing the existing report avoids unnecessary repeat billing (~${validRecent.estimatedCostBdt} BDT saved) unless acute clinical change requires re-testing.`,
-      advisoryBn: `সাম্প্রতিক বৈধ ${validRecent.testNameBn} রিপোর্ট পাওয়া গেছে (${validRecent.performedDate}, ${validRecent.performedAt}) — আরও ${remainingValidDays} দিন কার্যকর। জরুরি ক্লিনিক্যাল পরিবর্তন না থাকলে পূর্বের রিপোর্ট ব্যবহার করলে অপ্রয়োজনীয় খরচ (~${validRecent.estimatedCostBdt} টাকা) সাশ্রয় হবে।`,
+      advisoryEn: `Recent valid ${validRecent.testName} found (${validRecent.performedDate} at ${validRecent.performedAt}), valid for ${remainingValidDays} more day(s). Reviewing the existing report avoids unnecessary repeat billing (~${validRecent.estimatedCostBdt} BDT saved) unless acute clinical change requires re-testing.`,
+      advisoryBn: `সাম্প্রতিক বৈধ ${validRecent.testNameBn} রিপোর্ট পাওয়া গেছে (${validRecent.performedDate}, ${validRecent.performedAt}), আরও ${remainingValidDays} দিন কার্যকর। জরুরি ক্লিনিক্যাল পরিবর্তন না থাকলে পূর্বের রিপোর্ট ব্যবহার করলে অপ্রয়োজনীয় খরচ (~${validRecent.estimatedCostBdt} টাকা) সাশ্রয় হবে।`,
     };
   }
 
@@ -5120,9 +5120,9 @@ export function checkDuplicateDiagnosticTest(
     remainingValidDays: 0,
     estimatedSavingsBdt: 0,
     advisoryEn:
-      'No recent duplicate found on this Shastho ID — safe to order if clinically indicated.',
+      'No recent duplicate found on this Shastho ID; safe to order if clinically indicated.',
     advisoryBn:
-      'এই স্বাস্থ্য আইডিতে সাম্প্রতিক কোনো ডুপ্লিকেট টেস্ট নেই — চিকিৎসকের পরামর্শ অনুযায়ী অর্ডার করা যাবে।',
+      'এই স্বাস্থ্য আইডিতে সাম্প্রতিক কোনো ডুপ্লিকেট টেস্ট নেই; চিকিৎসকের পরামর্শ অনুযায়ী অর্ডার করা যাবে।',
   };
 }
 
@@ -5175,17 +5175,17 @@ export const VERIFIED_MEDICATION_SAFETY_DB: Record<string, MedicationSafetyRefer
         keyword: 'paracetamol',
         severity: 'high',
         noteEn:
-          'Duplicate paracetamol-containing therapy detected — total daily intake must be reviewed by a pharmacist to prevent liver toxicity.',
+          'Duplicate paracetamol-containing therapy detected; a pharmacist must review total daily intake to prevent liver toxicity.',
         noteBn:
-          'চলমান ওষুধে ইতিমধ্যে প্যারাসিটামল রয়েছে — লিভারের ক্ষতি এড়াতে ফার্মাসিস্টের মাধ্যমে দৈনিক মোট মাত্রা যাচাই জরুরি।',
+          'চলমান ওষুধে ইতিমধ্যে প্যারাসিটামল রয়েছে; লিভারের ক্ষতি এড়াতে ফার্মাসিস্টের মাধ্যমে দৈনিক মোট মাত্রা যাচাই জরুরি।',
       },
       {
         keyword: 'napa',
         severity: 'high',
         noteEn:
-          'Active regimen already includes Napa (Paracetamol) — avoid duplicate dispensing without pharmacist verification.',
+          'Active regimen already includes Napa (Paracetamol); avoid duplicate dispensing without pharmacist verification.',
         noteBn:
-          'চলমান ওষুধে ইতিমধ্যে নাপা (প্যারাসিটামল) রয়েছে — ফার্মাসিস্টের যাচাই ছাড়া দ্বৈত গ্রহণ এড়িয়ে চলুন।',
+          'চলমান ওষুধে ইতিমধ্যে নাপা (প্যারাসিটামল) রয়েছে; ফার্মাসিস্টের যাচাই ছাড়া দ্বৈত গ্রহণ এড়িয়ে চলুন।',
       },
       {
         keyword: 'warfarin',
@@ -5275,9 +5275,9 @@ export const VERIFIED_MEDICATION_SAFETY_DB: Record<string, MedicationSafetyRefer
         keyword: 'clopidogrel',
         severity: 'high',
         noteEn:
-          'Omeprazole inhibits CYP2C19 activation of clopidogrel, potentially lowering antiplatelet protection — physician review required.',
+          'Omeprazole inhibits CYP2C19 activation of clopidogrel, potentially lowering antiplatelet protection. Physician review required.',
         noteBn:
-          'ওমিপ্রাজল ক্লোপিডোগ্রেলের কার্যকারিতা কমাতে পারে — চিকিৎসকের পর্যালোচনা আবশ্যক।',
+          'ওমিপ্রাজল ক্লোপিডোগ্রেলের কার্যকারিতা কমাতে পারে; চিকিৎসকের পর্যালোচনা আবশ্যক।',
       },
       {
         keyword: 'iron',
@@ -5291,8 +5291,8 @@ export const VERIFIED_MEDICATION_SAFETY_DB: Record<string, MedicationSafetyRefer
         keyword: 'folison',
         severity: 'moderate',
         noteEn:
-          'Co-use with iron supplements (Folison) may reduce iron absorption — confirm timing with pharmacist.',
-        noteBn: 'আয়রন সাপ্লিমেন্টের (ফলিসন) সাথে একত্রে সেবনে শোষণ কমতে পারে — ফার্মাসিস্টের পরামর্শ নিন।',
+          'Co-use with iron supplements (Folison) may reduce iron absorption; confirm timing with pharmacist.',
+        noteBn: 'আয়রন সাপ্লিমেন্টের (ফলিসন) সাথে একত্রে সেবনে শোষণ কমতে পারে; ফার্মাসিস্টের পরামর্শ নিন।',
       },
       {
         keyword: 'warfarin',
@@ -5347,17 +5347,17 @@ export const VERIFIED_MEDICATION_SAFETY_DB: Record<string, MedicationSafetyRefer
         keyword: 'bizoran',
         severity: 'moderate',
         noteEn:
-          'Already listed in active medications — pharmacist must confirm scheduled refill and prevent duplicate dosing.',
+          'Already listed in active medications; pharmacist must confirm scheduled refill and prevent duplicate dosing.',
         noteBn:
-          'চলমান ওষুধে ইতিমধ্যে তালিকাভুক্ত — নির্ধারিত রিফিল নিশ্চিত করতে ও দ্বৈত গ্রহণ এড়াতে ফার্মাসিস্ট যাচাই করবেন।',
+          'চলমান ওষুধে ইতিমধ্যে তালিকাভুক্ত; নির্ধারিত রিফিল নিশ্চিত করতে ও দ্বৈত গ্রহণ এড়াতে ফার্মাসিস্ট যাচাই করবেন।',
       },
       {
         keyword: 'amlodipine',
         severity: 'high',
         noteEn:
-          'Active regimen already includes Amlodipine — verify against duplicate calcium-channel blocker therapy with physician.',
+          'Active regimen already includes Amlodipine; verify against duplicate calcium-channel blocker therapy with physician.',
         noteBn:
-          'চলমান ওষুধে ইতিমধ্যে অ্যামলোডিপিন রয়েছে — দ্বৈত ওষুধ এড়াতে চিকিৎসকের সাথে যাচাই জরুরি।',
+          'চলমান ওষুধে ইতিমধ্যে অ্যামলোডিপিন রয়েছে; দ্বৈত ওষুধ এড়াতে চিকিৎসকের সাথে যাচাই জরুরি।',
       },
       {
         keyword: 'potassium',
@@ -5382,15 +5382,15 @@ export const VERIFIED_MEDICATION_SAFETY_DB: Record<string, MedicationSafetyRefer
       {
         keyword: 'hypotension',
         severity: 'contraindicated',
-        noteEn: 'Avoid in severe hypotension — requires immediate physician evaluation.',
-        noteBn: 'অতিরিক্ত নিম্ন রক্তচাপে নিষেধাজ্ঞা — চিকিৎসকের মূল্যায়ন আবশ্যক।',
+        noteEn: 'Avoid in severe hypotension; requires immediate physician evaluation.',
+        noteBn: 'অতিরিক্ত নিম্ন রক্তচাপে নিষেধাজ্ঞা; চিকিৎসকের মূল্যায়ন আবশ্যক।',
       },
     ],
     pregnancyCategory: 'avoid_in_pregnancy',
     pregnancyNoteEn:
-      'HIGH ALERT: Angiotensin receptor blockers (Olmesartan) carry serious fetal toxicity risks in pregnancy and must be avoided — immediate physician review required.',
+      'HIGH ALERT: Angiotensin receptor blockers (Olmesartan) carry serious fetal toxicity risks in pregnancy and must be avoided. Immediate physician review required.',
     pregnancyNoteBn:
-      'উচ্চ সতর্কতা: ওলমেসার্টান (এআরবি) গর্ভাবস্থায় ভ্রূণের জন্য মারাত্মক ঝুঁকিপূর্ণ এবং পরিহার করা আবশ্যক — অবিলম্বে চিকিৎসকের পরামর্শ নিন।',
+      'উচ্চ সতর্কতা: ওলমেসার্টান (এআরবি) গর্ভাবস্থায় ভ্রূণের জন্য মারাত্মক ঝুঁকিপূর্ণ এবং পরিহার করা আবশ্যক। অবিলম্বে চিকিৎসকের পরামর্শ নিন।',
     referenceSource: VERIFIED_REF_SOURCE,
   },
   amlodipine: {
@@ -5417,8 +5417,8 @@ export const VERIFIED_MEDICATION_SAFETY_DB: Record<string, MedicationSafetyRefer
       {
         keyword: 'amlodipine',
         severity: 'high',
-        noteEn: 'Duplicate Amlodipine detected in active medications — confirm with prescriber.',
-        noteBn: 'চলমান ওষুধে ইতিমধ্যে অ্যামলোডিপিন রয়েছে — চিকিৎসকের সাথে নিশ্চিত হন।',
+        noteEn: 'Duplicate Amlodipine detected in active medications; confirm with prescriber.',
+        noteBn: 'চলমান ওষুধে ইতিমধ্যে অ্যামলোডিপিন রয়েছে; চিকিৎসকের সাথে নিশ্চিত হন।',
       },
       {
         keyword: 'atorvastatin',
@@ -5488,9 +5488,9 @@ export const VERIFIED_MEDICATION_SAFETY_DB: Record<string, MedicationSafetyRefer
         keyword: 'metformin',
         severity: 'moderate',
         noteEn:
-          'Already listed in active medications — pharmacist should verify refill schedule and avoid duplicate supply.',
+          'Already listed in active medications; pharmacist should verify refill schedule and avoid duplicate supply.',
         noteBn:
-          'চলমান ওষুধে ইতিমধ্যে মেটফরমিন রয়েছে — নিয়মিত রিফিল নিশ্চিত করতে ফার্মাসিস্ট যাচাই করবেন।',
+          'চলমান ওষুধে ইতিমধ্যে মেটফরমিন রয়েছে; নিয়মিত রিফিল নিশ্চিত করতে ফার্মাসিস্ট যাচাই করবেন।',
       },
       {
         keyword: 'comet',
@@ -5504,9 +5504,9 @@ export const VERIFIED_MEDICATION_SAFETY_DB: Record<string, MedicationSafetyRefer
         keyword: 'kidney',
         severity: 'contraindicated',
         noteEn:
-          'Significant renal impairment increases lactic acidosis risk — physician must verify recent serum creatinine/eGFR.',
+          'Significant renal impairment increases lactic acidosis risk; physician must verify recent serum creatinine/eGFR.',
         noteBn:
-          'কিডনি জটিলতায় ল্যাকটিক অ্যাসিডোসিসের ঝুঁকি থাকে — চিকিৎসককে ক্রিয়েটিনিন রিপোর্ট যাচাই করতে হবে।',
+          'কিডনি জটিলতায় ল্যাকটিক অ্যাসিডোসিসের ঝুঁকি থাকে; চিকিৎসককে ক্রিয়েটিনিন রিপোর্ট যাচাই করতে হবে।',
       },
       {
         keyword: 'renal',
@@ -5600,8 +5600,8 @@ export const VERIFIED_MEDICATION_SAFETY_DB: Record<string, MedicationSafetyRefer
       {
         keyword: 'atova',
         severity: 'moderate',
-        noteEn: 'Already active in patient regimen — confirm routine refill and avoid duplicate supply.',
-        noteBn: 'চলমান ওষুধে ইতিমধ্যে অ্যাটোভা রয়েছে — নিয়মিত রিফিল নিশ্চিত করুন।',
+        noteEn: 'Already active in patient regimen; confirm routine refill and avoid duplicate supply.',
+        noteBn: 'চলমান ওষুধে ইতিমধ্যে অ্যাটোভা রয়েছে; নিয়মিত রিফিল নিশ্চিত করুন।',
       },
     ],
     contraindicatedConditions: [
@@ -5614,9 +5614,9 @@ export const VERIFIED_MEDICATION_SAFETY_DB: Record<string, MedicationSafetyRefer
     ],
     pregnancyCategory: 'avoid_in_pregnancy',
     pregnancyNoteEn:
-      'HIGH ALERT: Statins (Atorvastatin) are generally avoided during pregnancy — immediate physician review required.',
+      'HIGH ALERT: Statins (Atorvastatin) are generally avoided during pregnancy. Immediate physician review required.',
     pregnancyNoteBn:
-      'উচ্চ সতর্কতা: গর্ভাবস্থায় স্ট্যাটিন (অ্যাটোরভাস্ট্যাটিন) পরিহার করা হয় — চিকিৎসকের পরামর্শ আবশ্যক।',
+      'উচ্চ সতর্কতা: গর্ভাবস্থায় স্ট্যাটিন (অ্যাটোরভাস্ট্যাটিন) পরিহার করা হয়। চিকিৎসকের পরামর্শ আবশ্যক।',
     referenceSource: VERIFIED_REF_SOURCE,
   },
   iron_folic_acid: {
@@ -5635,9 +5635,9 @@ export const VERIFIED_MEDICATION_SAFETY_DB: Record<string, MedicationSafetyRefer
         keyword: 'ciprofloxacin',
         severity: 'high',
         noteEn:
-          'Oral iron strongly reduces Ciprofloxacin absorption via chelation — pharmacist guidance on separation required.',
+          'Oral iron strongly reduces Ciprofloxacin absorption via chelation; pharmacist guidance on separation required.',
         noteBn:
-          'আয়রন সিপ্রোফ্লক্সাসিনের শোষণ মারাত্মকভাবে কমিয়ে দেয় — ফার্মাসিস্টের পরামর্শ আবশ্যক।',
+          'আয়রন সিপ্রোফ্লক্সাসিনের শোষণ মারাত্মকভাবে কমিয়ে দেয়; ফার্মাসিস্টের পরামর্শ আবশ্যক।',
       },
       {
         keyword: 'calbo',
@@ -5766,9 +5766,9 @@ export const VERIFIED_MEDICATION_SAFETY_DB: Record<string, MedicationSafetyRefer
     minAgeYears: 12,
     geriatricCautionAge: 60,
     ageNoteEn:
-      '400mg adult tablet is for ages 12+; adults aged 60+ carry elevated GI bleeding, blood pressure, and kidney risks with NSAIDs — physician/pharmacist review essential.',
+      '400mg adult tablet is for ages 12+; adults aged 60+ carry elevated GI bleeding, blood pressure, and kidney risks with NSAIDs. Physician or pharmacist review is essential.',
     ageNoteBn:
-      '৪০০ মিগ্রা ট্যাবলেট ১২+ বয়সীদের জন্য; ৬০+ বয়সীদের ক্ষেত্রে এনএসএআইডি থেকে পাকস্থলীর রক্তক্ষরণ, উচ্চ রক্তচাপ ও কিডনির ঝুঁকি বেশি — চিকিৎসক/ফার্মাসিস্টের পর্যালোচনা জরুরি।',
+      '৪০০ মিগ্রা ট্যাবলেট ১২+ বয়সীদের জন্য; ৬০+ বয়সীদের ক্ষেত্রে এনএসএআইডি থেকে পাকস্থলীর রক্তক্ষরণ, উচ্চ রক্তচাপ ও কিডনির ঝুঁকি বেশি। চিকিৎসক বা ফার্মাসিস্টের পর্যালোচনা জরুরি।',
     interactingMedKeywords: [
       {
         keyword: 'aspirin',
@@ -5823,7 +5823,7 @@ export const VERIFIED_MEDICATION_SAFETY_DB: Record<string, MedicationSafetyRefer
         noteEn:
           'CRITICAL: NSAIDs (Ibuprofen) are strictly contraindicated in suspected or confirmed Dengue fever due to severe platelet/hemorrhage risk.',
         noteBn:
-          'জরুরি সতর্কতা: সন্দেহভাজন বা নিশ্চিত ডেঙ্গু জ্বরে আইবুপ্রোফেন (এনএসএআইডি) সম্পূর্ণ নিষিদ্ধ — মারাত্মক রক্তক্ষরণের ঝুঁকি রয়েছে।',
+          'জরুরি সতর্কতা: সন্দেহভাজন বা নিশ্চিত ডেঙ্গু জ্বরে আইবুপ্রোফেন (এনএসএআইডি) সম্পূর্ণ নিষিদ্ধ। মারাত্মক রক্তক্ষরণের ঝুঁকি রয়েছে।',
       },
       {
         keyword: 'ulcer',
@@ -5852,7 +5852,7 @@ export const VERIFIED_MEDICATION_SAFETY_DB: Record<string, MedicationSafetyRefer
     ],
     pregnancyCategory: 'avoid_in_pregnancy',
     pregnancyNoteEn:
-      'HIGH ALERT: NSAIDs (Ibuprofen) must be avoided in pregnancy (especially >= 20 weeks / 3rd trimester) due to fetal renal and ductus arteriosus risks — physician review required.',
+      'HIGH ALERT: NSAIDs (Ibuprofen) must be avoided in pregnancy (especially >= 20 weeks / 3rd trimester) due to fetal renal and ductus arteriosus risks. Physician review required.',
     pregnancyNoteBn:
       'উচ্চ সতর্কতা: গর্ভাবস্থায় (বিশেষত ২০ সপ্তাহের পর) আইবুপ্রোফেন ভ্রূণের কিডনি ও হৃদপিণ্ডের জন্য ঝুঁকিপূর্ণ এবং পরিহার করা আবশ্যক।',
     referenceSource: VERIFIED_REF_SOURCE,
@@ -5901,13 +5901,13 @@ export const VERIFIED_MEDICATION_SAFETY_DB: Record<string, MedicationSafetyRefer
         keyword: 'dengue',
         severity: 'contraindicated',
         noteEn: 'CRITICAL: Strictly contraindicated in suspected or confirmed Dengue fever due to bleeding risk.',
-        noteBn: 'জরুরি সতর্কতা: ডেঙ্গু জ্বরে ন্যাপ্রোক্সেন সম্পূর্ণ নিষিদ্ধ — রক্তক্ষরণের মারাত্মক ঝুঁকি।',
+        noteBn: 'জরুরি সতর্কতা: ডেঙ্গু জ্বরে ন্যাপ্রোক্সেন সম্পূর্ণ নিষিদ্ধ (রক্তক্ষরণের মারাত্মক ঝুঁকি)।',
       },
       {
         keyword: 'ulcer',
         severity: 'contraindicated',
-        noteEn: 'High risk of peptic/gastric ulcer bleeding — physician review required.',
-        noteBn: 'আলসারের ইতিহাসে তীব্র রক্তক্ষরণের ঝুঁকি — চিকিৎসকের পর্যালোচনা আবশ্যক।',
+        noteEn: 'High risk of peptic/gastric ulcer bleeding; physician review required.',
+        noteBn: 'আলসারের ইতিহাসে তীব্র রক্তক্ষরণের ঝুঁকি; চিকিৎসকের পর্যালোচনা আবশ্যক।',
       },
       {
         keyword: 'asthma',
@@ -5938,7 +5938,7 @@ export const VERIFIED_MEDICATION_SAFETY_DB: Record<string, MedicationSafetyRefer
     minAgeYears: 18,
     geriatricCautionAge: 60,
     ageNoteEn:
-      'Generally avoided in patients under 18 due to pediatric cartilage/joint concerns; adults aged 60+ carry elevated tendonitis/tendon rupture risk — physician review mandatory.',
+      'Generally avoided in patients under 18 due to pediatric cartilage/joint concerns; adults aged 60+ carry elevated tendonitis/tendon rupture risk. Physician review is mandatory.',
     ageNoteBn:
       '১৮ বছরের কম বয়সীদের অস্থিসন্ধির ঝুঁকির কারণে সাধারণত পরিহারযোগ্য; ৬০+ বয়সীদের টেন্ডন ক্ষতির ঝুঁকি থাকায় চিকিৎসকের পর্যালোচনা আবশ্যক।',
     interactingMedKeywords: [
@@ -5954,22 +5954,22 @@ export const VERIFIED_MEDICATION_SAFETY_DB: Record<string, MedicationSafetyRefer
         keyword: 'comet',
         severity: 'high',
         noteEn:
-          'Active Comet (Metformin) therapy detected — fluoroquinolones carry dysglycemia warning requiring physician review.',
+          'Active Comet (Metformin) therapy detected; fluoroquinolones carry a dysglycemia warning requiring physician review.',
         noteBn:
-          'চলমান কমেট (মেটফরমিন) চিকিৎসার সাথে ডিসগ্লাইসেমিয়ার সতর্কতা — চিকিৎসকের পর্যালোচনা প্রয়োজন।',
+          'চলমান কমেট (মেটফরমিন) চিকিৎসার সাথে ডিসগ্লাইসেমিয়ার সতর্কতা রয়েছে; চিকিৎসকের পর্যালোচনা প্রয়োজন।',
       },
       {
         keyword: 'folison',
         severity: 'high',
         noteEn:
-          'Iron supplements (Folison) chelate Ciprofloxacin and drastically reduce antibiotic absorption — pharmacist review required.',
+          'Iron supplements (Folison) chelate Ciprofloxacin and drastically reduce antibiotic absorption. Pharmacist review required.',
         noteBn: 'আয়রন সাপ্লিমেন্ট সিপ্রোফ্লক্সাসিনের শোষণ মারাত্মকভাবে কমিয়ে দেয়।',
       },
       {
         keyword: 'calbo',
         severity: 'high',
         noteEn:
-          'Calcium supplements (Calbo-D) strongly impair Ciprofloxacin absorption — pharmacist counseling required.',
+          'Calcium supplements (Calbo-D) strongly impair Ciprofloxacin absorption; pharmacist counseling required.',
         noteBn: 'ক্যালসিয়াম সাপ্লিমেন্ট সিপ্রোফ্লক্সাসিনের কার্যকারিতা কমিয়ে দেয়।',
       },
       {
@@ -6001,9 +6001,9 @@ export const VERIFIED_MEDICATION_SAFETY_DB: Record<string, MedicationSafetyRefer
     ],
     pregnancyCategory: 'avoid_in_pregnancy',
     pregnancyNoteEn:
-      'HIGH ALERT: Fluoroquinolones (Ciprofloxacin) are generally avoided during pregnancy due to fetal arthropathy/cartilage concerns — physician review required.',
+      'HIGH ALERT: Fluoroquinolones (Ciprofloxacin) are generally avoided during pregnancy due to fetal arthropathy/cartilage concerns. Physician review required.',
     pregnancyNoteBn:
-      'উচ্চ সতর্কতা: ভ্রূণের অস্থিসন্ধির ঝুঁকির কারণে গর্ভাবস্থায় সিপ্রোফ্লক্সাসিন সাধারণত পরিহার করা হয় — চিকিৎসকের পরামর্শ নিন।',
+      'উচ্চ সতর্কতা: ভ্রূণের অস্থিসন্ধির ঝুঁকির কারণে গর্ভাবস্থায় সিপ্রোফ্লক্সাসিন সাধারণত পরিহার করা হয়। চিকিৎসকের পরামর্শ নিন।',
     referenceSource: VERIFIED_REF_SOURCE,
   },
   azithromycin: {
@@ -6023,15 +6023,15 @@ export const VERIFIED_MEDICATION_SAFETY_DB: Record<string, MedicationSafetyRefer
         keyword: 'atova',
         severity: 'moderate',
         noteEn:
-          'Active regimen includes Atova (Atorvastatin) — macrolides with statins require pharmacist/prescriber monitoring for muscle symptoms.',
+          'Active regimen includes Atova (Atorvastatin); macrolides with statins require pharmacist or prescriber monitoring for muscle symptoms.',
         noteBn:
-          'চলমান ওষুধে অ্যাটোভা (অ্যাটোরভাস্ট্যাটিন) রয়েছে — ম্যাক্রোলাইড ও স্ট্যাটিন একত্রে সেবনে ফার্মাসিস্টের যাচাই প্রয়োজন।',
+          'চলমান ওষুধে অ্যাটোভা (অ্যাটোরভাস্ট্যাটিন) রয়েছে; ম্যাক্রোলাইড ও স্ট্যাটিন একত্রে সেবনে ফার্মাসিস্টের যাচাই প্রয়োজন।',
       },
       {
         keyword: 'atorvastatin',
         severity: 'moderate',
         noteEn: 'Potential statin interaction risk; review with pharmacist or prescribing physician.',
-        noteBn: 'স্ট্যাটিনের সাথে সম্ভাব্য ইন্টারঅ্যাকশন — চিকিৎসক বা ফার্মাসিস্টের সাথে যাচাই করুন।',
+        noteBn: 'স্ট্যাটিনের সাথে সম্ভাব্য ইন্টারঅ্যাকশন; চিকিৎসক বা ফার্মাসিস্টের সাথে যাচাই করুন।',
       },
       {
         keyword: 'warfarin',
@@ -6245,11 +6245,11 @@ export function evaluateMedicationSafetyScreening(
           'ফার্মেসি থেকে ওষুধ নেওয়ার আগে নিবন্ধিত চিকিৎসকের বৈধ প্রেসক্রিপশন প্রয়োজন কি না তা যাচাই করে।',
         status: 'review_required',
         summaryEn:
-          'Rx-only medicine — valid prescription declared; licensed pharmacist must inspect original Rx.',
+          'Rx-only medicine; valid prescription declared. A licensed pharmacist must inspect the original Rx.',
         summaryBn:
-          'প্রেসক্রিপশন-আবশ্যক ওষুধ — বৈধ প্রেসক্রিপশন ঘোষণা করা হয়েছে; নিবন্ধিত ফার্মাসিস্ট মূল প্রেসক্রিপশন যাচাই করবেন।',
-        detailEn: `${medicine.name} (${medicine.genericName}) is a prescription-only medicine (${ref.drugClassEn}). ShasthoSetu does not validate or authorize prescriptions — present the original BMDC-registered physician prescription at the pharmacy counter.`,
-        detailBn: `${medicine.name} (${medicine.genericName}) একটি প্রেসক্রিপশন-আবশ্যক ওষুধ (${ref.drugClassBn})। স্বাস্থ্যসেতু প্রেসক্রিপশন অনুমোদন করে না — ফার্মেসি কাউন্টারে বিএমডিসি-নিবন্ধিত চিকিৎসকের মূল প্রেসক্রিপশন দেখান।`,
+          'প্রেসক্রিপশন-আবশ্যক ওষুধ; বৈধ প্রেসক্রিপশন ঘোষণা করা হয়েছে। নিবন্ধিত ফার্মাসিস্ট মূল প্রেসক্রিপশন যাচাই করবেন।',
+        detailEn: `${medicine.name} (${medicine.genericName}) is a prescription-only medicine (${ref.drugClassEn}). ShasthoSetu does not validate or authorize prescriptions; present the original BMDC-registered physician prescription at the pharmacy counter.`,
+        detailBn: `${medicine.name} (${medicine.genericName}) একটি প্রেসক্রিপশন-আবশ্যক ওষুধ (${ref.drugClassBn})। স্বাস্থ্যসেতু প্রেসক্রিপশন অনুমোদন করে না; ফার্মেসি কাউন্টারে বিএমডিসি-নিবন্ধিত চিকিৎসকের মূল প্রেসক্রিপশন দেখান।`,
       });
     } else {
       checks.push({
@@ -6262,9 +6262,9 @@ export function evaluateMedicationSafetyScreening(
           'ফার্মেসি থেকে ওষুধ নেওয়ার আগে নিবন্ধিত চিকিৎসকের বৈধ প্রেসক্রিপশন প্রয়োজন কি না তা যাচাই করে।',
         status: 'high_alert',
         summaryEn:
-          'Rx-only medicine — valid physician prescription NOT yet confirmed.',
+          'Rx-only medicine: valid physician prescription not yet confirmed.',
         summaryBn:
-          'প্রেসক্রিপশন-আবশ্যক ওষুধ — বৈধ চিকিৎসকের প্রেসক্রিপশন এখনো নিশ্চিত করা হয়নি।',
+          'প্রেসক্রিপশন-আবশ্যক ওষুধ: বৈধ চিকিৎসকের প্রেসক্রিপশন এখনো নিশ্চিত করা হয়নি।',
         detailEn: `${medicine.name} (${medicine.genericName}) cannot be dispensed without a valid prescription from a registered physician. Consult a doctor first and bring the signed Rx for licensed pharmacist review.`,
         detailBn: `নিবন্ধিত চিকিৎসকের বৈধ প্রেসক্রিপশন ছাড়া ${medicine.name} (${medicine.genericName}) নেওয়া যাবে না। প্রথমে চিকিৎসকের পরামর্শ নিন এবং স্বাক্ষরিত প্রেসক্রিপশন নিয়ে ফার্মাসিস্টের সাথে যাচাই করুন।`,
       });
@@ -6279,8 +6279,8 @@ export function evaluateMedicationSafetyScreening(
       purposeBn:
         'ফার্মেসি থেকে ওষুধ নেওয়ার আগে নিবন্ধিত চিকিৎসকের বৈধ প্রেসক্রিপশন প্রয়োজন কি না তা যাচাই করে।',
       status: 'no_flag',
-      summaryEn: 'Listed as non-prescription (OTC) — pharmacist verification still recommended.',
-      summaryBn: 'ওটিসি (প্রেসক্রিপশনবিহীন) তালিকাভুক্ত — তবুও ফার্মাসিস্টের সাথে যাচাই করা উচিত।',
+      summaryEn: 'Listed as non-prescription (OTC); pharmacist verification still recommended.',
+      summaryBn: 'ওটিসি (প্রেসক্রিপশনবিহীন) তালিকাভুক্ত; তবুও ফার্মাসিস্টের সাথে যাচাই করা উচিত।',
       detailEn: `${medicine.name} (${medicine.genericName}) does not carry an Rx-only tag in this reference catalog, but a licensed pharmacist should still review your symptoms, allergies, and concurrent medicines before use.`,
       detailBn: `${medicine.name} (${medicine.genericName}) ওটিসি তালিকাভুক্ত হলেও গ্রহণের আগে নিবন্ধিত ফার্মাসিস্টের সাথে আপনার উপসর্গ, অ্যালার্জি ও চলমান ওষুধ যাচাই করে নিন।`,
     });
@@ -6318,7 +6318,7 @@ export function evaluateMedicationSafetyScreening(
       status: 'high_alert',
       summaryEn: `ALLERGY ALERT: Matches documented allergy (${matchedAllergies.join(', ')}).`,
       summaryBn: `অ্যালার্জি সতর্কতা: নথিভুক্ত অ্যালার্জির (${matchedAllergies.join(', ')}) সাথে মিলে গেছে।`,
-      detailEn: `${medicine.name} (${ref.drugClassEn}) matches the patient’s documented allergy record (${matchedAllergies.join(', ')}). Do NOT take or dispense without immediate physician review — never self-substitute.`,
+      detailEn: `${medicine.name} (${ref.drugClassEn}) matches the patient’s documented allergy record (${matchedAllergies.join(', ')}). Do not take or dispense without immediate physician review, and never self-substitute.`,
       detailBn: `${medicine.name} (${ref.drugClassBn}) রোগীর নথিভুক্ত অ্যালার্জির (${matchedAllergies.join(', ')}) সাথে মিলেছে। অবিলম্বে চিকিৎসকের পর্যালোচনা ছাড়া গ্রহণ বা বিতরণ করবেন না এবং নিজে ওষুধ বদলাবেন না।`,
     });
   } else if (profile.knownAllergies.length === 0) {
@@ -6331,8 +6331,8 @@ export function evaluateMedicationSafetyScreening(
       purposeBn:
         'রোগীর নথিভুক্ত ওষুধের অ্যালার্জি ও সংশ্লিষ্ট ওষুধের গ্রুপের সাথে মিলিয়ে দেখে।',
       status: 'info',
-      summaryEn: 'No drug allergies recorded in profile — confirm verbally with pharmacist.',
-      summaryBn: 'প্রোফাইলে কোনো ওষুধের অ্যালার্জি নথিভুক্ত নেই — ফার্মাসিস্টের সাথে মৌখিকভাবে নিশ্চিত হন।',
+      summaryEn: 'No drug allergies recorded in profile; confirm verbally with pharmacist.',
+      summaryBn: 'প্রোফাইলে কোনো ওষুধের অ্যালার্জি নথিভুক্ত নেই; ফার্মাসিস্টের সাথে মৌখিকভাবে নিশ্চিত হন।',
       detailEn: `No allergies are entered for ${profile.displayName}. Always inform the pharmacist of any past rash, swelling, or breathing reaction to medicines before pickup.`,
       detailBn: `${profile.displayName}-এর প্রোফাইলে কোনো অ্যালার্জি উল্লেখ নেই। ওষুধ নেওয়ার আগে পূর্বের কোনো অ্যালার্জি প্রতিক্রিয়া থাকলে অবশ্যই ফার্মাসিস্টকে জানান।`,
     });
@@ -6366,8 +6366,8 @@ export function evaluateMedicationSafetyScreening(
       status: 'high_alert',
       summaryEn: `AGE ALERT: Patient age (${profile.age} yrs) is below reference minimum (${ref.minAgeYears}+ yrs) for this formulation.`,
       summaryBn: `বয়স সতর্কতা: রোগীর বয়স (${profile.age} বছর) এই ওষুধের রেফারেন্স সর্বনিম্ন বয়সের (${ref.minAgeYears}+ বছর) নিচে।`,
-      detailEn: `${ref.ageNoteEn} Do NOT split tablets or modify dosage independently — consult a physician or licensed pharmacist.`,
-      detailBn: `${ref.ageNoteBn} নিজে থেকে ট্যাবলেট ভেঙে বা ডোজ পরিবর্তন করে খাওয়াবেন না — চিকিৎসক বা নিবন্ধিত ফার্মাসিস্টের পরামর্শ নিন।`,
+      detailEn: `${ref.ageNoteEn} Do not split tablets or modify dosage independently; consult a physician or licensed pharmacist.`,
+      detailBn: `${ref.ageNoteBn} নিজে থেকে ট্যাবলেট ভেঙে বা ডোজ পরিবর্তন করে খাওয়াবেন না; চিকিৎসক বা নিবন্ধিত ফার্মাসিস্টের পরামর্শ নিন।`,
     });
   } else if (ref.geriatricCautionAge !== undefined && profile.age >= ref.geriatricCautionAge) {
     checks.push({
@@ -6379,8 +6379,8 @@ export function evaluateMedicationSafetyScreening(
       purposeBn:
         'যাচাইকৃত রেফারেন্স ডেটা অনুযায়ী শিশুদের সর্বনিম্ন বয়সসীমা এবং বয়োজ্যেষ্ঠদের সতর্কতা যাচাই করে।',
       status: 'review_required',
-      summaryEn: `Older adult caution (${profile.age} yrs ≥ ${ref.geriatricCautionAge} yrs threshold) — physician/pharmacist review recommended.`,
-      summaryBn: `বয়োজ্যেষ্ঠ সতর্কতা (বয়স ${profile.age} বছর ≥ ${ref.geriatricCautionAge} বছর) — চিকিৎসক/ফার্মাসিস্টের পর্যালোচনা প্রয়োজন।`,
+      summaryEn: `Older adult caution (${profile.age} yrs ≥ ${ref.geriatricCautionAge} yrs threshold); physician or pharmacist review recommended.`,
+      summaryBn: `বয়োজ্যেষ্ঠ সতর্কতা (বয়স ${profile.age} বছর ≥ ${ref.geriatricCautionAge} বছর); চিকিৎসক বা ফার্মাসিস্টের পর্যালোচনা প্রয়োজন।`,
       detailEn: `${ref.ageNoteEn} Do not adjust dosage without clinician guidance.`,
       detailBn: `${ref.ageNoteBn} চিকিৎসকের নির্দেশনা ছাড়া ডোজ পরিবর্তন করবেন না।`,
     });
@@ -6442,8 +6442,8 @@ export function evaluateMedicationSafetyScreening(
       status: hasHighInteraction ? 'high_alert' : 'review_required',
       summaryEn: `${hasHighInteraction ? 'HIGH-PRIORITY' : 'Moderate'} interaction/overlap flagged with: ${matchedMedNames.join('; ')}.`,
       summaryBn: `${hasHighInteraction ? 'উচ্চ সতর্কতা' : 'মাঝারি সতর্কতা'}: চলমান ওষুধের (${matchedMedNames.join('; ')}) সাথে ইন্টারঅ্যাকশন/দ্বৈত ঝুঁকি শনাক্ত।`,
-      detailEn: `${matchedInteractions.map((i) => `• ${i.medName}: ${i.noteEn}`).join(' ')} Review with a licensed pharmacist or physician — never stop or change prescribed doses on your own.`,
-      detailBn: `${matchedInteractions.map((i) => `• ${i.medName}: ${i.noteBn}`).join(' ')} নিবন্ধিত চিকিৎসক বা ফার্মাসিস্টের সাথে যাচাই করুন — নিজে কোনো নির্ধারিত ওষুধ বন্ধ বা পরিবর্তন করবেন না।`,
+      detailEn: `${matchedInteractions.map((i) => `• ${i.medName}: ${i.noteEn}`).join(' ')} Review with a licensed pharmacist or physician, and never stop or change prescribed doses on your own.`,
+      detailBn: `${matchedInteractions.map((i) => `• ${i.medName}: ${i.noteBn}`).join(' ')} নিবন্ধিত চিকিৎসক বা ফার্মাসিস্টের সাথে যাচাই করুন; নিজে কোনো নির্ধারিত ওষুধ বন্ধ বা পরিবর্তন করবেন না।`,
     });
   } else if (profile.activeMedications.length === 0) {
     checks.push({
@@ -6455,8 +6455,8 @@ export function evaluateMedicationSafetyScreening(
       purposeBn:
         'রোগীর চলমান ওষুধের সাথে সম্ভাব্য ইন্টারঅ্যাকশন বা দ্বৈত ওষুধের ঝুঁকি পরীক্ষা করে।',
       status: 'info',
-      summaryEn: 'No active medications listed — inform pharmacist of any OTC or herbal medicines.',
-      summaryBn: 'কোনো চলমান ওষুধ তালিকাভুক্ত নেই — অন্য কোনো ওষুধ বা ভেষজ সেবন করলে ফার্মাসিস্টকে জানান।',
+      summaryEn: 'No active medications listed; inform pharmacist of any OTC or herbal medicines.',
+      summaryBn: 'কোনো চলমান ওষুধ তালিকাভুক্ত নেই; অন্য কোনো ওষুধ বা ভেষজ সেবন করলে ফার্মাসিস্টকে জানান।',
       detailEn:
         'Interaction screening could not compare against concurrent therapies because none are entered in the current profile. Confirm all current medicines with your pharmacist.',
       detailBn:
@@ -6533,8 +6533,8 @@ export function evaluateMedicationSafetyScreening(
       purposeBn:
         'রোগীর বিদ্যমান দীর্ঘমেয়াদি বা তীব্র রোগের ক্ষেত্রে নিষেধাজ্ঞা বা সতর্কতা যাচাই করে।',
       status: 'info',
-      summaryEn: 'No medical conditions entered — disclose chronic illnesses to the pharmacist.',
-      summaryBn: 'কোনো বিদ্যমান রোগ উল্লেখ নেই — দীর্ঘমেয়াদি কোনো অসুস্থতা থাকলে ফার্মাসিস্টকে জানান।',
+      summaryEn: 'No medical conditions entered; disclose chronic illnesses to the pharmacist.',
+      summaryBn: 'কোনো বিদ্যমান রোগ উল্লেখ নেই; দীর্ঘমেয়াদি কোনো অসুস্থতা থাকলে ফার্মাসিস্টকে জানান।',
       detailEn:
         'No existing conditions are listed in this screening profile. Inform your doctor or pharmacist of kidney, liver, heart, ulcer, asthma, or febrile conditions.',
       detailBn:
@@ -6616,9 +6616,9 @@ export function evaluateMedicationSafetyScreening(
         'রোগী গর্ভবতী হলে ওষুধটির গর্ভাবস্থাকালীন নিরাপত্তার শ্রেণিবিন্যাস যাচাই করে।',
       status: 'info',
       summaryEn:
-        'Reference category generally compatible in pregnancy — confirm with obstetrician/pharmacist.',
+        'Reference category generally compatible in pregnancy; confirm with obstetrician or pharmacist.',
       summaryBn:
-        'রেফারেন্স অনুযায়ী গর্ভাবস্থায় সাধারণত উপযোগী — তবুও প্রসূতি চিকিৎসক বা ফার্মাসিস্টের সাথে নিশ্চিত হন।',
+        'রেফারেন্স অনুযায়ী গর্ভাবস্থায় সাধারণত উপযোগী; তবুও প্রসূতি চিকিৎসক বা ফার্মাসিস্টের সাথে নিশ্চিত হন।',
       detailEn: ref.pregnancyNoteEn,
       detailBn: ref.pregnancyNoteBn,
     });
@@ -6632,14 +6632,14 @@ export function evaluateMedicationSafetyScreening(
       titleEn: 'Generic Alternatives (Reference Info)',
       titleBn: 'জেনেরিক বিকল্প (তথ্যসূত্র)',
       purposeEn:
-        'Shows lower-cost generic equivalent information for discussion with a physician or pharmacist — never auto-substitutes.',
+        'Shows lower-cost generic equivalent information for discussion with a physician or pharmacist; never auto-substitutes.',
       purposeBn:
-        'সাশ্রয়ী জেনেরিক বিকল্পের তথ্য দেখায়, যা কেবল চিকিৎসক বা ফার্মাসিস্টের পরামর্শে বিবেচনাযোগ্য — স্বয়ংক্রিয় পরিবর্তন নয়।',
+        'সাশ্রয়ী জেনেরিক বিকল্পের তথ্য দেখায়, যা কেবল চিকিৎসক বা ফার্মাসিস্টের পরামর্শে বিবেচনাযোগ্য; স্বয়ংক্রিয় পরিবর্তন নয়।',
       status: 'info',
-      summaryEn: `Reference equivalent: ${medicine.genericAlternativeName} (৳${medicine.genericAlternativePriceBdt} vs ৳${medicine.priceBdt}${savingsBdt > 0 ? `, est. ৳${savingsBdt} lower` : ''}) — ask doctor/pharmacist.`,
-      summaryBn: `সমতুল্য রেফারেন্স: ${medicine.genericAlternativeName} (৳${medicine.genericAlternativePriceBdt} বনাম ৳${medicine.priceBdt}${savingsBdt > 0 ? `, আনুমানিক ৳${savingsBdt} সাশ্রয়` : ''}) — চিকিৎসক/ফার্মাসিস্টকে জিজ্ঞাসা করুন।`,
-      detailEn: `Same generic ingredient (${medicine.genericName}). Informational reference only: ShasthoSetu NEVER substitutes prescribed brands — only your prescribing physician or licensed pharmacist may approve a generic equivalent.`,
-      detailBn: `একই জেনেরিক উপাদান (${medicine.genericName})। এটি কেবল তথ্যসূত্র: স্বাস্থ্যসেতু কখনোই নির্ধারিত ওষুধ পরিবর্তন করে না — কেবল আপনার চিকিৎসক বা নিবন্ধিত ফার্মাসিস্ট জেনেরিক বিকল্প অনুমোদন করতে পারেন।`,
+      summaryEn: `Reference equivalent: ${medicine.genericAlternativeName} (৳${medicine.genericAlternativePriceBdt} vs ৳${medicine.priceBdt}${savingsBdt > 0 ? `, est. ৳${savingsBdt} lower` : ''}). Ask your doctor or pharmacist.`,
+      summaryBn: `সমতুল্য রেফারেন্স: ${medicine.genericAlternativeName} (৳${medicine.genericAlternativePriceBdt} বনাম ৳${medicine.priceBdt}${savingsBdt > 0 ? `, আনুমানিক ৳${savingsBdt} সাশ্রয়` : ''})। চিকিৎসক বা ফার্মাসিস্টকে জিজ্ঞাসা করুন।`,
+      detailEn: `Same generic ingredient (${medicine.genericName}). Informational reference only: ShasthoSetu never substitutes prescribed brands. Only your prescribing physician or licensed pharmacist may approve a generic equivalent.`,
+      detailBn: `একই জেনেরিক উপাদান (${medicine.genericName})। এটি কেবল তথ্যসূত্র: স্বাস্থ্যসেতু কখনোই নির্ধারিত ওষুধ পরিবর্তন করে না। কেবল আপনার চিকিৎসক বা নিবন্ধিত ফার্মাসিস্ট জেনেরিক বিকল্প অনুমোদন করতে পারেন।`,
     });
   } else {
     checks.push({
@@ -6647,12 +6647,12 @@ export function evaluateMedicationSafetyScreening(
       titleEn: 'Generic Alternatives (Reference Info)',
       titleBn: 'জেনেরিক বিকল্প (তথ্যসূত্র)',
       purposeEn:
-        'Shows lower-cost generic equivalent information for discussion with a physician or pharmacist — never auto-substitutes.',
+        'Shows lower-cost generic equivalent information for discussion with a physician or pharmacist; never auto-substitutes.',
       purposeBn:
-        'সাশ্রয়ী জেনেরিক বিকল্পের তথ্য দেখায়, যা কেবল চিকিৎসক বা ফার্মাসিস্টের পরামর্শে বিবেচনাযোগ্য — স্বয়ংক্রিয় পরিবর্তন নয়।',
+        'সাশ্রয়ী জেনেরিক বিকল্পের তথ্য দেখায়, যা কেবল চিকিৎসক বা ফার্মাসিস্টের পরামর্শে বিবেচনাযোগ্য; স্বয়ংক্রিয় পরিবর্তন নয়।',
       status: 'info',
-      summaryEn: `Generic molecule: ${medicine.genericName} — ask your physician or pharmacist about DGDA-approved equivalents.`,
-      summaryBn: `জেনেরিক উপাদান: ${medicine.genericName} — ডিজিডিএ অনুমোদিত বিকল্প সম্পর্কে চিকিৎসক বা ফার্মাসিস্টকে জিজ্ঞাসা করুন।`,
+      summaryEn: `Generic molecule: ${medicine.genericName}. Ask your physician or pharmacist about DGDA-approved equivalents.`,
+      summaryBn: `জেনেরিক উপাদান: ${medicine.genericName}। ডিজিডিএ অনুমোদিত বিকল্প সম্পর্কে চিকিৎসক বা ফার্মাসিস্টকে জিজ্ঞাসা করুন।`,
       detailEn:
         'ShasthoSetu never recommends or performs automatic prescription substitution. Discuss affordability options directly with your licensed pharmacist or doctor.',
       detailBn:
@@ -6671,8 +6671,8 @@ export function evaluateMedicationSafetyScreening(
       purposeBn:
         'মেয়াদোত্তীর্ণ ওষুধ বিতরণ প্রতিরোধ করে এবং শীঘ্রই মেয়াদ শেষ হতে চলা ব্যাচ সম্পর্কে সতর্ক করে।',
       status: 'blocked',
-      summaryEn: `BLOCKED — EXPIRED BATCH (${medicine.batchNumber}, Expired: ${medicine.expiryDate}).`,
-      summaryBn: `ব্লকড — মেয়াদোত্তীর্ণ ব্যাচ (${medicine.batchNumber}, মেয়াদ শেষ: ${medicine.expiryDate})।`,
+      summaryEn: `BLOCKED: Expired batch (${medicine.batchNumber}, expired ${medicine.expiryDate}).`,
+      summaryBn: `ব্লকড: মেয়াদোত্তীর্ণ ব্যাচ (${medicine.batchNumber}, মেয়াদ শেষ ${medicine.expiryDate})।`,
       detailEn: `This pharmacy batch (${medicine.batchNumber}) expired on ${medicine.expiryDate}. Reservation and dispensing are strictly blocked to prevent distribution of expired medication. Select a verified pharmacy with a valid batch.`,
       detailBn: `এই ফার্মেসির ব্যাচটি (${medicine.batchNumber}) ${medicine.expiryDate} তারিখে মেয়াদোত্তীর্ণ হয়েছে। মেয়াদোত্তীর্ণ ওষুধ বিতরণ রোধে রিজার্ভেশন সম্পূর্ণ বন্ধ রাখা হয়েছে। বৈধ ব্যাচসহ অন্য যাচাইকৃত ফার্মেসি নির্বাচন করুন।`,
     });
@@ -6686,8 +6686,8 @@ export function evaluateMedicationSafetyScreening(
       purposeBn:
         'মেয়াদোত্তীর্ণ ওষুধ বিতরণ প্রতিরোধ করে এবং শীঘ্রই মেয়াদ শেষ হতে চলা ব্যাচ সম্পর্কে সতর্ক করে।',
       status: 'review_required',
-      summaryEn: `Expiring soon — Batch ${medicine.batchNumber} expires ${medicine.expiryDate}.`,
-      summaryBn: `শীঘ্রই মেয়াদ শেষ — ব্যাচ ${medicine.batchNumber}-এর মেয়াদ ${medicine.expiryDate} পর্যন্ত।`,
+      summaryEn: `Expiring soon: Batch ${medicine.batchNumber} expires ${medicine.expiryDate}.`,
+      summaryBn: `শীঘ্রই মেয়াদ শেষ: ব্যাচ ${medicine.batchNumber}-এর মেয়াদ ${medicine.expiryDate} পর্যন্ত।`,
       detailEn: `Batch ${medicine.batchNumber} is approaching expiry (${medicine.expiryDate}). Confirm with the pharmacist that your full prescribed course finishes well before the expiry date, or request a newer batch.`,
       detailBn: `ব্যাচ ${medicine.batchNumber}-এর মেয়াদ শীঘ্রই শেষ হবে (${medicine.expiryDate})। আপনার সম্পূর্ণ কোর্স মেয়াদ শেষের আগেই সম্পন্ন হবে কি না তা ফার্মাসিস্টের সাথে যাচাই করুন অথবা নতুন ব্যাচ চান।`,
     });
@@ -6719,8 +6719,8 @@ export function evaluateMedicationSafetyScreening(
       purposeBn:
         'ডিজিডিএ নিবন্ধিত ফার্মেসি যাচাই করে এবং অননুমোদিত বিক্রেতাদের বিরুদ্ধে সতর্ক করে।',
       status: 'blocked',
-      summaryEn: `BLOCKED — UNVERIFIED SELLER (${pharmacy.verifiedLicense}).`,
-      summaryBn: `ব্লকড — অযাচাইকৃত বিক্রেতা (${pharmacy.verifiedLicense})।`,
+      summaryEn: `BLOCKED: Unverified seller (${pharmacy.verifiedLicense}).`,
+      summaryBn: `ব্লকড: অযাচাইকৃত বিক্রেতা (${pharmacy.verifiedLicense})।`,
       detailEn:
         pharmacy.verificationNoteEn ??
         'This seller has no verified DGDA retail drug license on file. To protect against counterfeit or improperly stored medicines, reservation through ShasthoSetu is blocked.',
@@ -6755,10 +6755,10 @@ export function evaluateMedicationSafetyScreening(
 
   if (medicine.expiryStatus === 'Expired') {
     blockedReasonsEn.push(
-      `Expired batch (${medicine.batchNumber}, expired ${medicine.expiryDate}) — distribution blocked.`
+      `Expired batch (${medicine.batchNumber}, expired ${medicine.expiryDate}): distribution blocked.`
     );
     blockedReasonsBn.push(
-      `মেয়াদোত্তীর্ণ ব্যাচ (${medicine.batchNumber}, মেয়াদ শেষ ${medicine.expiryDate}) — বিতরণ নিষিদ্ধ।`
+      `মেয়াদোত্তীর্ণ ব্যাচ (${medicine.batchNumber}, মেয়াদ শেষ ${medicine.expiryDate}): বিতরণ নিষিদ্ধ।`
     );
   }
   if (pharmacy.verificationStatus === 'Unverified') {
@@ -6800,10 +6800,10 @@ export function evaluateMedicationSafetyScreening(
       'গুরুত্বপূর্ণ নিরাপত্তা যাচাই ব্যর্থ হয়েছে (মেয়াদোত্তীর্ণ ব্যাচ, অযাচাইকৃত বিক্রেতা বা স্টক নেই)। বৈধ স্টকসহ ডিজিডিএ-যাচাইকৃত ফার্মেসি বেছে নিন এবং নিবন্ধিত ফার্মাসিস্টের সাথে যাচাই করুন।';
   } else if (hasHighAlert) {
     overallStatus = 'high_alert_review';
-    overallHeadlineEn = 'High-Alert Safety Flag — Mandatory Physician & Pharmacist Review';
-    overallHeadlineBn = 'উচ্চ নিরাপত্তা সতর্কতা — চিকিৎসক ও ফার্মাসিস্টের পর্যালোচনা বাধ্যতামূলক';
+    overallHeadlineEn = 'High-Alert Safety Flag: Mandatory Physician & Pharmacist Review';
+    overallHeadlineBn = 'উচ্চ নিরাপত্তা সতর্কতা: চিকিৎসক ও ফার্মাসিস্টের পর্যালোচনা বাধ্যতামূলক';
     overallGuidanceEn =
-      'Critical patient-specific flags were detected (allergy, pregnancy, condition contraindication, age limit, interaction, or missing Rx). Do NOT consume this medicine until a licensed physician and pharmacist explicitly review these flags.';
+      'Critical patient-specific flags were detected (allergy, pregnancy, condition contraindication, age limit, interaction, or missing Rx). Do not consume this medicine until a licensed physician and pharmacist explicitly review these flags.';
     overallGuidanceBn =
       'রোগী-নির্দিষ্ট গুরুতর সতর্কতা (অ্যালার্জি, গর্ভাবস্থা, রোগজনিত নিষেধাজ্ঞা, বয়সসীমা, ইন্টারঅ্যাকশন বা প্রেসক্রিপশন ঘাটতি) শনাক্ত হয়েছে। নিবন্ধিত চিকিৎসক ও ফার্মাসিস্টের স্পষ্ট পর্যালোচনা ছাড়া এই ওষুধ গ্রহণ করবেন না।';
   } else if (hasReviewRequired) {
@@ -6811,13 +6811,13 @@ export function evaluateMedicationSafetyScreening(
     overallHeadlineEn = 'Pharmacist / Physician Review Required Before Pickup';
     overallHeadlineBn = 'ওষুধ নেওয়ার আগে ফার্মাসিস্ট / চিকিৎসকের পর্যালোচনা প্রয়োজন';
     overallGuidanceEn =
-      'Moderate cautions or prescription verification requirements apply. Present your original prescription and screening checklist to the licensed pharmacist at pickup — never alter dosages independently.';
+      'Moderate cautions or prescription verification requirements apply. Present your original prescription and screening checklist to the licensed pharmacist at pickup, and never alter dosages independently.';
     overallGuidanceBn =
-      'মাঝারি সতর্কতা বা প্রেসক্রিপশন যাচাই প্রয়োজন। ফার্মেসি কাউন্টারে আপনার মূল প্রেসক্রিপশন ও এই স্ক্রিনিং তালিকা নিবন্ধিত ফার্মাসিস্টকে দেখান — নিজে ডোজ পরিবর্তন করবেন না।';
+      'মাঝারি সতর্কতা বা প্রেসক্রিপশন যাচাই প্রয়োজন। ফার্মেসি কাউন্টারে আপনার মূল প্রেসক্রিপশন ও এই স্ক্রিনিং তালিকা নিবন্ধিত ফার্মাসিস্টকে দেখান; নিজে ডোজ পরিবর্তন করবেন না।';
   } else {
     overallStatus = 'pharmacist_review_clear';
-    overallHeadlineEn = 'No Reference Flags Detected — Licensed Pharmacist Verification Required';
-    overallHeadlineBn = 'রেফারেন্সে কোনো সতর্কতা নেই — নিবন্ধিত ফার্মাসিস্টের যাচাই আবশ্যক';
+    overallHeadlineEn = 'No Reference Flags Detected: Licensed Pharmacist Verification Required';
+    overallHeadlineBn = 'রেফারেন্সে কোনো সতর্কতা নেই: নিবন্ধিত ফার্মাসিস্টের যাচাই আবশ্যক';
     overallGuidanceEn =
       'No automated flags were triggered against the entered profile in our static reference database. A licensed pharmacist must still verify suitability, original Rx (if any), and physical strip expiry before dispensing.';
     overallGuidanceBn =
