@@ -1,18 +1,14 @@
 import React from 'react';
 import {
-  Activity,
   Building2,
   ChevronDown,
   ChevronRight,
   Compass,
   Fingerprint,
-  LogIn,
   Mic,
   Pill,
-  RefreshCw,
   ShieldAlert,
   Stethoscope,
-  UserCheck,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { PageId } from '../types/healthcare';
@@ -25,15 +21,6 @@ interface TaskCard {
   descBn: string;
   icon: React.ComponentType<{ className?: string }>;
   emergency?: boolean;
-}
-
-interface PortalShortcut {
-  id: PageId;
-  titleEn: string;
-  titleBn: string;
-  badgeEn?: string;
-  badgeBn?: string;
-  icon: React.ComponentType<{ className?: string }>;
 }
 
 const HEALTH_CONTEXT = [
@@ -67,49 +54,8 @@ const HEALTH_CONTEXT = [
   },
 ];
 
-const PORTAL_SHORTCUTS: PortalShortcut[] = [
-  {
-    id: 'agent',
-    titleEn: 'Community Agent',
-    titleBn: 'কমিউনিটি এজেন্ট',
-    badgeEn: 'No smartphone needed',
-    badgeBn: 'স্মার্টফোন ছাড়াও সেবা',
-    icon: UserCheck,
-  },
-  {
-    id: 'doctor-portal',
-    titleEn: 'Doctor Desk',
-    titleBn: 'ডাক্তার ডেস্ক',
-    icon: Stethoscope,
-  },
-  {
-    id: 'hospital-portal',
-    titleEn: 'Hospital Desk',
-    titleBn: 'হাসপাতাল ডেস্ক',
-    icon: Building2,
-  },
-  {
-    id: 'pharmacy-portal',
-    titleEn: 'Pharmacy Desk',
-    titleBn: 'ফার্মেসি ডেস্ক',
-    icon: Pill,
-  },
-  {
-    id: 'provider',
-    titleEn: 'Provider Sync',
-    titleBn: 'প্রোভাইডার সিঙ্ক',
-    icon: RefreshCw,
-  },
-  {
-    id: 'surveillance',
-    titleEn: 'Disease Surveillance',
-    titleBn: 'রোগ পর্যবেক্ষণ',
-    icon: Activity,
-  },
-];
-
 const LandingPage: React.FC = () => {
-  const { t, setActivePage, openLoginForRole, triageAssessment } = useApp();
+  const { t, setActivePage, triageAssessment } = useApp();
 
   const patientTasks: TaskCard[] = [
     {
@@ -170,28 +116,16 @@ const LandingPage: React.FC = () => {
   return (
     <div className="space-y-8 pb-4">
       {/* Calm Above-the-Fold Header */}
-      <section className="pt-2 space-y-2">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div className="space-y-1.5 max-w-3xl">
-            <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-[#0F2942]">
-              {t('ShasthoSetu', 'স্বাস্থ্যসেতু')}
-            </h1>
-            <p className="text-sm sm:text-base text-[#334E68] leading-relaxed">
-              {t(
-                'Healthcare within everyone’s reach — bridging people, community agents, doctors, hospitals, and verified pharmacies across Bangladesh. No smartphone required.',
-                'সবার নাগালে স্বাস্থ্যসেবা — কমিউনিটি এজেন্ট, ডাক্তার, হাসপাতাল ও যাচাইকৃত ফার্মেসিকে এক প্ল্যাটফর্মে যুক্ত করা। স্মার্টফোন ছাড়াও ব্যবহারযোগ্য।'
-              )}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => openLoginForRole('agent')}
-            className="btn-secondary shrink-0 self-start sm:self-end text-xs sm:text-sm"
-          >
-            <LogIn className="w-4 h-4 text-[#0B5E6B]" />
-            <span>{t('Community Agent & Staff Sign In', 'কমিউনিটি এজেন্ট ও স্টাফ সাইন ইন')}</span>
-          </button>
-        </div>
+      <section className="pt-2 space-y-1.5 max-w-3xl">
+        <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-[#0F2942]">
+          {t('ShasthoSetu', 'স্বাস্থ্যসেতু')}
+        </h1>
+        <p className="text-sm sm:text-base text-[#334E68] leading-relaxed">
+          {t(
+            'Healthcare within everyone’s reach — bridging people, community agents, doctors, hospitals, and verified pharmacies across Bangladesh. No smartphone required.',
+            'সবার নাগালে স্বাস্থ্যসেবা — কমিউনিটি এজেন্ট, ডাক্তার, হাসপাতাল ও যাচাইকৃত ফার্মেসিকে এক প্ল্যাটফর্মে যুক্ত করা। স্মার্টফোন ছাড়াও ব্যবহারযোগ্য।'
+          )}
+        </p>
       </section>
 
       {/* 6 Clear Patient Task Cards */}
@@ -248,50 +182,6 @@ const LandingPage: React.FC = () => {
           </div>
           <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-[#0B5E6B] shrink-0" />
         </button>
-      </section>
-
-      {/* Community Agent, Staff Portals & Public Health */}
-      <section
-        aria-label={t('Community Agent & Staff Portals', 'কমিউনিটি এজেন্ট ও স্টাফ পোর্টাল')}
-        className="card-surface p-4 sm:p-5 space-y-3"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="font-serif text-base sm:text-lg font-semibold text-[#0F2942]">
-              {t('Community Agent, Staff Portals & Public Health', 'কমিউনিটি এজেন্ট, স্টাফ পোর্টাল ও জনস্বাস্থ্য')}
-            </h2>
-            <p className="text-xs sm:text-sm text-[#526C82]">
-              {t(
-                'Patient Demo stays open with zero login wall. Open isolated role workspaces or live ecosystem tools below.',
-                'রোগী ডেমো লগইন ছাড়াই খোলা। নিচে থেকে আলাদা ভূমিকাভিত্তিক পোর্টাল বা লাইভ টুল খুলুন।'
-              )}
-            </p>
-          </div>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-          {PORTAL_SHORTCUTS.map(({ id, titleEn, titleBn, badgeEn, badgeBn, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setActivePage(id)}
-              className={`group flex flex-col items-start gap-1.5 rounded-md border p-3 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-[#0B5E6B] ${
-                id === 'agent'
-                  ? 'border-teal-200 bg-[#EBF5F6]/50 hover:bg-[#EBF5F6]'
-                  : 'border-slate-200 bg-[#F8FAFC] hover:border-[#0B5E6B]/50 hover:bg-white'
-              }`}
-            >
-              <Icon className="w-4 h-4 text-[#0B5E6B] shrink-0" />
-              <span className="text-xs sm:text-sm font-semibold text-[#0F2942] group-hover:text-[#0B5E6B] leading-tight">
-                {t(titleEn, titleBn)}
-              </span>
-              {badgeEn && badgeBn && (
-                <span className="text-[11px] font-medium text-[#0B5E6B] leading-tight">
-                  {t(badgeEn, badgeBn)}
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
       </section>
 
       {/* Collapsible Bangladesh Health Context (SDG 3.8 / 3.d) */}
