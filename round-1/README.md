@@ -63,7 +63,7 @@ Access to essential healthcare in Bangladesh suffers from a compound breakdown o
 
 The Round 1 deployed frontend is a **static, interactive UI prototype** using clearly labeled simulated Bangladesh healthcare data to demonstrate all core user flows:
 
-- **Role & Language Switcher:** Toggle between **English / Bangla** and explore **11 focused views** across **Community Healthcare Agent**, **Centralized Patient Database (Shastho ID)**, **Health Risk Bar Triage**, **Regional Voice AI**, **Healthcare Guidance Engine**, **Affordable Care Pathway**, **Emergency Mode**, **Nearest Medicine Shop, Safety Screening & Diagnostics**, **Provider Sync**, and **Public Health Surveillance**.
+- **Role-Based Portals & Language Switcher:** Toggle between **English / বাংলা** and explore **15 focused views** across an open **Patient Demo** (zero login wall: **Home**, **Health Risk Bar Triage**, **Nearest Medicine Shop & 9-Point Safety Screening**, **Centralized Patient Database & Shastho ID**, **Healthcare Guidance Engine**, **Affordable Care Pathway**, **Regional Voice AI**, **Emergency Mode & `999`**, **Provider Sync**, and **Public Health Surveillance**) plus simulated role-based sign-in (`LoginPage`) to 4 isolated staff workspaces (**Community Healthcare Agent**, **Doctor Desk**, **Hospital Desk**, and **Pharmacy Desk**).
 - **Community Agent Flow:** Assisted registration for non-smartphone patients, Digital Health Passport QR card preview (randomly generated NID-independent Shastho ID), affordable care pathway planner, and printed/SMS referral confirmation mockup.
 - **Centralized Patient Database & Unique Shastho ID (`/patient-db`):** Self-registration and agent-assisted registration issuing random NID-independent Shastho IDs (`SHS-XXXX-XXXX`), returning-patient lookup without repeat registration, strict consent & authorization gate (ID alone never unlocks clinical records), patient consent controls + live Access Audit Log, duplicate diagnostic test prevention with BDT savings alerts, referral tracking & continuity of treatment, and one-click handoff into Medication Safety Screening.
 - **Health Risk Bar Triage, Regional Voice AI & Preliminary Healthcare Guidance Engine:** 5-tier discrete urgency triage (zero `%` risk score), 7-dialect animated Voice AI (*Setu Apa*) with body map and pictorial cards, and 6-factor explainable institution routing across 12 illustrative concern categories.
@@ -121,16 +121,19 @@ ShasthoSetu balances social impact with financial sustainability while keeping *
 
 ---
 
-## 9. AI, External API & Open-Source Tool Disclosures (Rule 7.2)
+## 9. AI Models, External APIs & Open-Source Tool Disclosures (Rule 7.2)
 
-Per Section 7.2 of the Aethermind 2026 Official Rulebook, all AI tools, open-source libraries, and external resources used in Round 1 are disclosed below (keep updated as assets are added):
+Per Section 7.2 of the Aethermind 2026 Official Rulebook, all AI models, generative tools, open-source libraries, and external resources used across Round 1 are disclosed below (see root [README.md](../README.md#ai-models-external-apis--open-source-disclosures-rule-72) for the full breakdown including planned Round 3 models):
 
-| Category | Tool / Resource | Usage in Round 1 |
+| Category | Exact Model / Tool / Resource | Usage in Round 1 |
 | :--- | :--- | :--- |
-| **AI Coding & Documentation Assistant** | Antigravity (Google DeepMind) | Documentation structuring, Round 1 build planning, and static frontend UI scaffolding assistance |
-| **Frontend Libraries** | Vite, React, TypeScript, Tailwind CSS, Lucide React, Recharts | Static Round 1 UI prototype (11 views, simulated local data) |
-| **Presentation & Video Tools** | `[TBD — e.g., PowerPoint / Canva / Figma / OBS Studio]` | 7-slide pitch deck and 3-minute pitch video |
-| **AI-Generated Visuals / Audio** | `[None — or list and explicitly watermark/label per Rule 7.2]` | Any fully AI-generated image/video asset carries a clear visible label/watermark |
+| **Agentic Coding & Reasoning AI** | **Google Antigravity** (Google DeepMind **Gemini** frontier models, including **Gemini 4 Neon**) | Concept structuring, Round 1 planning, 15-view static frontend prototyping, clinical UI redesign, copy cleanup, rulebook verification, and film production scripts |
+| **AI Image Generation** | **Antigravity `image-generator` (Gemini / Imagen)** | 2 locked character sheets and 5 hand-painted rural Bangladesh scene backgrounds for the 3-minute Bangla short film *(remaining scenes rendered deterministically via HTML5/SVG/Canvas)* |
+| **AI Neural Text-to-Speech (TTS)** | **Microsoft Edge Neural TTS (`edge-tts`):** `bn-BD-PradeepNeural`, `bn-BD-NabanitaNeural` *(plus `bn-IN-BashkarNeural` in v1 draft only)* | Bangladeshi Bengali character voices and narration for the 3-minute short film, sculpted with FFmpeg Rubber Band formant-preserving DSP |
+| **Client-Side Browser TTS** | **Web Speech API (`window.speechSynthesis`)** | Local browser-native speech playback & Slow Mode demo in `VoiceAgentPage.tsx` (zero external ASR/TTS/LLM API calls) |
+| **Frontend Libraries & Fonts** | Vite 6, React 18, TypeScript 5.7, Tailwind CSS 3.4, Lucide React, Recharts, Google Fonts (`Source Serif 4`, `Source Sans 3`, `Noto Sans Bengali`) | Static Round 1 UI prototype (15 views, simulated local data) |
+| **Film Rendering & Audio Stack** *(local, gitignored)* | Python 3, Pillow, NumPy, SciPy (procedural score/ambience), FFmpeg (`libx264`, `aac`, `librubberband`), Headless Chrome/Edge (CDP), HarfBuzz | Deterministic 1080p 30-FPS rendering, sprite rigging, 30-FPS audio-driven lip-sync, and Bengali subtitles |
+| **AI-Generated Media Labeling (Rule 7.2)** | Visible disclosure / watermark policy | Any fully AI-generated image/video asset included in submitted pitch media must carry a clear visible label/watermark per Section 7.2 |
 
 ---
 
