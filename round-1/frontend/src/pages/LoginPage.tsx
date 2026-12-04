@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { DEMO_ACCOUNTS } from '../data/mockData';
-import { DemoAccount, UserRole } from '../types/healthcare';
+import { UserRole } from '../types/healthcare';
 
 interface RoleTabConfig {
   role: UserRole;
@@ -107,14 +107,6 @@ const LoginPage: React.FC = () => {
       return;
     }
     setErrorMsg(null);
-  };
-
-  const handleDemoFillAndSignIn = (account: DemoAccount) => {
-    setSelectedRole(account.role);
-    setLoginId(account.loginId);
-    setPassword(account.password);
-    setErrorMsg(null);
-    loginWithCredentials(account.role, account.loginId, account.password);
   };
 
   return (
@@ -270,13 +262,6 @@ const LoginPage: React.FC = () => {
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => handleDemoFillAndSignIn(acc)}
-                  className="btn-secondary px-3 py-1.5 text-xs shrink-0 self-start sm:self-center border-[#0B5E6B]/30 text-[#0B5E6B] hover:bg-[#EBF5F6] hover:border-[#0B5E6B]"
-                >
-                  {t('Fill & Sign In', 'পূরণ ও সাইন ইন')}
-                </button>
               </div>
             ))}
           </div>
