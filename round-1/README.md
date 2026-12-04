@@ -19,8 +19,8 @@ All four required public links for the **December 5, 2026** Round 1 submission:
 
 | # | Deliverable | Requirement | Public Link |
 | :- | :--- | :--- | :--- |
-| 1 | **Lean Canvas / Pitch Deck** | Google Drive PDF (max 7 slides, *Anyone with the link can view*) | `[TBD — Add Google Drive PDF Link]` |
-| 2 | **3-Minute Video Pitch** | Public or Unlisted YouTube video (max 3:00, Section 3.3 timing) | `[TBD — Add YouTube Video Link]` |
+| 1 | **Lean Canvas / Pitch Deck** | Google Drive PDF (max 7 slides, *Anyone with the link can view*) | [Pitch deck (Google Slides)](https://docs.google.com/presentation/d/1yUgahltYWNVo45f2elL9hflsOgkjaSfa/edit?usp=sharing&ouid=105748994554675554197&rtpof=true&sd=true) |
+| 2 | **3-Minute Video Pitch** | Public or Unlisted YouTube video (max 3:00, Section 3.3 timing) | [Pitch video (unlisted YouTube)](https://youtu.be/o8nrTBd-FV4) |
 | 3 | **Code Repository** | Public GitHub repo (created >= Nov 25, 2026; static mockup + docs only) | `https://github.com/zihadzafarzisan/central-hub-medical-support` |
 | 4 | **Static Frontend Prototype** | Public deployed link (Vercel / Netlify / GitHub Pages) | [shasthosetumed.vercel.app](https://shasthosetumed.vercel.app) |
 

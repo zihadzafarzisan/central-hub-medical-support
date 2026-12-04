@@ -19,8 +19,8 @@ Per Sections 3.2 and 5.3 of the **Aethermind 2026 Official Rulebook**, prior to 
 
 | Deliverable | Requirement (Section 3.2) | Link |
 | :--- | :--- | :--- |
-| **Lean Canvas / Pitch Deck** | Google Drive PDF (max 7 slides, *Anyone with the link can view*) | `[TBD — Add Google Drive PDF Link]` |
-| **3-Minute Video Pitch** | Public / Unlisted YouTube (max 3:00, Section 3.3 time plan) | `[TBD — Add YouTube Video Link]` |
+| **Lean Canvas / Pitch Deck** | Google Drive PDF (max 7 slides, *Anyone with the link can view*) | [Pitch deck (Google Slides)](https://docs.google.com/presentation/d/1yUgahltYWNVo45f2elL9hflsOgkjaSfa/edit?usp=sharing&ouid=105748994554675554197&rtpof=true&sd=true) |
+| **3-Minute Video Pitch** | Public / Unlisted YouTube (max 3:00, Section 3.3 time plan) | [Pitch video (unlisted YouTube)](https://youtu.be/o8nrTBd-FV4) |
 | **Static Frontend Prototype** | Public deployed URL (Vercel / Netlify / GitHub Pages — zero login wall) | [shasthosetumed.vercel.app](https://shasthosetumed.vercel.app) |
 | **Public GitHub Repository** | Created >= Nov 25, 2026, MIT Licensed, static mockup + docs only | [central-hub-medical-support](https://github.com/zihadzafarzisan/central-hub-medical-support) |
 
