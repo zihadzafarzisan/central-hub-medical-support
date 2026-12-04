@@ -21,14 +21,14 @@ Per Sections 3.2 and 5.3 of the **Aethermind 2026 Official Rulebook**, prior to 
 | :--- | :--- | :--- |
 | **Lean Canvas / Pitch Deck** | Google Drive PDF (max 7 slides, *Anyone with the link can view*) | `[TBD — Add Google Drive PDF Link]` |
 | **3-Minute Video Pitch** | Public / Unlisted YouTube (max 3:00, Section 3.3 time plan) | `[TBD — Add YouTube Video Link]` |
-| **Static Frontend Prototype** | Public deployed URL (Vercel / Netlify / GitHub Pages — zero login wall) | `[TBD — Add Deployed Prototype URL]` |
+| **Static Frontend Prototype** | Public deployed URL (Vercel / Netlify / GitHub Pages — zero login wall) | [shasthosetumed.vercel.app](https://shasthosetumed.vercel.app) |
 | **Public GitHub Repository** | Created >= Nov 25, 2026, MIT Licensed, static mockup + docs only | [central-hub-medical-support](https://github.com/zihadzafarzisan/central-hub-medical-support) |
 
 ---
 
 ## Overview
 
-In Bangladesh, timely healthcare is blocked by fragmented providers, opaque treatment costs (`73%+` out-of-pocket spending), Dhaka-heavy specialist concentration, and a digital divide that excludes millions without smartphones or digital literacy.
+In Bangladesh, timely healthcare is blocked by fragmented providers, opaque treatment costs (`74–79%` out-of-pocket spending), Dhaka-heavy specialist concentration (`~75%` of doctors in cities), and a digital divide (`~26%` rural smartphone ownership) that excludes millions without smartphones or digital literacy.
 
 **ShasthoSetu** is an **agent-based, centralized intelligent healthcare ecosystem** connecting patients, trained community healthcare agents, doctors, hospitals, pharmacies, diagnostic centers, ambulance operators, NGOs, and public health authorities.
 
@@ -92,10 +92,11 @@ ShasthoSetu operates as a **social enterprise** keeping emergency discovery and 
 ├── research/
 │   └── shasthosetu-concept.md       # Complete 18-section ShasthoSetu concept & architecture document
 └── round-1/
-    ├── README.md                    # Detailed Round 1 submission overview & architecture plan
-    ├── buildplan.md                 # Round 1 execution plan & Feature Implementation Tracker
-    ├── checklist.md                 # Round 1 master compliance & submission checklist
-    └── frontend/                    # Static Vite + React + TypeScript + Tailwind UI prototype (15 views)
+    ├── README.md                          # Detailed Round 1 submission overview & architecture plan
+    ├── buildplan.md                       # Round 1 execution plan & Feature Implementation Tracker
+    ├── checklist.md                       # Round 1 master compliance & submission checklist
+    ├── ShasthoSetu_Round1_Pitch_Deck.pptx # 7-slide Round 1 Lean Canvas & Pitch Deck (Team BRACU XYZ)
+    └── frontend/                          # Static Vite + React + TypeScript + Tailwind UI prototype (15 views)
 ```
 
 ---

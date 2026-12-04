@@ -18,8 +18,8 @@
 - [x] Core concept documented in [research/shasthosetu-concept.md](../research/shasthosetu-concept.md)
 - [x] Root [README.md](../README.md), [round-1/README.md](./README.md), and [round-1/buildplan.md](./buildplan.md) created
 - [ ] Update Team Name & Member details in [round-1/README.md](./README.md)
-- [ ] Update **Section 7.2 AI & Open-Source Tool Disclosures** in root [README.md](../README.md) with exact frontend libraries, deck tools, video tools, and any AI assets used
-- [ ] Fill in all **4 public submission links** in root [README.md](../README.md) and [round-1/README.md](./README.md)
+- [x] Update **Section 7.2 AI & Open-Source Tool Disclosures** in root [README.md](../README.md) with exact frontend libraries, AI models, voice/image tools, and film production assets used
+- [ ] Fill in remaining public submission links (Google Drive PDF & YouTube URL) and member names in [README.md](../README.md) and [round-1/README.md](./README.md) *(Live prototype `shasthosetumed.vercel.app` & Team `BRACU XYZ` added)*
 
 ---
 
@@ -60,8 +60,8 @@
 - [x] **11. Feature 4 — Centralized Patient Database & Unique Shastho ID (`/patient-db`)** — Randomly generated NID-independent Shastho ID (`SHS-XXXX-XXXX`), dual self/agent registration, no repeated registration across providers, strict authorization & patient consent gate (*ID alone never grants medical record access*), live Access Audit Log, duplicate diagnostic test prevention with BDT savings, and referral tracking & continuity of treatment
 
 ### QA & Deployment
-- [x] Verify responsive layout (desktop + mobile) and zero browser console errors
-- [ ] Deploy to **Vercel / Netlify / GitHub Pages**
+- [x] Verify responsive layout (desktop + mobile), 15 interactive views (including Role-Based Login & isolated portals), and zero TypeScript errors (`tsc -b`)
+- [x] Deploy to **Vercel** (`https://shasthosetumed.vercel.app`)
 - [ ] Test deployed public URL in an **incognito window** (must load with zero login wall)
 
 ---
@@ -77,13 +77,13 @@
 - [ ] Draft realistic BDT unit economics (agent booking micro-fee split, clinic/pharmacy SaaS tiers, NGO/CSR/public-health partnerships, zero referral commissions)
 
 ### 7-Slide Build (Mapped to 100% Rubric)
-- [ ] **Slide 1:** Title, Tagline, Team, Category 2.2, SDG 3.8 badge & Live Prototype URL/QR
-- [ ] **Slide 2 (30%):** Problem Statement & Bangladesh Evidence
-- [ ] **Slide 3 (30%):** Solution — ShasthoSetu Ecosystem & bKash-Inspired Agent Network
-- [ ] **Slide 4 (25%):** Market Research, Target Audience, Validation & Competitive Edge
-- [ ] **Slide 5 (15%):** Technical Architecture (Coordination Engine beyond LLM wrapper), Live Mockup Screenshots & 10-Day Build Plan
-- [ ] **Slide 6 (20%):** Lean Canvas, Sustainable Business Model, BDT Unit Economics & Scaling Plan
-- [ ] **Slide 7 (10%):** UN SDG 3.8 (3.8.1 & 3.8.2) + SDG 3.d Measurable KPIs & Roadmap
+- [x] **Slide 1:** Title, Tagline, Team (`BRACU XYZ`), Category 2.2, SDG 3.8 badge & Live Prototype URL/QR (`shasthosetumed.vercel.app`, 15 Interactive Views)
+- [x] **Slide 2 (30%):** Problem Statement & Bangladesh Evidence (aligned with all 10 `README.md` problems)
+- [x] **Slide 3 (30%):** Solution — ShasthoSetu Ecosystem, bKash-Inspired Agent Network & 5 Core Pillars (aligned with all 10 `README.md` solutions)
+- [x] **Slide 4 (25%):** Market Research, Target Audience, Validation & Competitive Edge
+- [x] **Slide 5 (15%):** Technical Architecture (Coordination Engine beyond LLM wrapper), Live Mockup Screenshots & 10-Day Build Plan
+- [x] **Slide 6 (20%):** Lean Canvas, Sustainable Business Model, BDT Unit Economics & Scaling Plan
+- [x] **Slide 7 (10%):** UN SDG 3.8 (3.8.1 & 3.8.2) + SDG 3.d Measurable KPIs & Roadmap
 
 ### Export & Sharing Verification
 - [ ] Export PPTX → PDF and confirm **total page count <= 7**
@@ -110,7 +110,7 @@
 
 ## 6. Final Disqualification Audit & Submission (Dec 5, 2026)
 
-- [ ] Audit entire repository: **zero** `/backend`, `/server`, `/api`, database schemas, API keys, or AI/ML code present
+- [x] Audit entire repository: **zero** `/backend`, `/server`, `/api`, database schemas, API keys, or AI/ML code present
 - [ ] Confirm all final Round 1 commits are pushed to `origin/main`
 - [ ] Verify all **4 public links** open cleanly in an incognito browser:
   1. Google Drive Pitch Deck PDF (`<= 7 pages`)
