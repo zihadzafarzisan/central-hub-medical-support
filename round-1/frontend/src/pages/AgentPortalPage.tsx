@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   BadgeCheck,
@@ -59,6 +59,7 @@ const INITIAL_FORM: IntakeFormState = {
 const AgentPortalPage: React.FC = () => {
   const {
     t,
+    currentUser,
     patients,
     addPatient,
     setActivePage,
@@ -68,8 +69,16 @@ const AgentPortalPage: React.FC = () => {
     startTriageWithDraft,
   } = useApp();
 
+  const isSignedInAgent = currentUser?.role === 'agent';
+  const agentId = isSignedInAgent ? (currentUser.linkedAgentId ?? currentUser.credentialCode) : 'AGT-DHK-014';
+  const agentNameEn = isSignedInAgent ? currentUser.displayName : 'Farhana Yasmin';
+  const agentNameBn = isSignedInAgent ? currentUser.displayNameBn : 'ফারহানা ইয়াসমিন';
+  const agentDistrict: DistrictName = isSignedInAgent ? currentUser.district : 'Savar';
+  const agentDistrictMeta = DISTRICTS.find((d) => d.value === agentDistrict);
+
   const [activeTab, setActiveTab] = useState<'register' | 'patients'>('register');
-  const [form, setForm] = useState<IntakeFormState>(INITIAL_FORM);
+  const [registryFilter, setRegistryFilter] = useState<'mine' | 'all'>('all');
+  const [form, setForm] = useState<IntakeFormState>(() => ({ ...INITIAL_FORM, district: agentDistrict }));
   const [selectedPatientId, setSelectedPatientId] = useState<string>(globalSelectedPatientId ?? patients[0]?.id ?? '');
   const [viewingListCardId, setViewingListCardId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -77,13 +86,24 @@ const AgentPortalPage: React.FC = () => {
   const [formError, setFormError] = useState<string | null>(null);
   const [justRegisteredId, setJustRegisteredId] = useState<string | null>(null);
 
+  useEffect(() => {
+    setForm((prev) => ({ ...prev, district: agentDistrict }));
+  }, [agentDistrict]);
+
   const selectedPatient = patients.find((p) => p.id === selectedPatientId) ?? patients[0];
   const viewingListCardPatient = viewingListCardId ? patients.find((p) => p.id === viewingListCardId) : undefined;
 
+  const myDeskPatients = useMemo(
+    () => patients.filter((pt) => pt.registeredByAgentId === agentId),
+    [patients, agentId]
+  );
+
+  const scopedPatients = registryFilter === 'mine' ? myDeskPatients : patients;
+
   const filteredPatients = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return patients;
-    return patients.filter(
+    if (!q) return scopedPatients;
+    return scopedPatients.filter(
       (pt) =>
         pt.fullName.toLowerCase().includes(q) ||
         pt.id.toLowerCase().includes(q) ||
@@ -91,7 +111,7 @@ const AgentPortalPage: React.FC = () => {
         pt.upazilaOrArea.toLowerCase().includes(q) ||
         pt.phoneOrGuardian.toLowerCase().includes(q)
     );
-  }, [patients, searchQuery]);
+  }, [scopedPatients, searchQuery]);
 
   const handleOpenInPatientDb = (pt?: PatientRecord) => {
     const targetId = pt?.id ?? selectedPatient?.id ?? null;
@@ -163,6 +183,9 @@ const AgentPortalPage: React.FC = () => {
       incomeTier: form.incomeTier,
       informedConsentGiven: true,
       hasSmartphone: form.hasSmartphone,
+      registeredByAgentId: agentId,
+      registeredByAgentName: `${agentNameEn} (${agentDistrict} Agent)`,
+      registeredFacilityOrPoint: isSignedInAgent ? currentUser.subtitleEn : `Community Health Kiosk (${agentDistrict})`,
       referralSummary: needMeta ? `Ready for ${needMeta.labelEn} coordination (${form.district})` : undefined,
     });
 
@@ -170,7 +193,7 @@ const AgentPortalPage: React.FC = () => {
     setGlobalSelectedPatientId(created.id);
     setJustRegisteredId(created.id);
     setSlipModalPatient(created);
-    setForm(INITIAL_FORM);
+    setForm({ ...INITIAL_FORM, district: agentDistrict });
     setFormError(null);
   };
 
@@ -186,7 +209,7 @@ const AgentPortalPage: React.FC = () => {
               </h1>
               <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B5E6B]">
                 <BadgeCheck className="w-3.5 h-3.5" />
-                Farhana Yasmin (AGT-DHK-014)
+                {t(agentNameEn, agentNameBn)} ({agentId}) · {agentDistrictMeta ? t(agentDistrictMeta.labelEn, agentDistrictMeta.labelBn) : agentDistrict}
               </span>
             </div>
             <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
@@ -401,19 +424,41 @@ const AgentPortalPage: React.FC = () => {
       {/* TAB 2: REGISTERED PATIENTS */}
       {activeTab === 'patients' && (
         <div className="space-y-4">
-          <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={t('Search by name, Shastho ID, district, or phone...', 'নাম, স্বাস্থ্য আইডি, জেলা বা ফোন দিয়ে খুঁজুন...')}
-                className="medical-input pl-9 py-2 text-sm"
-              />
+          <div className="no-print flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1">
+              <div className="inline-flex rounded-md bg-slate-100 p-0.5 border border-slate-200 self-start shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setRegistryFilter('mine')}
+                  className={`rounded px-2.5 py-1.5 text-xs font-semibold transition-colors tabular-nums ${
+                    registryFilter === 'mine' ? 'bg-[#0B5E6B] text-white' : 'text-slate-600 hover:text-[#0F2942]'
+                  }`}
+                >
+                  {t(`My Desk Patients (${myDeskPatients.length})`, `আমার ডেস্কের রোগী (${myDeskPatients.length})`)}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRegistryFilter('all')}
+                  className={`rounded px-2.5 py-1.5 text-xs font-semibold transition-colors tabular-nums ${
+                    registryFilter === 'all' ? 'bg-[#0B5E6B] text-white' : 'text-slate-600 hover:text-[#0F2942]'
+                  }`}
+                >
+                  {t(`All Registry Patients (${patients.length})`, `সকল নিবন্ধিত রোগী (${patients.length})`)}
+                </button>
+              </div>
+              <div className="relative flex-1 max-w-md">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={t('Search by name, Shastho ID, district, or phone...', 'নাম, স্বাস্থ্য আইডি, জেলা বা ফোন দিয়ে খুঁজুন...')}
+                  className="medical-input pl-9 py-2 text-sm"
+                />
+              </div>
             </div>
             <span className="text-xs text-slate-500 tabular-nums">
-              {t(`Showing ${filteredPatients.length} of ${patients.length}`, `${patients.length} জনের মধ্যে ${filteredPatients.length} জন`)}
+              {t(`Showing ${filteredPatients.length} of ${scopedPatients.length}`, `${scopedPatients.length} জনের মধ্যে ${filteredPatients.length} জন`)}
             </span>
           </div>
 
@@ -440,7 +485,26 @@ const AgentPortalPage: React.FC = () => {
 
           <section className="no-print card-surface divide-y divide-slate-200">
             {filteredPatients.length === 0 ? (
-              <div className="p-6 text-center text-sm text-slate-500">{t('No matching patients found.', 'কোনো মিল থাকা রোগী পাওয়া যায়নি।')}</div>
+              <div className="p-6 text-center text-sm text-slate-500 space-y-2.5">
+                <p>
+                  {registryFilter === 'mine' && !searchQuery.trim()
+                    ? t(
+                        `No patients registered under ${agentId} yet. Register a patient in Tab 1 or view all registry patients.`,
+                        `${agentId}-এর অধীনে এখনো কোনো রোগী নিবন্ধিত হয়নি। প্রথম ট্যাবে নিবন্ধন করুন অথবা সকল নিবন্ধিত রোগী দেখুন।`
+                      )
+                    : t('No matching patients found.', 'কোনো মিল থাকা রোগী পাওয়া যায়নি।')}
+                </p>
+                {registryFilter === 'mine' && !searchQuery.trim() && (
+                  <div className="flex items-center justify-center gap-2">
+                    <button type="button" onClick={() => setActiveTab('register')} className="btn-primary py-1.5 px-3 text-xs">
+                      {t('Register Patient', 'রোগী নিবন্ধন')}
+                    </button>
+                    <button type="button" onClick={() => setRegistryFilter('all')} className="btn-secondary py-1.5 px-3 text-xs">
+                      {t('View All Registry', 'সকল নিবন্ধিত দেখুন')}
+                    </button>
+                  </div>
+                )}
+              </div>
             ) : (
               filteredPatients.map((pt) => {
                 const needObj = CARE_NEED_OPTIONS.find((n) => n.value === pt.needCategory);
@@ -458,7 +522,7 @@ const AgentPortalPage: React.FC = () => {
                         )}
                       </div>
                       <p className="text-xs text-slate-600 tabular-nums">
-                        {pt.age} {t('yrs', 'বছর')} · {pt.gender} · {pt.district} ({pt.upazilaOrArea}) · {needObj ? t(needObj.labelEn, needObj.labelBn) : pt.needCategory}
+                        {pt.age} {t('yrs', 'বছর')} · {pt.gender} · {pt.district} ({pt.upazilaOrArea}) · {needObj ? t(needObj.labelEn, needObj.labelBn) : pt.needCategory} · <span className="font-mono text-[11px] text-slate-500">{pt.registeredByAgentId}</span>
                       </p>
                     </div>
 

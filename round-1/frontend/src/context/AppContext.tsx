@@ -1,8 +1,10 @@
 import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import {
+  DEMO_ACCOUNTS,
   INITIAL_ACCESS_AUDIT_LOG,
   INITIAL_AMBULANCES,
   INITIAL_CONSENT_GRANTS,
+  INITIAL_DOCTOR_APPOINTMENTS,
   INITIAL_HOSPITALS,
   INITIAL_PATIENTS,
   INITIAL_PHARMACIES,
@@ -18,6 +20,9 @@ import {
   AmbulanceStatus,
   ClinicalEncounter,
   ConsentGrant,
+  DemoAccount,
+  DoctorAppointment,
+  DoctorAppointmentStatus,
   Hospital,
   HospitalBedPatch,
   Language,
@@ -33,6 +38,7 @@ import {
   Pharmacy,
   TriageAssessmentInput,
   TriageAssessmentResult,
+  UserRole,
 } from '../types/healthcare';
 
 export interface AppContextValue {
@@ -43,6 +49,19 @@ export interface AppContextValue {
 
   activePage: PageId;
   setActivePage: (page: PageId) => void;
+
+  /** Role-based demo authentication & isolated workspace state */
+  currentUser: DemoAccount | null;
+  loginPreferredRole: UserRole;
+  openLoginForRole: (role: UserRole) => void;
+  loginWithCredentials: (
+    role: UserRole,
+    loginId: string,
+    password: string
+  ) => { ok: true; user: DemoAccount } | { ok: false; errorEn: string; errorBn: string };
+  logout: () => void;
+  doctorAppointments: DoctorAppointment[];
+  updateAppointmentStatus: (appointmentId: string, status: DoctorAppointmentStatus) => void;
 
   hospitals: Hospital[];
   pharmacies: Pharmacy[];
@@ -122,6 +141,9 @@ const cloneConsentGrants = (): ConsentGrant[] => INITIAL_CONSENT_GRANTS.map((g) 
 const cloneAccessAuditLog = (): AccessAuditEntry[] =>
   INITIAL_ACCESS_AUDIT_LOG.map((entry) => ({ ...entry }));
 
+const cloneDoctorAppointments = (): DoctorAppointment[] =>
+  INITIAL_DOCTOR_APPOINTMENTS.map((apt) => ({ ...apt }));
+
 const NEXT_STOCK_CYCLE: Record<MedicineStockStatus, MedicineStockStatus> = {
   'In Stock': 'Low Stock',
   'Low Stock': 'Out of Stock',
@@ -131,6 +153,12 @@ const NEXT_STOCK_CYCLE: Record<MedicineStockStatus, MedicineStockStatus> = {
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [lang, setLang] = useState<Language>('en');
   const [activePage, setActivePageState] = useState<PageId>('landing');
+
+  const [currentUser, setCurrentUser] = useState<DemoAccount | null>(null);
+  const [loginPreferredRole, setLoginPreferredRole] = useState<UserRole>('patient');
+  const [doctorAppointments, setDoctorAppointments] = useState<DoctorAppointment[]>(
+    cloneDoctorAppointments
+  );
 
   const [hospitals, setHospitals] = useState<Hospital[]>(cloneHospitals);
   const [pharmacies, setPharmacies] = useState<Pharmacy[]>(clonePharmacies);
@@ -164,6 +192,71 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, []);
+
+  const openLoginForRole = useCallback(
+    (role: UserRole) => {
+      setLoginPreferredRole(role);
+      setActivePage('login');
+    },
+    [setActivePage]
+  );
+
+  const loginWithCredentials = useCallback(
+    (
+      role: UserRole,
+      loginId: string,
+      password: string
+    ): { ok: true; user: DemoAccount } | { ok: false; errorEn: string; errorBn: string } => {
+      const normalizedId = loginId.trim().toLowerCase();
+      if (!normalizedId || !password) {
+        return {
+          ok: false,
+          errorEn: 'Please enter both Login ID and password.',
+          errorBn: 'অনুগ্রহ করে লগইন আইডি এবং পাসওয়ার্ড উভয়ই লিখুন।',
+        };
+      }
+
+      const matched = DEMO_ACCOUNTS.find(
+        (account) =>
+          account.role === role &&
+          account.loginId.toLowerCase() === normalizedId &&
+          account.password === password
+      );
+
+      if (!matched) {
+        return {
+          ok: false,
+          errorEn:
+            'Invalid demo credentials for this role. Please check the Login ID and password or select a demo account below.',
+          errorBn:
+            'এই ভূমিকার জন্য ডেমো লগইন তথ্য সঠিক নয়। অনুগ্রহ করে লগইন আইডি ও পাসওয়ার্ড যাচাই করুন বা নিচের ডেমো অ্যাকাউন্ট ব্যবহার করুন।',
+        };
+      }
+
+      setCurrentUser(matched);
+      setLoginPreferredRole(matched.role);
+      if (matched.linkedPatientId) {
+        setSelectedPatientId(matched.linkedPatientId);
+      }
+      setActivePage(matched.landingPage);
+      return { ok: true, user: matched };
+    },
+    [setActivePage]
+  );
+
+  const logout = useCallback(() => {
+    setCurrentUser(null);
+    setActivePage('login');
+  }, [setActivePage]);
+
+  const updateAppointmentStatus = useCallback(
+    (appointmentId: string, status: DoctorAppointmentStatus) => {
+      setDoctorAppointments((prev) =>
+        prev.map((apt) => (apt.id === appointmentId ? { ...apt, status } : apt))
+      );
+    },
+    []
+  );
 
   const updateHospitalBeds = useCallback((hospitalId: string, patch: HospitalBedPatch) => {
     setHospitals((prev) =>
@@ -260,11 +353,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     (input: NewPatientInput): PatientRecord => {
       const channel = input.registrationChannel ?? 'agent';
       const shasthoId = generateShasthoId(patients.map((p) => p.id));
-      const defaultAgentId = channel === 'self' ? 'SELF-PORTAL' : 'AGT-DHK-014';
+      const signedInAgent = currentUser?.role === 'agent' ? currentUser : null;
+      const defaultAgentId =
+        channel === 'self' ? 'SELF-PORTAL' : signedInAgent?.linkedAgentId ?? 'AGT-DHK-014';
       const defaultAgentName =
         channel === 'self'
           ? 'Self-Registered via ShasthoSetu Portal'
-          : 'Farhana Yasmin (Verified Agent)';
+          : signedInAgent?.displayName ?? 'Farhana Yasmin (Verified Agent)';
       const defaultFacility =
         channel === 'self'
           ? 'ShasthoSetu Patient Self-Registration Portal'
@@ -339,7 +434,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       return newRecord;
     },
-    [patients, nextLocalId, logAccessAttempt]
+    [patients, currentUser, nextLocalId, logAccessAttempt]
   );
 
   const requestPatientConsent = useCallback(
@@ -631,6 +726,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setPatients(clonePatients());
     setConsentGrants(cloneConsentGrants());
     setAccessAuditLog(cloneAccessAuditLog());
+    setDoctorAppointments(cloneDoctorAppointments());
     setSelectedPatientId(null);
     setReservedMedicineIds([]);
     setConfirmedHospitalIds([]);
@@ -646,6 +742,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       t,
       activePage,
       setActivePage,
+      currentUser,
+      loginPreferredRole,
+      openLoginForRole,
+      loginWithCredentials,
+      logout,
+      doctorAppointments,
+      updateAppointmentStatus,
       hospitals,
       pharmacies,
       ambulances,
@@ -683,6 +786,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       t,
       activePage,
       setActivePage,
+      currentUser,
+      loginPreferredRole,
+      openLoginForRole,
+      loginWithCredentials,
+      logout,
+      doctorAppointments,
+      updateAppointmentStatus,
       hospitals,
       pharmacies,
       ambulances,

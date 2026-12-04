@@ -2,7 +2,11 @@ export type Language = 'en' | 'bn';
 
 export type PageId =
   | 'landing'
+  | 'login'
   | 'agent'
+  | 'doctor-portal'
+  | 'hospital-portal'
+  | 'pharmacy-portal'
   | 'patient-db'
   | 'triage'
   | 'voice'
@@ -12,6 +16,41 @@ export type PageId =
   | 'medicines'
   | 'provider'
   | 'surveillance';
+
+export type UserRole = 'patient' | 'doctor' | 'hospital' | 'pharmacy' | 'agent';
+
+export interface DemoAccount {
+  id: string;
+  role: UserRole;
+  loginId: string;
+  password: string;
+  displayName: string;
+  displayNameBn: string;
+  subtitleEn: string;
+  subtitleBn: string;
+  credentialCode: string;
+  landingPage: PageId;
+  district: DistrictName;
+  linkedPatientId?: string;
+  linkedDoctorId?: string;
+  linkedHospitalId?: string;
+  linkedPharmacyId?: string;
+  linkedAgentId?: string;
+}
+
+export type DoctorAppointmentStatus = 'Scheduled' | 'In Consultation' | 'Completed';
+
+export interface DoctorAppointment {
+  id: string;
+  doctorId: string;
+  patientId: string;
+  patientName: string;
+  timeSlot: string;
+  visitType: 'In-Person' | 'Telemedicine';
+  reasonEn: string;
+  reasonBn: string;
+  status: DoctorAppointmentStatus;
+}
 
 export type DistrictName =
   | 'Dhaka'

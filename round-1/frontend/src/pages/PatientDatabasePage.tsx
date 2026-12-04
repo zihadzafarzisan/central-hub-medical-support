@@ -1,14 +1,22 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ShieldCheck, UserPlus } from 'lucide-react';
 import { ReferralSlipModal } from '../components/core/HealthPassportCard';
 import AccessConsentSimulator from '../components/patient-db/AccessConsentSimulator';
 import DualRegistrationHub from '../components/patient-db/DualRegistrationHub';
 import { useApp } from '../context/AppContext';
-import { PatientRecord, RecordAccessRole } from '../types/healthcare';
+import { PatientRecord, RecordAccessRole, UserRole } from '../types/healthcare';
+
+const getInitialRecordRole = (userRole?: UserRole): RecordAccessRole => {
+  if (userRole === 'doctor') return 'authorized_doctor';
+  if (userRole === 'agent') return 'healthcare_agent';
+  if (userRole === 'patient') return 'patient_self';
+  return 'authorized_doctor';
+};
 
 const PatientDatabasePage: React.FC = () => {
   const {
     t,
+    currentUser,
     patients,
     selectedPatientId,
     setSelectedPatientId,
@@ -16,8 +24,17 @@ const PatientDatabasePage: React.FC = () => {
   } = useApp();
 
   const [activeTab, setActiveTab] = useState<'lookup' | 'register'>('lookup');
-  const [activeRole, setActiveRole] = useState<RecordAccessRole>('authorized_doctor');
+  const [activeRole, setActiveRole] = useState<RecordAccessRole>(() =>
+    getInitialRecordRole(currentUser?.role)
+  );
   const [slipModalPatient, setSlipModalPatient] = useState<PatientRecord | null>(null);
+
+  useEffect(() => {
+    setActiveRole(getInitialRecordRole(currentUser?.role));
+    if (currentUser?.role === 'patient' && currentUser.linkedPatientId) {
+      setSelectedPatientId(currentUser.linkedPatientId);
+    }
+  }, [currentUser?.id, currentUser?.role, currentUser?.linkedPatientId, setSelectedPatientId]);
 
   const activePatient: PatientRecord | undefined = useMemo(() => {
     if (selectedPatientId) {

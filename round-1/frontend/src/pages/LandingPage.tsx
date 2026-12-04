@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Activity,
   Building2,
   ChevronDown,
   ChevronRight,
@@ -8,10 +7,8 @@ import {
   Fingerprint,
   Mic,
   Pill,
-  RefreshCw,
   ShieldAlert,
   Stethoscope,
-  UserCheck,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { PageId } from '../types/healthcare';
@@ -25,41 +22,6 @@ interface TaskCard {
   icon: React.ComponentType<{ className?: string }>;
   emergency?: boolean;
 }
-
-const MORE_SERVICES: TaskCard[] = [
-  {
-    id: 'pathway',
-    titleEn: 'Affordable Care Plan',
-    titleBn: 'সাশ্রয়ী চিকিৎসা পরিকল্পনা',
-    descEn: 'Compare doctors, labs, medicines & subsidies',
-    descBn: 'ডাক্তার, ল্যাব, ওষুধ ও ভর্তুকি তুলনা করুন',
-    icon: Compass,
-  },
-  {
-    id: 'agent',
-    titleEn: 'Community Agent Portal',
-    titleBn: 'কমিউনিটি এজেন্ট পোর্টাল',
-    descEn: 'Assisted intake, QR passport & SMS slip',
-    descBn: 'সহায়তাপ্রাপ্ত নিবন্ধন, কিউআর ও এসএমএস স্লিপ',
-    icon: UserCheck,
-  },
-  {
-    id: 'provider',
-    titleEn: 'Provider Live Sync',
-    titleBn: 'প্রোভাইডার লাইভ সিঙ্ক',
-    descEn: 'Update beds, pharmacy stock & ambulances',
-    descBn: 'বেড, ওষুধের মজুত ও অ্যাম্বুলেন্স আপডেট',
-    icon: RefreshCw,
-  },
-  {
-    id: 'surveillance',
-    titleEn: 'Disease Surveillance',
-    titleBn: 'রোগ পর্যবেক্ষণ',
-    descEn: 'Anonymized district outbreak alerts',
-    descBn: 'পরিচয়-গোপন জেলাভিত্তিক রোগ সতর্কতা',
-    icon: Activity,
-  },
-];
 
 const HEALTH_CONTEXT = [
   {
@@ -191,28 +153,29 @@ const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Simple 1-Strip More Services Row */}
-      <section className="space-y-3" aria-label={t('More Services', 'অন্যান্য সেবা')}>
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-[#526C82]">{t('More Services', 'অন্যান্য সেবা')}</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {MORE_SERVICES.map(({ id, titleEn, titleBn, descEn, descBn, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setActivePage(id)}
-              className="card-surface-hover group p-4 text-left flex items-start gap-3 focus:outline-none focus:ring-2 focus:ring-[#0B5E6B] focus:ring-offset-2"
-            >
-              <Icon className="w-4 h-4 text-[#0B5E6B] shrink-0 mt-0.5" />
-              <div className="min-w-0 flex-1">
-                <div className="text-sm font-semibold text-[#0F2942] group-hover:text-[#0B5E6B] transition-colors">
-                  {t(titleEn, titleBn)}
-                </div>
-                <p className="mt-0.5 text-xs text-[#526C82] leading-snug">{t(descEn, descBn)}</p>
-              </div>
-              <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-[#0B5E6B] shrink-0 mt-0.5" />
-            </button>
-          ))}
-        </div>
+      {/* Affordable Care Plan */}
+      <section aria-label={t('Affordable Care Plan', 'সাশ্রয়ী চিকিৎসা পরিকল্পনা')}>
+        <button
+          type="button"
+          onClick={() => setActivePage('pathway')}
+          className="card-surface-hover group w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 focus:outline-none focus:ring-2 focus:ring-[#0B5E6B] focus:ring-offset-2"
+        >
+          <div className="flex items-start gap-3 min-w-0">
+            <Compass className="w-5 h-5 text-[#0B5E6B] shrink-0 mt-0.5" />
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-base font-semibold text-[#0F2942] group-hover:text-[#0B5E6B] transition-colors">
+                {t('Affordable Care Plan', 'সাশ্রয়ী চিকিৎসা পরিকল্পনা')}
+              </h2>
+              <p className="mt-0.5 text-xs sm:text-sm text-[#526C82] leading-snug">
+                {t(
+                  'Compare doctors, diagnostic labs, verified medicines, and eligible government or NGO subsidies in BDT.',
+                  'ডাক্তার, ডায়াগনস্টিক ল্যাব, যাচাইকৃত ওষুধ এবং সরকারি বা এনজিও ভর্তুকি টাকায় তুলনা করুন।'
+                )}
+              </p>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-[#0B5E6B] shrink-0" />
+        </button>
       </section>
 
       {/* Collapsible Bangladesh Health Context (SDG 3.8 / 3.d) */}

@@ -82,6 +82,7 @@ Every view directly demonstrates a core pillar from [shasthosetu-concept.md](../
 | **Copy pass: remove AI slop across the frontend** | All 11 views, shared components, and display strings in mockData.ts | Copy-only edits; no logic or layout changes; every clinical, consent, and simulated-data disclaimer kept | **Done & Verified** |
 | **Medical Website UI Redesign** | Design system (Source Serif 4 + Source Sans 3), grouped medical navbar, clinical light surfaces across all 11 views | Static UI styling & navigation only; zero backend/API/AI code; all clinical, consent, pharmacist-review & Round 1 simulated-data disclaimers preserved | **Done & Verified** |
 | **UI Simplification Pass** | Minimal 1-bar navigation, focused 6-task homepage, tabbed & progressive-disclosure flows across all 11 views | UI layout simplification only; 100% of features, consent/safety rules, EN/BN copy, and Round 1 compliance kept | **Done & Verified** |
+| **Role-Based Login & Isolated Portals** | `LoginPage`, `DoctorPortalPage`, `HospitalPortalPage`, `PharmacyPortalPage`, role-aware `Layout` & `AgentPortalPage` | 100% client-side simulated demo credentials; zero login wall for Patient Demo; strict role & data separation | **Done & Verified** |
 
 ### 2.5 Frontend Quality Checklist
 - [ ] Zero console errors, zero broken links, responsive on laptop (judge screening) and mobile.
